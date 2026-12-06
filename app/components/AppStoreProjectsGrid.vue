@@ -208,9 +208,9 @@ onUnmounted(() => {
                   border: `1px solid ${project.accentHex}29`,
                 }"
               >
-                <div class="flex items-center justify-between gap-2">
+                <div class="flex min-w-0 items-center justify-between gap-2">
                   <span
-                    class="rounded px-2 py-0.5 font-mono-tech text-[10.5px] font-bold text-white"
+                    class="inline-flex h-6 min-w-0 items-center truncate rounded px-2 font-mono-tech text-[9.5px] font-bold leading-none tracking-[-0.01em] text-white"
                     :style="{ backgroundColor: project.accentHex }"
                   >
                     {{ project.number }} · {{ project.contextTag[locale] }}
@@ -297,11 +297,11 @@ onUnmounted(() => {
                 </div>
               </div>
 
-              <!-- Serif Title & Role -->
-              <h3 class="font-editorial mt-4 text-2xl font-medium leading-snug" style="color: var(--fg)">
+              <!-- Serif Title & Role (Uniform Fixed Heights Across Row) -->
+              <h3 class="font-editorial mt-4 flex min-h-[2rem] items-center text-[1.35rem] font-medium leading-[1.25] lg:text-[1.4rem]" style="color: var(--fg)">
                 {{ project.title }}
               </h3>
-              <p class="mt-1 font-mono-tech text-[11px] font-semibold" :style="{ color: project.accentHex }">
+              <p class="mt-1 min-h-[2.25rem] font-mono-tech text-[11px] font-semibold leading-[1.45]" :style="{ color: project.accentHex }">
                 {{ project.role[locale] }}
               </p>
               <p class="mt-2 line-clamp-3 text-sm leading-relaxed" style="color: var(--fg-muted)">
