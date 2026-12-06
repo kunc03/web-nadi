@@ -265,14 +265,18 @@ onUnmounted(() => {
           v-for="link in navSections"
           :key="`pill-${link.id}`"
           type="button"
-          class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 font-mono-tech text-[10.5px] font-medium uppercase tracking-wider transition-colors"
+          class="relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 font-mono-tech text-[10.5px] font-medium uppercase tracking-wider hover:opacity-85"
           :style="{
-            backgroundColor: activeSection === link.id ? 'var(--fg)' : 'transparent',
-            color: activeSection === link.id ? 'var(--bg)' : 'var(--fg-muted)',
+            color: activeSection === link.id ? 'var(--bg)' : 'var(--fg)',
           }"
           @click="goTo(link.id)"
         >
-          <span>{{ labelFor(link.id) }}</span>
+          <span
+            v-if="activeSection === link.id"
+            class="absolute inset-0 z-0 rounded-full"
+            style="background-color: var(--fg)"
+          />
+          <span class="relative z-10">{{ labelFor(link.id) }}</span>
         </button>
 
         <span class="h-3.5 w-px" style="background-color: var(--border)" />
