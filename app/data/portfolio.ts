@@ -8,7 +8,19 @@ export interface BilingualText {
 }
 
 export type ProjectCategory = 'all' | 'pm-systems' | 'iot-mobile' | 'data-ml'
-export type ProjectPreviewKind = 'pugo' | 'aquasense' | 'beautybank' | 'aqi' | 'diabetes' | 'generic'
+export type ProjectPreviewKind =
+  | 'pugo'
+  | 'aquasense'
+  | 'beautybank'
+  | 'aqi'
+  | 'diabetes'
+  | 'gacha'
+  | 'ecommerce'
+  | 'nfc-venue'
+  | 'recruitment'
+  | 'ocr-exam'
+  | 'tax-analytics'
+  | 'generic'
 
 export interface PortfolioSiteSettings {
   defaultTheme: Theme

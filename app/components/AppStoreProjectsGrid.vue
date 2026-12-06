@@ -78,18 +78,6 @@ onUnmounted(() => {
   window.removeEventListener('keydown', onKeyDown)
   if (import.meta.client) document.body.style.overflow = ''
 })
-
-// Data for Bespoke Live Preview Plates inside Spotlight & Cards
-const aqiRegions = [
-  { name: 'Kelapa Gading', pct: 98 },
-  { name: 'Bunderan HI', pct: 95 },
-  { name: 'Jagakarsa', pct: 92 },
-  { name: 'Lubang Buaya', pct: 90 },
-  { name: 'Kebon Jeruk', pct: 89 },
-]
-
-const pugoStages = ['SPL Submit', 'Supervisor Sign', 'HR Verification', 'Payroll Export']
-const svmFeatures = ['Glucose', 'BMI', 'Age', 'Insulin', 'Blood Pressure', 'Pedigree', 'Skin', 'Pregnancies']
 </script>
 
 <template>
@@ -107,7 +95,7 @@ const svmFeatures = ['Glucose', 'BMI', 'Age', 'Insulin', 'Blood Pressure', 'Pedi
               class="rounded-full px-2.5 py-0.5 font-mono-tech text-[10px] font-semibold"
               style="background-color: var(--bg-subtle); border: 1px solid var(--border); color: var(--fg)"
             >
-              0{{ spotlightIdx + 1 }} / 0{{ filteredCases.length }}
+              {{ String(spotlightIdx + 1).padStart(2, '0') }} / {{ String(filteredCases.length).padStart(2, '0') }}
             </span>
           </div>
           <h2 class="mt-3 text-3xl font-normal tracking-tight sm:text-4xl lg:text-[2.75rem]" style="color: var(--fg)">
@@ -324,132 +312,7 @@ const svmFeatures = ['Glucose', 'BMI', 'Age', 'Insulin', 'Blood Pressure', 'Pedi
 
                   <!-- Bespoke Visual Artifact Per Project -->
                   <div class="my-auto py-4">
-                    <!-- 01 PUGO SPL UI Flow -->
-                    <div v-if="currentSpotlight.preview === 'pugo'" class="space-y-4">
-                      <div class="grid grid-cols-4 gap-3">
-                        <div
-                          v-for="(st, sIdx) in pugoStages"
-                          :key="st"
-                          class="rounded-xl p-3.5"
-                          style="background-color: var(--bg-subtle); border: 1px solid var(--border)"
-                        >
-                          <div class="font-mono-tech text-[10px] font-bold" style="color: #2563EB">
-                            STAGE 0{{ sIdx + 1 }}
-                          </div>
-                          <div class="mt-1 text-sm font-semibold" style="color: var(--fg)">{{ st }}</div>
-                          <div class="mt-3 h-1.5 w-full overflow-hidden rounded-full" style="background-color: var(--border)">
-                            <div class="h-full rounded-full" :style="{ width: `${25 * (sIdx + 1)}%`, backgroundColor: '#2563EB' }" />
-                          </div>
-                        </div>
-                      </div>
-                      <div class="flex items-center justify-between rounded-xl px-4 py-3" style="background-color: var(--bg-subtle); border: 1px solid var(--border)">
-                        <span class="font-mono-tech text-xs" style="color: var(--fg)">PT. Pura Barutama Paper Mill 3 · Relational ERD + MySQL + Jira Kanban</span>
-                        <span class="rounded-full px-2.5 py-0.5 font-mono-tech text-[10px] font-semibold text-white" style="background-color: #059669">Zero Manual SPL Errors</span>
-                      </div>
-                    </div>
-
-                    <!-- 02 AquaSense IoT Telemetry -->
-                    <div v-else-if="currentSpotlight.preview === 'aquasense'" class="grid grid-cols-2 gap-4">
-                      <div class="rounded-xl p-4" style="background-color: var(--bg-subtle); border: 1px solid var(--border)">
-                        <div class="font-mono-tech text-[10px] uppercase" style="color: var(--fg-muted)">pH Sensor Readout</div>
-                        <div class="font-didone mt-1 text-4xl italic" style="color: #0891B2">7.2 <span class="text-lg not-italic">Normal</span></div>
-                        <div class="mt-3 h-2 w-full rounded-full" style="background-color: var(--border)">
-                          <div class="h-full w-3/4 rounded-full" style="background-color: #0891B2" />
-                        </div>
-                      </div>
-                      <div class="rounded-xl p-4" style="background-color: var(--bg-subtle); border: 1px solid var(--border)">
-                        <div class="font-mono-tech text-[10px] uppercase" style="color: var(--fg-muted)">Turbidity &amp; Level</div>
-                        <div class="font-didone mt-1 text-4xl italic" style="color: #059669">5 NTU · 75%</div>
-                        <div class="mt-3 font-mono-tech text-[11px]" style="color: var(--fg-muted)">
-                          Arduino Uno + ESP8266 WiFi → Cloud Sync
-                        </div>
-                      </div>
-                    </div>
-
-                    <!-- 03 BeautyBank Kotlin + Firebase -->
-                    <div v-else-if="currentSpotlight.preview === 'beautybank'" class="grid grid-cols-2 gap-4">
-                      <div class="rounded-xl p-4" style="background-color: var(--bg-subtle); border: 1px solid var(--border)">
-                        <div class="flex items-center justify-between">
-                          <span class="rounded px-2 py-0.5 font-mono-tech text-[10px] font-bold text-white" style="background-color: #E11D48">OUR PRODUCT</span>
-                          <span class="font-mono-tech text-[10px]" style="color: var(--emerald)">● Firebase Sync</span>
-                        </div>
-                        <div class="mt-3 text-lg font-semibold" style="color: var(--fg)">Serum &amp; Lip Tint Catalog</div>
-                        <div class="mt-2 flex items-center justify-between font-mono-tech text-xs" style="color: var(--fg-muted)">
-                          <span>Rp 62.100</span>
-                          <span class="rounded px-2 py-0.5" style="border: 1px solid var(--border)">− &nbsp;1&nbsp; +</span>
-                        </div>
-                      </div>
-                      <div class="flex flex-col justify-between rounded-xl p-4" style="background-color: var(--bg-subtle); border: 1px solid var(--border)">
-                        <div class="font-mono-tech text-[10px] uppercase" style="color: var(--fg-muted)">Architecture Stack</div>
-                        <div class="text-base font-medium" style="color: var(--fg)">Kotlin · Android Studio · Realtime JSON</div>
-                        <div class="font-mono-tech text-[11px]" style="color: #E11D48">Instant inventory mutation sync</div>
-                      </div>
-                    </div>
-
-                    <!-- 04 Jakarta AQI Random Forest -->
-                    <div v-else-if="currentSpotlight.preview === 'aqi'" class="space-y-3">
-                      <div
-                        v-for="reg in aqiRegions"
-                        :key="reg.name"
-                        class="flex items-center gap-3 font-mono-tech text-xs"
-                      >
-                        <span class="w-32 shrink-0" style="color: var(--fg)">{{ reg.name }}</span>
-                        <div class="h-2.5 flex-1 overflow-hidden rounded-full" style="background-color: var(--border)">
-                          <div class="h-full rounded-full" :style="{ width: `${reg.pct}%`, backgroundColor: '#059669' }" />
-                        </div>
-                        <span class="w-12 text-right font-semibold" style="color: #059669">{{ reg.pct }}%</span>
-                      </div>
-                    </div>
-
-                    <!-- 05 Predict Diabetes SVM -->
-                    <div v-else-if="currentSpotlight.preview === 'diabetes'" class="space-y-4">
-                      <div class="flex flex-wrap gap-2">
-                        <span
-                          v-for="feat in svmFeatures"
-                          :key="feat"
-                          class="rounded-full px-3 py-1 font-mono-tech text-[11px]"
-                          style="background-color: var(--bg-subtle); border: 1px solid var(--border); color: var(--fg)"
-                        >
-                          {{ feat }}
-                        </span>
-                      </div>
-                      <div class="flex items-center justify-between rounded-xl p-4" style="background-color: var(--bg-subtle); border: 1px solid var(--border)">
-                        <div>
-                          <div class="font-mono-tech text-[10px] uppercase" style="color: var(--fg-muted)">SVM Kernel Classification</div>
-                          <div class="font-didone text-2xl italic" style="color: #D97706">8 Clinical Determinants → Live Streamlit App</div>
-                        </div>
-                      </div>
-                    </div>
-
-                    <!-- Generic Custom Project Preview Plate (for Admin-created or custom projects) -->
-                    <div v-else class="space-y-4">
-                      <div class="grid grid-cols-3 gap-3">
-                        <div
-                          v-for="(m, mIdx) in currentSpotlight.metrics"
-                          :key="`gen-m-${mIdx}`"
-                          class="rounded-xl p-4"
-                          style="background-color: var(--bg-subtle); border: 1px solid var(--border)"
-                        >
-                          <div class="font-mono-tech text-[10px] uppercase" style="color: var(--fg-muted)">
-                            {{ m.label[locale] }}
-                          </div>
-                          <div class="font-didone mt-1.5 text-2xl italic" :style="{ color: currentSpotlight.accentHex }">
-                            {{ m.value }}
-                          </div>
-                        </div>
-                      </div>
-                      <div
-                        class="rounded-xl p-4"
-                        style="background-color: var(--bg-subtle); border: 1px solid var(--border)"
-                      >
-                        <div class="font-mono-tech text-[10px] uppercase" :style="{ color: currentSpotlight.accentHex }">
-                          {{ currentSpotlight.highlightsTitle[locale] }}
-                        </div>
-                        <div class="mt-1.5 text-sm font-medium leading-relaxed" style="color: var(--fg)">
-                          {{ currentSpotlight.highlights[locale][0] ?? currentSpotlight.overview[locale] }}
-                        </div>
-                      </div>
-                    </div>
+                    <SpotlightPreviewPlate :project="currentSpotlight" :locale="locale" />
                   </div>
 
                   <!-- Mockup Bottom Stack Strip -->
