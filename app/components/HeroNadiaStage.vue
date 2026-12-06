@@ -146,18 +146,27 @@ onUnmounted(() => {
                   Nadia Septiani
                 </span>
 
-                <!-- Mobile / Tablet Profile Picture Positioned Right of Name -->
+                <!-- Mobile / Tablet Profile Picture Positioned Right of Name (drag-locked) -->
                 <span
-                  class="card-surface inline-block h-[92px] w-[76px] shrink-0 overflow-hidden rounded-xl p-1 shadow-sm sm:h-[112px] sm:w-[92px] lg:hidden"
+                  class="card-surface inline-block h-[92px] w-[76px] shrink-0 select-none overflow-hidden rounded-xl p-1 shadow-sm sm:h-[112px] sm:w-[92px] lg:hidden"
+                  @dragstart.prevent
                 >
                   <span
-                    class="relative block h-full w-full overflow-hidden rounded-lg"
+                    class="relative block h-full w-full overflow-hidden rounded-lg select-none"
                     style="background: radial-gradient(circle at 30% 20%, #f5efe6 0%, #e5eef5 58%, #e4f3eb 100%)"
                   >
                     <img
                       :src="nadiaProfile.portraitUrl"
                       :alt="nadiaProfile.fullName"
-                      class="h-full w-full origin-[56%_32%] scale-[1.82] object-contain"
+                      draggable="false"
+                      class="pointer-events-none h-full w-full origin-[56%_32%] scale-[1.82] select-none object-contain"
+                      style="-webkit-user-drag: none; user-select: none; -webkit-touch-callout: none"
+                      @dragstart.prevent
+                    />
+                    <span
+                      aria-hidden="true"
+                      class="absolute inset-0 z-20 select-none"
+                      @dragstart.prevent
                     />
                   </span>
                 </span>
@@ -232,13 +241,14 @@ onUnmounted(() => {
           class="hidden lg:col-span-4 lg:flex lg:justify-end"
         >
           <div
-            class="group w-full max-w-[310px] cursor-pointer"
+            class="group w-full max-w-[310px] select-none"
             @mouseenter="hoveredPortrait = true"
             @mouseleave="hoveredPortrait = false"
+            @dragstart.prevent
           >
             <div class="card-surface overflow-hidden rounded-2xl p-3 shadow-md transition-shadow duration-300 hover:shadow-xl">
               <div
-                class="relative aspect-[4/5] w-full overflow-hidden rounded-xl"
+                class="relative aspect-[4/5] w-full select-none overflow-hidden rounded-xl"
                 style="background: radial-gradient(circle at 30% 20%, #f5efe6 0%, #e5eef5 58%, #e4f3eb 100%)"
               >
                 <div
@@ -249,10 +259,20 @@ onUnmounted(() => {
                 <img
                   :src="nadiaProfile.portraitUrl"
                   :alt="nadiaProfile.fullName"
-                  class="relative z-10 h-full w-full origin-[56%_34%] scale-[1.82] object-contain transition-all duration-500"
+                  draggable="false"
+                  class="pointer-events-none relative z-10 h-full w-full origin-[56%_34%] scale-[1.82] select-none object-contain transition-all duration-500"
                   :style="{
                     filter: hoveredPortrait ? 'grayscale(0%) contrast(1.02)' : 'grayscale(28%) contrast(1.04)',
+                    WebkitUserDrag: 'none',
+                    userSelect: 'none',
+                    WebkitTouchCallout: 'none',
                   }"
+                  @dragstart.prevent
+                />
+                <div
+                  aria-hidden="true"
+                  class="absolute inset-0 z-20 select-none"
+                  @dragstart.prevent
                 />
               </div>
               <div class="mt-2.5 flex items-center justify-between px-1 font-mono-tech text-[10px] uppercase tracking-wider" style="color: var(--fg-muted)">
