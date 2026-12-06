@@ -28,6 +28,9 @@ import {
   type ProjectCase,
   type ProjectCategory,
   type ProjectPreviewKind,
+  type Theme,
+  type Locale,
+  type WorkViewMode,
   type LedgerEntry,
   type FaqItem,
 } from '~/data/portfolio'
@@ -101,11 +104,32 @@ const categoryOptions: { value: Exclude<ProjectCategory, 'all'>; label: string }
 
 const previewOptions: { value: ProjectPreviewKind; label: string }[] = [
   { value: 'generic', label: 'Custom Metrics Card (Otomatis)' },
+  { value: 'gacha', label: 'Template Gacha & Event Spin (Samaran)' },
+  { value: 'ecommerce', label: 'Template E-Commerce & Stripe (Samaran)' },
+  { value: 'nfc-venue', label: 'Template Venue Check-In NFC & Skor (Samaran)' },
+  { value: 'recruitment', label: 'Template Multi-Portal Rekrutmen (Samaran)' },
+  { value: 'ocr-exam', label: 'Template Sertifikasi & ID-OCR (Samaran)' },
+  { value: 'tax-analytics', label: 'Template Tax-Refund QR & Analitik (Samaran)' },
   { value: 'pugo', label: 'Template PUGO SPL' },
   { value: 'aquasense', label: 'Template AquaSense IoT' },
   { value: 'beautybank', label: 'Template BeautyBank' },
   { value: 'aqi', label: 'Template Jakarta AQI' },
   { value: 'diabetes', label: 'Template Diabetes SVM' },
+]
+
+const themeOptions: { value: Theme; label: string }[] = [
+  { value: 'daylight', label: 'Gallery Light (Off-white)' },
+  { value: 'vibrant', label: 'Obsidian Dark' },
+]
+
+const localeOptions: { value: Locale; label: string }[] = [
+  { value: 'en', label: 'English (EN)' },
+  { value: 'id', label: 'Bahasa Indonesia (ID)' },
+]
+
+const workViewOptions: { value: WorkViewMode; label: string }[] = [
+  { value: 'spotlight', label: 'Spotlight 01/05' },
+  { value: 'grid', label: 'Grid Cards' },
 ]
 
 const markDirty = () => {
@@ -789,36 +813,53 @@ onMounted(() => {
           </div>
         </div>
 
-        <!-- Portrait Editor Sidebar -->
+        <!-- Compact & Simple Portrait Editor Sidebar (all controls visible without scrolling) -->
         <div class="lg:col-span-4">
-          <div class="card-surface sticky top-20 rounded-2xl p-5">
-            <h2 class="text-base font-semibold">Foto Profil Hero</h2>
-            <div
-              class="mt-4 aspect-[4/5] w-full overflow-hidden rounded-xl"
-              style="background: radial-gradient(circle at 30% 20%, #f5efe6 0%, #e5eef5 58%, #e4f3eb 100%); border: 1px solid var(--border)"
-            >
-              <img :src="draft.profile.portraitUrl" :alt="draft.profile.fullName" class="h-full w-full object-contain" />
+          <div class="card-surface rounded-2xl p-5">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-base font-semibold">Foto Profil Hero</h2>
+              <span class="font-mono-tech text-[10px]" style="color: var(--fg-muted)">Tampil di Hero</span>
             </div>
 
-            <div class="mt-4 space-y-3">
-              <div>
-                <label class="mb-1 block font-mono-tech text-[10px] uppercase" style="color: var(--fg-muted)">URL / Path Gambar</label>
-                <input v-model="draft.profile.portraitUrl" type="text" class="h-9 w-full rounded-xl px-3 font-mono-tech text-xs" style="background-color: var(--bg-subtle); border: 1px solid var(--border)" @input="markDirty" />
+            <div class="mt-4 flex items-center gap-4">
+              <div
+                class="h-28 w-24 shrink-0 overflow-hidden rounded-xl select-none"
+                style="background: radial-gradient(circle at 30% 20%, #f5efe6 0%, #e5eef5 58%, #e4f3eb 100%); border: 1px solid var(--border)"
+              >
+                <img
+                  :src="draft.profile.portraitUrl"
+                  :alt="draft.profile.fullName"
+                  draggable="false"
+                  class="pointer-events-none h-full w-full origin-[56%_32%] scale-[1.82] select-none object-contain"
+                />
               </div>
 
-              <label class="pill-outline flex h-10 w-full cursor-pointer items-center justify-center gap-2 font-mono-tech text-[11px] font-semibold uppercase">
-                <Upload class="h-3.5 w-3.5" />
-                <span>Upload Foto Baru</span>
-                <input type="file" accept="image/*" class="hidden" @change="handlePortraitUpload" />
-              </label>
+              <div class="min-w-0 flex-1 space-y-2">
+                <label class="pill-solid flex h-9 w-full cursor-pointer items-center justify-center gap-1.5 font-mono-tech text-[10.5px] font-semibold uppercase">
+                  <Upload class="h-3.5 w-3.5" />
+                  <span>Upload Foto</span>
+                  <input type="file" accept="image/*" class="hidden" @change="handlePortraitUpload" />
+                </label>
 
-              <button
-                type="button"
-                class="pill-outline h-8 w-full cursor-pointer font-mono-tech text-[10.5px]"
-                @click="draft.profile.portraitUrl = '/images/nadia-portrait.png'; markDirty()"
-              >
-                Gunakan Foto Default
-              </button>
+                <button
+                  type="button"
+                  class="pill-outline h-8 w-full cursor-pointer font-mono-tech text-[10px] font-semibold uppercase"
+                  @click="draft.profile.portraitUrl = '/images/nadia-portrait.png'; markDirty()"
+                >
+                  Reset Default
+                </button>
+              </div>
+            </div>
+
+            <div class="mt-4">
+              <label class="mb-1 block font-mono-tech text-[10px] uppercase" style="color: var(--fg-muted)">URL / Path Gambar</label>
+              <input
+                v-model="draft.profile.portraitUrl"
+                type="text"
+                class="h-9 w-full rounded-xl px-3 font-mono-tech text-xs"
+                style="background-color: var(--bg-subtle); border: 1px solid var(--border)"
+                @input="markDirty"
+              />
             </div>
           </div>
         </div>
@@ -894,9 +935,7 @@ onMounted(() => {
               </div>
               <div>
                 <label class="mb-1 block font-mono-tech text-[10px] uppercase" style="color: var(--fg-muted)">Kategori</label>
-                <select v-model="activeProject.category" class="h-9 w-full rounded-xl px-3 text-xs" style="background-color: var(--bg-subtle); border: 1px solid var(--border); color: var(--fg)" @change="markDirty">
-                  <option v-for="c in categoryOptions" :key="c.value" :value="c.value">{{ c.label }}</option>
-                </select>
+                <AdminSelect v-model="activeProject.category" :options="categoryOptions" size="sm" @change="markDirty" />
               </div>
               <div>
                 <label class="mb-1 block font-mono-tech text-[10px] uppercase" style="color: var(--fg-muted)">Warna Aksen</label>
@@ -914,9 +953,7 @@ onMounted(() => {
               </div>
               <div>
                 <label class="mb-1 block font-mono-tech text-[10px] uppercase" style="color: var(--fg-muted)">Template Preview Spotlight</label>
-                <select v-model="activeProject.preview" class="h-10 w-full rounded-xl px-3 text-xs" style="background-color: var(--bg-subtle); border: 1px solid var(--border); color: var(--fg)" @change="markDirty">
-                  <option v-for="pv in previewOptions" :key="pv.value" :value="pv.value">{{ pv.label }}</option>
-                </select>
+                <AdminSelect v-model="activeProject.preview" :options="previewOptions" @change="markDirty" />
               </div>
             </div>
 
@@ -1168,24 +1205,15 @@ onMounted(() => {
           <div class="mt-4 grid gap-4 sm:grid-cols-3">
             <div>
               <label class="mb-1 block font-mono-tech text-[10px] uppercase" style="color: var(--fg-muted)">Tema Bawaan</label>
-              <select v-model="draft.settings.defaultTheme" class="h-10 w-full rounded-xl px-3 text-xs" style="background-color: var(--bg-subtle); border: 1px solid var(--border); color: var(--fg)" @change="markDirty">
-                <option value="daylight">Gallery Light (Off-white)</option>
-                <option value="vibrant">Obsidian Dark</option>
-              </select>
+              <AdminSelect v-model="draft.settings.defaultTheme" :options="themeOptions" @change="markDirty" />
             </div>
             <div>
               <label class="mb-1 block font-mono-tech text-[10px] uppercase" style="color: var(--fg-muted)">Bahasa Bawaan</label>
-              <select v-model="draft.settings.defaultLocale" class="h-10 w-full rounded-xl px-3 text-xs" style="background-color: var(--bg-subtle); border: 1px solid var(--border); color: var(--fg)" @change="markDirty">
-                <option value="en">English (EN)</option>
-                <option value="id">Bahasa Indonesia (ID)</option>
-              </select>
+              <AdminSelect v-model="draft.settings.defaultLocale" :options="localeOptions" @change="markDirty" />
             </div>
             <div>
               <label class="mb-1 block font-mono-tech text-[10px] uppercase" style="color: var(--fg-muted)">Mode Tampilan Proyek</label>
-              <select v-model="draft.settings.defaultWorkView" class="h-10 w-full rounded-xl px-3 text-xs" style="background-color: var(--bg-subtle); border: 1px solid var(--border); color: var(--fg)" @change="markDirty">
-                <option value="spotlight">Spotlight 01/05</option>
-                <option value="grid">Grid Cards</option>
-              </select>
+              <AdminSelect v-model="draft.settings.defaultWorkView" :options="workViewOptions" @change="markDirty" />
             </div>
           </div>
         </div>

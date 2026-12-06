@@ -33,6 +33,7 @@
   --bg: var(--paper);
   --bg-2: var(--paper-2);
   --bg-card: var(--paper-card);
+  --bg-elevated: #ffffff;
   --bg-glass: rgba(239, 238, 233, 0.84);
   --bg-subtle: rgba(17, 19, 21, 0.045);
   --fg: var(--ink);
@@ -51,9 +52,11 @@
 }
 
 .surface-paper {
+  color-scheme: light;
   --bg: #efeee9;
   --bg-2: #e5e3dc;
   --bg-card: #ffffff;
+  --bg-elevated: #ffffff;
   --bg-glass: rgba(239, 238, 233, 0.82);
   --bg-subtle: rgba(17, 19, 21, 0.045);
   --fg: #111315;
@@ -69,9 +72,11 @@
 }
 
 .surface-obsidian {
+  color-scheme: dark;
   --bg: #0f1318;
   --bg-2: #161c24;
   --bg-card: #151c24;
+  --bg-elevated: #1c2430;
   --bg-glass: rgba(15, 19, 24, 0.82);
   --bg-subtle: rgba(240, 239, 233, 0.06);
   --fg: #f0efe9;
@@ -103,6 +108,28 @@ body {
   color: var(--ink);
   max-width: 100%;
   overflow-x: clip;
+}
+
+.surface-paper select,
+.surface-paper select option,
+.surface-paper select optgroup {
+  color-scheme: light;
+  background-color: #ffffff;
+  color: #111315;
+}
+
+.surface-obsidian select,
+.surface-obsidian select option,
+.surface-obsidian select optgroup {
+  color-scheme: dark;
+  background-color: #1c2430;
+  color: #f0efe9;
+}
+
+.surface-paper select option:checked,
+.surface-obsidian select option:checked {
+  background-color: #2563eb;
+  color: #ffffff;
 }
 
 .font-didone {
