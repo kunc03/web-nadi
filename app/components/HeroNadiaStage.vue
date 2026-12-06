@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
-import { motion, AnimatePresence, useMotionValue, useSpring } from 'motion-v'
+import { motion, useMotionValue, useSpring } from 'motion-v'
 import { ArrowRight, Mail, GraduationCap, MapPin, CheckSquare } from 'lucide-vue-next'
 import { nadiaProfile, uiCopy } from '~/data/portfolio'
 import { usePortfolioState } from '~/composables/usePortfolioState'
@@ -11,16 +11,13 @@ const copy = computed(() => uiCopy[locale.value])
 const rolePaletteVibrant = ['#FF8364', '#2DD4BF', '#FBBF24', '#60A5FA']
 const rolePaletteDaylight = ['#E11D48', '#0891B2', '#D97706', '#2563EB']
 
-// Kinetic Typewriter Role Rotator (Motion Demo #2A)
+// Kinetic Character-by-Character Typewriter (Motion Demo #2A)
 const roleIdx = ref(0)
+const typedText = ref(nadiaProfile.rotatingRoles.en[0] ?? 'Project Manager')
 const wibClock = ref('Semarang · WIB')
-let roleTimer: ReturnType<typeof setInterval> | null = null
+let typeTimer: ReturnType<typeof setTimeout> | null = null
 let clockTimer: ReturnType<typeof setInterval> | null = null
-
-const currentRole = computed(() => {
-  const list = nadiaProfile.rotatingRoles[locale.value]
-  return list[roleIdx.value % list.length] ?? list[0]
-})
+let isDeleting = false
 
 const currentRoleColor = computed(() => {
   const palette = theme.value === 'vibrant' ? rolePaletteVibrant : rolePaletteDaylight
@@ -68,16 +65,52 @@ const updateClock = () => {
   }
 }
 
+const scheduleTypewriter = (delayMs: number) => {
+  if (typeTimer) clearTimeout(typeTimer)
+  typeTimer = setTimeout(() => {
+    const roles = nadiaProfile.rotatingRoles[locale.value]
+    const fullWord = roles[roleIdx.value % roles.length] ?? 'Project Manager'
+
+    if (isDeleting) {
+      if (typedText.value.length > 0) {
+        typedText.value = typedText.value.slice(0, -1)
+        scheduleTypewriter(38)
+      } else {
+        isDeleting = false
+        roleIdx.value = (roleIdx.value + 1) % roles.length
+        scheduleTypewriter(240)
+      }
+    } else {
+      if (typedText.value.length < fullWord.length) {
+        typedText.value = fullWord.slice(0, typedText.value.length + 1)
+        scheduleTypewriter(68)
+      } else {
+        isDeleting = true
+        scheduleTypewriter(1650)
+      }
+    }
+  }, delayMs)
+}
+
 onMounted(() => {
   updateClock()
   clockTimer = setInterval(updateClock, 30000)
-  roleTimer = setInterval(() => {
-    roleIdx.value = (roleIdx.value + 1) % nadiaProfile.rotatingRoles[locale.value].length
-  }, 2400)
+
+  const prefersReduced =
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  if (prefersReduced) {
+    return
+  }
+
+  // Pause briefly on initial word so first paint reads cleanly, then start backspacing & typing
+  isDeleting = true
+  scheduleTypewriter(1200)
 })
 
 onUnmounted(() => {
-  if (roleTimer) clearInterval(roleTimer)
+  if (typeTimer) clearTimeout(typeTimer)
   if (clockTimer) clearInterval(clockTimer)
 })
 </script>
@@ -147,25 +180,19 @@ onUnmounted(() => {
               style="color: var(--fg)"
             >
               <span class="italic">{{ locale === 'en' ? 'Hi, I’m Nadia,' : 'Halo, saya Nadia,' }}</span>
-              <span class="mt-1 block">
+              <span class="mt-1 block min-h-[1.15em]">
                 <span class="font-editorial text-[0.78em] font-normal" style="color: var(--fg-muted)">
                   {{ locale === 'en' ? 'a ' : 'seorang ' }}
                 </span>
-                <span class="inline-flex min-h-[1.15em] items-baseline">
-                  <AnimatePresence mode="wait">
-                    <motion.span
-                      :key="currentRole"
-                      :initial="{ opacity: 0, y: 6 }"
-                      :animate="{ opacity: 1, y: 0 }"
-                      :exit="{ opacity: 0, y: -6 }"
-                      :transition="{ duration: 0.16 }"
-                      class="italic"
-                      :style="{ color: currentRoleColor }"
-                    >
-                      {{ currentRole }}
-                    </motion.span>
-                  </AnimatePresence>
-                  <span class="cursor-blink ml-1 inline-block font-normal" :style="{ color: currentRoleColor }">_</span>
+                <span class="italic transition-colors duration-300" :style="{ color: currentRoleColor }">
+                  {{ typedText }}
+                </span>
+                <span
+                  aria-hidden="true"
+                  class="cursor-blink ml-0.5 inline-block font-normal transition-colors duration-300"
+                  :style="{ color: currentRoleColor }"
+                >
+                  _
                 </span>
               </span>
             </h1>
