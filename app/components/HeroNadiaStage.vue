@@ -16,6 +16,8 @@ const copy = computed(() => uiCopy[locale.value])
 const rolePaletteDaylight = ['#2563EB', '#0891B2', '#E85A4F', '#059669']
 const rolePaletteObsidian = ['#60A5FA', '#2DD4BF', '#FF8364', '#34D399']
 
+const hoveredPortrait = ref(false)
+
 // Character-by-Character Kinetic Typewriter
 const roleIdx = ref(0)
 const typedText = ref(nadiaProfile.rotatingRoles.en[0] ?? 'Project Manager')
@@ -103,100 +105,162 @@ onUnmounted(() => {
     <!-- Interactive Ink Wash Background (vandanar.design fluid stage atmosphere) -->
     <InkCanvasStage variant="hero" />
 
-    <!-- Hero Central Architectural Statement (ZERO projects in Intro) -->
+    <!-- Hero Central Architectural Statement (Profile Picture Placed Right of Name in Intro; Zero Projects) -->
     <div class="container-gallery relative z-10 my-auto flex flex-col">
-      <!-- Availability Eyebrow -->
-      <motion.div
-        :initial="{ opacity: 0, y: 12 }"
-        :animate="{ opacity: 1, y: 0 }"
-        :transition="{ duration: 0.45 }"
-        class="inline-flex max-w-full self-start items-center gap-2 rounded-2xl px-3.5 py-1.5 font-mono-tech text-[10px] font-medium uppercase leading-snug tracking-wider sm:rounded-full sm:text-[11px]"
-        style="background-color: var(--bg-subtle); border: 1px solid var(--border); color: var(--fg)"
-      >
-        <span class="relative flex h-2 w-2 shrink-0">
-          <span
-            v-if="motionEnabled"
-            class="absolute inline-flex h-full w-full animate-ping rounded-full opacity-75"
-            style="background-color: var(--emerald)"
-          />
-          <span class="relative inline-flex h-2 w-2 rounded-full" style="background-color: var(--emerald)" />
-        </span>
-        <span>{{ nadiaProfile.tagline[locale] }}</span>
-      </motion.div>
-
-      <!-- Staggered Giant Editorial Typography + Live Typewriter Role (vandanar.design composition) -->
-      <motion.div
-        :initial="{ opacity: 0, y: 18 }"
-        :animate="{ opacity: 1, y: 0 }"
-        :transition="{ duration: 0.6, delay: 0.08 }"
-        class="mt-6 sm:mt-8"
-      >
-        <h1 class="leading-[0.9] tracking-[-0.03em]">
-          <span
-            class="block text-[2.45rem] font-normal uppercase sm:text-[4.4rem] lg:text-[6rem]"
-            style="color: var(--fg)"
+      <div class="grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
+        <!-- Left Column (8 cols): Eyebrow, Name (+ Mobile Portrait Right of Name), Typewriter Role, Bio & CTAs -->
+        <div class="min-w-0 lg:col-span-8">
+          <!-- Availability Eyebrow -->
+          <motion.div
+            :initial="{ opacity: 0, y: 12 }"
+            :animate="{ opacity: 1, y: 0 }"
+            :transition="{ duration: 0.45 }"
+            class="inline-flex max-w-full items-center gap-2 rounded-2xl px-3.5 py-1.5 font-mono-tech text-[10px] font-medium uppercase leading-snug tracking-wider sm:rounded-full sm:text-[11px]"
+            style="background-color: var(--bg-subtle); border: 1px solid var(--border); color: var(--fg)"
           >
-            {{ locale === 'en' ? 'Nadia Septiani' : 'Nadia Septiani' }}
-          </span>
+            <span class="relative flex h-2 w-2 shrink-0">
+              <span
+                v-if="motionEnabled"
+                class="absolute inline-flex h-full w-full animate-ping rounded-full opacity-75"
+                style="background-color: var(--emerald)"
+              />
+              <span class="relative inline-flex h-2 w-2 rounded-full" style="background-color: var(--emerald)" />
+            </span>
+            <span>{{ nadiaProfile.tagline[locale] }}</span>
+          </motion.div>
 
-          <span
-            class="mt-2 block text-[2.15rem] font-normal sm:mt-3 sm:ml-[10%] sm:text-[3.85rem] lg:ml-[18%] lg:text-[5.25rem]"
+          <!-- Staggered Giant Editorial Typography + Live Typewriter Role + Mobile Portrait Right of Name -->
+          <motion.div
+            :initial="{ opacity: 0, y: 18 }"
+            :animate="{ opacity: 1, y: 0 }"
+            :transition="{ duration: 0.6, delay: 0.08 }"
+            class="mt-5 sm:mt-7"
           >
-            <span class="font-editorial text-[0.68em] italic" style="color: var(--fg-muted)">
-              {{ locale === 'en' ? 'as ' : 'sebagai ' }}
-            </span>
-            <span
-              class="font-didone italic transition-colors duration-300"
-              :style="{ color: currentRoleColor }"
-            >
-              {{ typedText }}
-            </span>
-            <span
-              aria-hidden="true"
-              class="cursor-blink ml-1 inline-block font-light transition-colors duration-300"
-              :style="{ color: currentRoleColor }"
-            >
-              _
-            </span>
-          </span>
-        </h1>
-      </motion.div>
+            <h1 class="leading-[0.9] tracking-[-0.03em]">
+              <!-- Top Headline Row: Name + Compact Mobile Portrait Card at Right -->
+              <span class="flex items-center justify-between gap-3.5 lg:block">
+                <span
+                  class="text-[2.1rem] font-normal uppercase sm:text-[3.75rem] lg:text-[4.85rem]"
+                  style="color: var(--fg)"
+                >
+                  Nadia Septiani
+                </span>
 
-      <!-- Clean Executive Summary + Action Pills -->
-      <div class="mt-8 grid items-end gap-6 lg:mt-12 lg:grid-cols-12">
-        <motion.p
-          :key="`hero-bio-${locale}`"
-          :initial="{ opacity: 0, y: 14 }"
-          :animate="{ opacity: 1, y: 0 }"
-          :transition="{ duration: 0.5, delay: 0.16 }"
-          class="max-w-2xl text-base leading-[1.65] sm:text-lg lg:col-span-7"
-          style="color: var(--fg-muted)"
-        >
-          {{ nadiaProfile.introBio[locale] }}
-        </motion.p>
+                <!-- Mobile / Tablet Profile Picture Positioned Right of Name -->
+                <span
+                  class="card-surface inline-block h-[92px] w-[76px] shrink-0 overflow-hidden rounded-xl p-1 shadow-sm sm:h-[112px] sm:w-[92px] lg:hidden"
+                >
+                  <span
+                    class="relative block h-full w-full overflow-hidden rounded-lg"
+                    style="background: radial-gradient(circle at 30% 20%, #f5efe6 0%, #e5eef5 58%, #e4f3eb 100%)"
+                  >
+                    <img
+                      :src="nadiaProfile.portraitUrl"
+                      :alt="nadiaProfile.fullName"
+                      class="h-full w-full origin-[56%_32%] scale-[1.82] object-contain"
+                    />
+                  </span>
+                </span>
+              </span>
 
+              <span
+                class="mt-2.5 block text-[2rem] font-normal sm:mt-3 sm:ml-[8%] sm:text-[3.4rem] lg:ml-[10%] lg:text-[4.35rem]"
+              >
+                <span class="font-editorial text-[0.68em] italic" style="color: var(--fg-muted)">
+                  {{ locale === 'en' ? 'as ' : 'sebagai ' }}
+                </span>
+                <span
+                  class="font-didone italic transition-colors duration-300"
+                  :style="{ color: currentRoleColor }"
+                >
+                  {{ typedText }}
+                </span>
+                <span
+                  aria-hidden="true"
+                  class="cursor-blink ml-1 inline-block font-light transition-colors duration-300"
+                  :style="{ color: currentRoleColor }"
+                >
+                  _
+                </span>
+              </span>
+            </h1>
+          </motion.div>
+
+          <!-- Clean Executive Bio -->
+          <motion.p
+            :key="`hero-bio-${locale}`"
+            :initial="{ opacity: 0, y: 14 }"
+            :animate="{ opacity: 1, y: 0 }"
+            :transition="{ duration: 0.5, delay: 0.16 }"
+            class="mt-6 max-w-2xl text-base leading-[1.65] sm:text-[1.06rem]"
+            style="color: var(--fg-muted)"
+          >
+            {{ nadiaProfile.introBio[locale] }}
+          </motion.p>
+
+          <!-- Action Pills (Uniform h-11) -->
+          <motion.div
+            :initial="{ opacity: 0, y: 14 }"
+            :animate="{ opacity: 1, y: 0 }"
+            :transition="{ duration: 0.5, delay: 0.24 }"
+            class="mt-6 flex flex-wrap items-center gap-3 sm:mt-7"
+          >
+            <button
+              type="button"
+              class="pill-solid h-11 cursor-pointer px-5 font-mono-tech text-[11px] font-semibold uppercase tracking-wider"
+              @click="scrollToSection('work')"
+            >
+              <span>{{ copy.heroExplore }}</span>
+              <ArrowRight class="h-3.5 w-3.5" />
+            </button>
+
+            <button
+              type="button"
+              class="pill-outline h-11 cursor-pointer px-5 font-mono-tech text-[11px] font-semibold uppercase tracking-wider"
+              @click="scrollToSection('contact')"
+            >
+              <span>{{ copy.heroContact }}</span>
+            </button>
+          </motion.div>
+        </div>
+
+        <!-- Right Column (Desktop >= 1024px, 4 cols): Profile Picture Positioned Right of Name -->
         <motion.div
-          :initial="{ opacity: 0, y: 14 }"
-          :animate="{ opacity: 1, y: 0 }"
-          :transition="{ duration: 0.5, delay: 0.24 }"
-          class="flex flex-wrap items-center gap-3 lg:col-span-5 lg:justify-end"
+          :initial="{ opacity: 0, y: 18, scale: 0.97 }"
+          :animate="{ opacity: 1, y: 0, scale: 1 }"
+          :transition="{ duration: 0.6, delay: 0.14 }"
+          class="hidden lg:col-span-4 lg:flex lg:justify-end"
         >
-          <button
-            type="button"
-            class="pill-solid h-11 cursor-pointer px-5 font-mono-tech text-[11px] font-semibold uppercase tracking-wider"
-            @click="scrollToSection('work')"
+          <div
+            class="group w-full max-w-[310px] cursor-pointer"
+            @mouseenter="hoveredPortrait = true"
+            @mouseleave="hoveredPortrait = false"
           >
-            <span>{{ copy.heroExplore }}</span>
-            <ArrowRight class="h-3.5 w-3.5" />
-          </button>
-
-          <button
-            type="button"
-            class="pill-outline h-11 cursor-pointer px-5 font-mono-tech text-[11px] font-semibold uppercase tracking-wider"
-            @click="scrollToSection('contact')"
-          >
-            <span>{{ copy.heroContact }}</span>
-          </button>
+            <div class="card-surface overflow-hidden rounded-2xl p-3 shadow-md transition-shadow duration-300 hover:shadow-xl">
+              <div
+                class="relative aspect-[4/5] w-full overflow-hidden rounded-xl"
+                style="background: radial-gradient(circle at 30% 20%, #f5efe6 0%, #e5eef5 58%, #e4f3eb 100%)"
+              >
+                <div
+                  aria-hidden="true"
+                  class="pointer-events-none absolute inset-0 opacity-20"
+                  style="background-image: radial-gradient(rgba(17,19,21,0.38) 1px, transparent 1px); background-size: 6px 6px"
+                />
+                <img
+                  :src="nadiaProfile.portraitUrl"
+                  :alt="nadiaProfile.fullName"
+                  class="relative z-10 h-full w-full origin-[56%_34%] scale-[1.82] object-contain transition-all duration-500"
+                  :style="{
+                    filter: hoveredPortrait ? 'grayscale(0%) contrast(1.02)' : 'grayscale(28%) contrast(1.04)',
+                  }"
+                />
+              </div>
+              <div class="mt-2.5 flex items-center justify-between px-1 font-mono-tech text-[10px] uppercase tracking-wider" style="color: var(--fg-muted)">
+                <span>{{ nadiaProfile.displayName }}</span>
+                <span style="color: var(--emerald)">BINUS CS</span>
+              </div>
+            </div>
+          </div>
         </motion.div>
       </div>
     </div>

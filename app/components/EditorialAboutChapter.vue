@@ -6,7 +6,6 @@ import { usePortfolioState } from '~/composables/usePortfolioState'
 
 const { locale, motionEnabled, scrollToSection } = usePortfolioState()
 const emailCopied = ref(false)
-const hoveredPortrait = ref(false)
 
 const marqueeDisciplines = computed(() =>
   locale.value === 'en'
@@ -52,7 +51,7 @@ const copyEmail = async () => {
       </div>
     </div>
 
-    <!-- #about Editorial Darkroom Portrait + Overlapping Heading + Experience Ledger -->
+    <!-- #about Architectural Bio + Track Record Ledger (Profile Picture is strictly inside Hero Intro) -->
     <section id="about" class="relative py-20 sm:py-28" style="background-color: var(--bg)">
       <div class="container-gallery">
         <!-- Section Label -->
@@ -68,58 +67,8 @@ const copyEmail = async () => {
           </span>
         </div>
 
-        <!-- Centered Studio Portrait Tray with Giant Overlapping Display Type (vandanar.design #about motif) -->
-        <div class="relative my-12 flex flex-col items-center justify-center sm:my-16">
-          <div
-            class="pointer-events-none z-20 flex w-full flex-col justify-between gap-2 select-none lg:flex-row lg:items-center lg:px-4"
-          >
-            <span class="text-4xl font-normal tracking-[-0.03em] sm:text-6xl lg:text-[5.5rem]" style="color: var(--fg)">
-              {{ locale === 'en' ? 'HI, I’M' : 'HALO, SAYA' }}
-            </span>
-            <span
-              class="self-end font-didone text-5xl font-normal italic tracking-[-0.03em] sm:text-7xl lg:self-auto lg:text-[6rem]"
-              style="color: var(--acc)"
-            >
-              NADIA.
-            </span>
-          </div>
-
-          <div
-            class="group relative z-10 -mt-3 w-full max-w-[340px] cursor-pointer sm:-mt-8 sm:max-w-[370px]"
-            @mouseenter="hoveredPortrait = true"
-            @mouseleave="hoveredPortrait = false"
-          >
-            <div
-              class="card-surface overflow-hidden rounded-2xl p-3 shadow-lg"
-            >
-              <div
-                class="relative aspect-[4/5] w-full overflow-hidden rounded-xl"
-                style="background: radial-gradient(circle at 30% 20%, #f5efe6 0%, #e5eef5 58%, #e4f3eb 100%)"
-              >
-                <div
-                  aria-hidden="true"
-                  class="pointer-events-none absolute inset-0 opacity-20"
-                  style="background-image: radial-gradient(rgba(17,19,21,0.38) 1px, transparent 1px); background-size: 6px 6px"
-                />
-                <img
-                  :src="nadiaProfile.portraitUrl"
-                  :alt="nadiaProfile.fullName"
-                  class="relative z-10 h-full w-full origin-[56%_34%] scale-[1.8] object-contain transition-all duration-500"
-                  :style="{
-                    filter: hoveredPortrait ? 'grayscale(0%) contrast(1.02)' : 'grayscale(62%) contrast(1.06)',
-                  }"
-                />
-              </div>
-              <div class="mt-2.5 flex items-center justify-between px-1 font-mono-tech text-[10px] uppercase tracking-wider" style="color: var(--fg-muted)">
-                <span>{{ hoveredPortrait ? 'Studio Portrait · Live Color' : 'Hover Portrait to Develop' }}</span>
-                <span style="color: var(--emerald)">BINUS CS</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
         <!-- 12-Col Editorial Bio & Structured HRD Experience Ledger -->
-        <div class="grid items-start gap-10 hairline-t pt-12 lg:grid-cols-12">
+        <div class="mt-10 grid items-start gap-10 lg:mt-12 lg:grid-cols-12">
           <!-- Left 6 cols: Narrative & Pill CTAs -->
           <div class="space-y-6 lg:col-span-6">
             <h2 class="font-didone text-3xl font-normal italic leading-[1.12] sm:text-4xl" style="color: var(--fg)">
