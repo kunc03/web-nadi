@@ -158,23 +158,23 @@ export const uiCopy: Record<
     heroFloatA: 'PUGO · Kanban & Jira',
     heroFloatB: 'AQI ML · 98% Accuracy',
     heroFloatC: 'BINUS CS · Semarang',
-    skillsEyebrow: 'Interactive Capabilities & Stack',
-    skillsTitle: 'Drag to prioritize what your team needs first.',
+    skillsEyebrow: 'Working Principles · Priority Index',
+    skillsTitle: 'Five Pillars',
     skillsSubtitle:
-      'Blending Project Management, System Analysis, UX Research, and Data Science — reorder my focus pillars below or explore the production tools I use daily.',
-    reorderLabel: 'Interactive Priority Stack (Drag to Reorder)',
-    reorderHint: 'Drag any row vertically',
+      'Blending Project Management, System Analysis, UX Research, and Data Science — inspect any pillar or drag rows vertically to prioritize what your team needs first.',
+    reorderLabel: '01 — 05 Priority Stack (Click or Drag)',
+    reorderHint: 'Reorder vertically',
     toolsTitle: 'Tools & Ecosystem',
-    workflowEyebrow: 'Motion Workflow Simulator · PUGO Case',
-    workflowTitle: 'How I take projects from manual friction to stakeholder sign-off.',
+    workflowEyebrow: 'Execution Study · PT. Pura Barutama (PUGO)',
+    workflowTitle: 'Delivery Workflow',
     workflowSubtitle:
-      'Slide the elastic progress control or click any Kanban stage below to watch how I structured PUGO (PT. Pura Barutama) across requirements, ERDs, UI, and programmer sprints.',
+      'Slide the elastic progress scrubber or select any Kanban column to trace how manual factory overtime forms evolved into stakeholder-approved software.',
     scrubberLabel: 'Delivery Stage Scrubber',
-    projectsEyebrow: 'Selected Projects & Research',
-    projectsTitle: '5 End-to-End Case Studies',
+    projectsEyebrow: 'Portfolio Index · 05 Works',
+    projectsTitle: 'Selected Work',
     projectsSubtitle:
-      'From enterprise factory digitization and IoT hardware monitoring to Kotlin mobile commerce and machine learning journals. Click any card to expand.',
-    projectsHint: 'Click card to expand details',
+      'From enterprise overtime digitization and IoT hardware telemetry to Kotlin mobile apps and machine learning research. Click any frame to expand.',
+    projectsHint: 'Inspect case',
     filterLabels: {
       all: 'All Projects (5)',
       'pm-systems': 'PM & Systems',
@@ -220,23 +220,23 @@ export const uiCopy: Record<
     heroFloatA: 'PUGO · Kanban & Jira',
     heroFloatB: 'AQI ML · Akurasi 98%',
     heroFloatC: 'BINUS CS · Semarang',
-    skillsEyebrow: 'Kapabilitas & Alat Interaktif',
-    skillsTitle: 'Geser untuk menentukan prioritas kebutuhan tim Anda.',
+    skillsEyebrow: 'Prinsip Kerja · Indeks Prioritas',
+    skillsTitle: 'Lima Pilar',
     skillsSubtitle:
-      'Memadukan Project Management, System Analysis, UX Research, dan Data Analysis — ubah urutan pilar di bawah ini atau jelajahi tools yang saya gunakan.',
-    reorderLabel: 'Urutan Prioritas Interaktif (Drag untuk Mengubah)',
-    reorderHint: 'Tarik baris ke atas/bawah',
+      'Memadukan Project Management, System Analysis, UX Research, dan Data Analysis — klik tiap pilar atau seret baris secara vertikal sesuai prioritas tim Anda.',
+    reorderLabel: '01 — 05 Urutan Prioritas (Klik atau Geser)',
+    reorderHint: 'Tarik vertikal',
     toolsTitle: 'Tools & Ekosistem',
-    workflowEyebrow: 'Simulator Alur Kerja · Studi Kasus PUGO',
-    workflowTitle: 'Cara saya mengubah proses manual menjadi sistem yang disetujui stakeholder.',
+    workflowEyebrow: 'Studi Eksekusi · PT. Pura Barutama (PUGO)',
+    workflowTitle: 'Alur Pengiriman Sistem',
     workflowSubtitle:
-      'Geser kontrol progres elastis atau klik tahapan Kanban di bawah ini untuk melihat bagaimana saya mengoordinasikan proyek PUGO di PT. Pura Barutama.',
+      'Geser kontrol progres elastis atau pilih kolom Kanban untuk melihat bagaimana pengajuan lembur manual berubah menjadi sistem persetujuan real-time.',
     scrubberLabel: 'Kontrol Tahap Pengiriman',
-    projectsEyebrow: 'Proyek & Riset Pilihan',
-    projectsTitle: '5 Studi Kasus End-to-End',
+    projectsEyebrow: 'Indeks Karya · 05 Studi Kasus',
+    projectsTitle: 'Karya Terpilih',
     projectsSubtitle:
       'Mulai dari digitalisasi sistem lembur pabrik dan monitoring IoT hingga aplikasi mobile Kotlin serta jurnal machine learning. Klik kartu untuk membuka detail.',
-    projectsHint: 'Klik kartu untuk memperluas',
+    projectsHint: 'Lihat studi',
     filterLabels: {
       all: 'Semua Proyek (5)',
       'pm-systems': 'PM & Sistem',
@@ -326,7 +326,7 @@ export const initialPriorities: ReorderCompetency[] = [
 export const toolCategories: ToolCategory[] = [
   {
     id: 'pm',
-    label: { en: 'Project Mgmt', id: 'Manajemen Proyek' },
+    label: { en: 'PM Tools', id: 'Alat PM' },
     items: [
       { name: 'Jira', note: 'Sprint & Task Tracking' },
       { name: 'Kanban', note: 'Workflow Coordination' },
@@ -337,7 +337,7 @@ export const toolCategories: ToolCategory[] = [
   },
   {
     id: 'design',
-    label: { en: 'Design & Flows', id: 'Desain & Alur' },
+    label: { en: 'Design & UX', id: 'Desain & UX' },
     items: [
       { name: 'Figma', note: 'UI/UX Prototyping' },
       { name: 'Canva', note: 'Visual Presentations' },
@@ -347,7 +347,7 @@ export const toolCategories: ToolCategory[] = [
   },
   {
     id: 'software',
-    label: { en: 'Software & Data', id: 'Software & Data' },
+    label: { en: 'Tech & Data', id: 'Tech & Data' },
     items: [
       { name: 'Python', note: 'ML, Random Forest, SVM' },
       { name: 'MySQL', note: 'Relational Database' },
@@ -433,7 +433,7 @@ export const projectsData: ProjectCase[] = [
     number: '01',
     category: 'pm-systems',
     preview: 'pugo',
-    accentHex: '#8c52ff',
+    accentHex: '#8E6946',
     title: 'PUGO (Pura Teng N Go)',
     subtitle: {
       en: 'Enterprise Digital Overtime Approval System · PT. Pura Barutama Paper Mill 3',
@@ -476,7 +476,7 @@ export const projectsData: ProjectCase[] = [
     number: '02',
     category: 'iot-mobile',
     preview: 'aquasense',
-    accentHex: '#0ea5e9',
+    accentHex: '#3B6978',
     title: 'AquaSense',
     subtitle: {
       en: 'IoT-Based Real-Time Water Quality Monitoring System',
@@ -521,7 +521,7 @@ export const projectsData: ProjectCase[] = [
     number: '03',
     category: 'iot-mobile',
     preview: 'beautybank',
-    accentHex: '#ec4899',
+    accentHex: '#9A5B6E',
     title: 'BeautyBank',
     subtitle: {
       en: 'Real-Time Mobile Beauty Catalog & Cart App (Kotlin)',
@@ -566,7 +566,7 @@ export const projectsData: ProjectCase[] = [
     number: '04',
     category: 'data-ml',
     preview: 'aqi',
-    accentHex: '#10b981',
+    accentHex: '#3A6B50',
     title: 'Jakarta Air Quality Index (ML)',
     subtitle: {
       en: 'Scientific Journal · Random Forest Classification Across 5 Jakarta Regions',
@@ -609,7 +609,7 @@ export const projectsData: ProjectCase[] = [
     number: '05',
     category: 'data-ml',
     preview: 'diabetes',
-    accentHex: '#6366f1',
+    accentHex: '#5A527A',
     title: 'Predict Diabetes (SVM App)',
     subtitle: {
       en: 'Support Vector Machine Classification & Interactive Streamlit Calculator',

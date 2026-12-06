@@ -24,7 +24,6 @@ export default defineNuxtConfig({
       title: 'Nadia Putri Septiani — Project Manager, System & Data Analyst',
       htmlAttrs: {
         lang: 'en',
-        class: 'dark',
       },
       meta: [
         { charset: 'utf-8' },
@@ -41,7 +40,7 @@ export default defineNuxtConfig({
             'Delivering digital solutions through system analysis, Jira & Kanban project management, UX research, IoT prototyping, and machine learning.',
         },
         { property: 'og:type', content: 'website' },
-        { name: 'theme-color', content: '#0b0a12' },
+        { name: 'theme-color', content: '#332119' },
       ],
       link: [
         { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
@@ -49,7 +48,7 @@ export default defineNuxtConfig({
         { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
         {
           rel: 'stylesheet',
-          href: 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap',
+          href: 'https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=EB+Garamond:ital,wght@0,400..600;1,400..600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap',
         },
       ],
     },

@@ -17,14 +17,14 @@ const isHovered = ref(false)
 
 const distanceSize = useTransform(props.mouseX, (val: number) => {
   const el = itemRef.value
-  if (!el || val === Infinity) return 42
+  if (!el || val === Infinity) return 40
   const rect = el.getBoundingClientRect()
   const center = rect.left + rect.width / 2
   const dist = Math.abs(val - center)
-  const maxDist = 125
-  if (dist >= maxDist) return 42
+  const maxDist = 120
+  if (dist >= maxDist) return 40
   const factor = 1 - dist / maxDist
-  return 42 + factor * 18
+  return 40 + factor * 16
 })
 
 const size = useSpring(distanceSize, {
@@ -40,11 +40,11 @@ const sizePx = useTransform(size, (val: number) => `${val.toFixed(1)}px`)
     <AnimatePresence>
       <motion.span
         v-if="isHovered"
-        :initial="{ opacity: 0, y: 6, scale: 0.9 }"
+        :initial="{ opacity: 0, y: 6, scale: 0.92 }"
         :animate="{ opacity: 1, y: 0, scale: 1 }"
-        :exit="{ opacity: 0, y: 4, scale: 0.9 }"
+        :exit="{ opacity: 0, y: 4, scale: 0.92 }"
         :transition="{ duration: 0.14 }"
-        class="pointer-events-none absolute -top-9 whitespace-nowrap rounded-lg px-2.5 py-1 font-mono-tech text-[10px] font-semibold shadow-lg"
+        class="editorial-label pointer-events-none absolute -top-9 whitespace-nowrap px-2.5 py-0.5 text-[10px]"
         style="background-color: var(--fg); color: var(--bg)"
       >
         {{ label }}
@@ -56,23 +56,22 @@ const sizePx = useTransform(size, (val: number) => `${val.toFixed(1)}px`)
       :aria-label="label"
       :style="{ width: sizePx, height: sizePx }"
       :while-press="{ scale: 0.9 }"
-      class="relative flex cursor-pointer items-center justify-center rounded-2xl transition-colors"
-      :class="active ? 'ring-1 ring-violet-400/60' : ''"
+      class="relative flex cursor-pointer items-center justify-center rounded-full transition-colors"
       :data-active="active"
       @mouseenter="isHovered = true"
       @mouseleave="isHovered = false"
       @click="emit('select')"
     >
       <span
-        class="absolute inset-0 rounded-2xl transition-colors"
+        class="absolute inset-0 rounded-full transition-colors"
         :style="{
-          backgroundColor: active ? 'var(--iris)' : 'var(--bg-subtle)',
-          border: '1px solid var(--border)',
+          backgroundColor: active ? 'var(--acc)' : 'var(--bg-subtle)',
+          border: active ? '1px solid var(--acc)' : '1px solid var(--border)',
         }"
       />
       <span
         class="relative z-10 flex items-center justify-center"
-        :style="{ color: active ? '#ffffff' : 'var(--fg)' }"
+        :style="{ color: active ? 'var(--acc-contrast)' : 'var(--fg)' }"
       >
         <slot />
       </span>
@@ -81,7 +80,7 @@ const sizePx = useTransform(size, (val: number) => `${val.toFixed(1)}px`)
     <span
       class="mt-1 h-1 w-1 rounded-full transition-opacity"
       :style="{
-        backgroundColor: 'var(--iris)',
+        backgroundColor: 'var(--acc)',
         opacity: active ? 1 : 0,
       }"
     />

@@ -14,7 +14,7 @@ import {
 import { nadiaProfile, uiCopy } from '~/data/portfolio'
 import { usePortfolioState } from '~/composables/usePortfolioState'
 
-const { locale, theme, activeSection, toggleTheme, setLocale } = usePortfolioState()
+const { locale, theme, headerTone, activeSection, toggleTheme, setLocale } = usePortfolioState()
 const copy = computed(() => uiCopy[locale.value])
 
 const { scrollYProgress } = useScroll()
@@ -29,6 +29,8 @@ const dockIcons = [
   { id: 'projects', icon: FolderKanban },
   { id: 'contact', icon: Mail },
 ]
+
+const headerLinks = ['skills', 'workflow', 'projects', 'contact']
 
 const handleDockMove = (e: MouseEvent) => {
   if (import.meta.client && !window.matchMedia('(pointer: fine)').matches) return
@@ -51,6 +53,13 @@ const handleScroll = () => {
       break
     }
   }
+
+  // Flip header ground smoothly when Warm Ivory lower half reaches header midpoint
+  const ivoryEl = document.getElementById('ivory-ground')
+  if (ivoryEl) {
+    const top = ivoryEl.getBoundingClientRect().top
+    headerTone.value = theme.value === 'espresso' ? 'dark' : top <= 32 ? 'light' : 'dark'
+  }
 }
 
 const scrollTo = (id: string) => {
@@ -64,106 +73,137 @@ const labelFor = (id: string) => {
   return copy.value.navItems.find((n) => n.id === id)?.label ?? id
 }
 
+const headerGroundClass = computed(() => {
+  if (theme.value === 'espresso') return 'ground-dark'
+  return headerTone.value === 'light' ? 'ground-light' : 'ground-dark'
+})
+
 onMounted(() => {
   handleScroll()
   window.addEventListener('scroll', handleScroll, { passive: true })
+  window.addEventListener('resize', handleScroll, { passive: true })
 })
 
 onUnmounted(() => {
   window.removeEventListener('scroll', handleScroll)
+  window.removeEventListener('resize', handleScroll)
 })
 </script>
 
 <template>
-  <div>
+  <div class="relative z-40">
     <!-- Scroll Progress Hairline -->
     <div class="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2px]">
       <motion.div
-        class="h-full origin-left bg-gradient-to-r from-violet-500 via-indigo-400 to-emerald-400"
-        :style="{ scaleX: progressScale }"
+        class="h-full origin-left"
+        :style="{ scaleX: progressScale, background: 'linear-gradient(90deg, #c5a06a, #8e6946)' }"
       />
     </div>
 
-    <!-- Clean Minimalist Top Identity Bar -->
-    <header class="fixed inset-x-0 top-0 z-40 px-3 pt-3 sm:px-6">
-      <div
-        class="glass-panel mx-auto flex max-w-6xl items-center justify-between gap-2 rounded-2xl px-3 py-2 shadow-sm sm:px-4 sm:py-2.5"
-      >
+    <!-- Adaptive Editorial Sticky Top Bar (mirrors nadia-p dual-ground tone shift) -->
+    <header
+      :class="headerGroundClass"
+      class="fixed inset-x-0 top-0 z-40 transition-colors duration-500"
+      style="background-color: var(--bg-glass); border-bottom: 1px solid var(--border); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px)"
+    >
+      <div class="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-8">
+        <!-- NS Bodoni Monogram -->
         <a
           href="#overview"
-          class="flex min-w-0 items-center gap-2 sm:gap-2.5"
+          class="group flex min-w-0 items-center gap-3"
           @click.prevent="scrollTo('overview')"
         >
-          <span
-            class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl font-display text-xs font-bold text-white shadow-sm"
-            style="background: linear-gradient(135deg, var(--iris), #4f46e5)"
-          >
-            NS
+          <span class="font-didone inline-flex items-baseline text-[25px] leading-none tracking-tight select-none">
+            <span style="color: var(--fg)">N</span>
+            <span
+              class="italic transition-transform duration-300 group-hover:translate-x-[2px]"
+              style="color: var(--acc); margin-left: -0.14em"
+            >
+              S
+            </span>
           </span>
-          <div class="min-w-0 leading-tight">
-            <div class="truncate font-display text-sm font-bold" style="color: var(--fg)">
-              {{ nadiaProfile.displayName }}
-            </div>
-            <div class="hidden truncate font-mono-tech text-[10px] sm:block" style="color: var(--fg-muted)">
-              {{ nadiaProfile.university }}
-            </div>
-          </div>
+          <span class="editorial-label hidden truncate sm:inline-block" style="color: var(--fg-muted)">
+            {{ nadiaProfile.displayName }}
+          </span>
         </a>
 
-        <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
-          <!-- EN / ID Toggle -->
+        <!-- Desktop Minimalist Editorial Anchor Links with Animated Dot -->
+        <nav aria-label="Editorial Navigation" class="hidden items-center gap-6 lg:flex">
+          <button
+            v-for="id in headerLinks"
+            :key="id"
+            type="button"
+            class="editorial-label relative flex cursor-pointer items-center gap-1.5 py-1 transition-colors"
+            :style="{ color: activeSection === id ? 'var(--fg)' : 'var(--fg-muted)' }"
+            @click="scrollTo(id)"
+          >
+            <motion.span
+              v-if="activeSection === id"
+              layout-id="nadia-header-dot"
+              :transition="{ type: 'spring', stiffness: 420, damping: 32 }"
+              class="h-1 w-1 rounded-full"
+              style="background-color: var(--acc)"
+            />
+            <span>{{ labelFor(id) }}</span>
+          </button>
+        </nav>
+
+        <!-- Locale + Ground Mode + Editorial CTA -->
+        <div class="flex shrink-0 items-center gap-2 sm:gap-2.5">
+          <!-- EN / ID Minimal Selector -->
           <div
-            class="flex items-center rounded-full p-0.5 text-[11px] font-semibold"
+            class="flex items-center p-0.5 text-[11px] font-semibold tracking-wider"
             style="border: 1px solid var(--border); background-color: var(--bg-subtle)"
           >
             <button
               v-for="lang in (['en', 'id'] as const)"
               :key="lang"
               type="button"
-              class="relative cursor-pointer rounded-full px-2.5 py-1 uppercase transition-colors"
-              :style="{ color: locale === lang ? '#ffffff' : 'var(--fg-muted)' }"
+              class="relative cursor-pointer px-2 py-0.5 uppercase transition-colors"
+              :style="{ color: locale === lang ? 'var(--acc-contrast)' : 'var(--fg-muted)' }"
               @click="setLocale(lang)"
             >
               <motion.span
                 v-if="locale === lang"
                 layout-id="nadia-locale-pill"
-                :transition="{ type: 'spring', stiffness: 420, damping: 30 }"
-                class="absolute inset-0 z-0 rounded-full"
-                style="background-color: var(--iris)"
+                :transition="{ type: 'spring', stiffness: 420, damping: 32 }"
+                class="absolute inset-0 z-0"
+                style="background-color: var(--acc)"
               />
               <span class="relative z-10">{{ lang }}</span>
             </button>
           </div>
 
-          <!-- Light / Dark Theme Toggle -->
+          <!-- Dual-Ground / Espresso Mode Switch -->
           <motion.button
             type="button"
-            aria-label="Toggle color theme"
-            :while-hover="{ scale: 1.06 }"
+            :aria-label="theme === 'dual' ? 'Switch to Full Espresso Night Mode' : 'Switch to Dual Espresso & Ivory Mode'"
+            :while-hover="{ scale: 1.05 }"
             :while-press="{ scale: 0.92 }"
-            class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full"
+            class="flex h-8 w-8 cursor-pointer items-center justify-center transition-colors"
             style="border: 1px solid var(--border); background-color: var(--bg-subtle); color: var(--fg)"
             @click="toggleTheme"
           >
             <AnimatePresence mode="wait">
               <motion.span
                 :key="theme"
-                :initial="{ rotate: -60, opacity: 0, scale: 0.7 }"
+                :initial="{ rotate: -45, opacity: 0, scale: 0.75 }"
                 :animate="{ rotate: 0, opacity: 1, scale: 1 }"
-                :exit="{ rotate: 60, opacity: 0, scale: 0.7 }"
-                :transition="{ duration: 0.18 }"
+                :exit="{ rotate: 45, opacity: 0, scale: 0.75 }"
+                :transition="{ duration: 0.16 }"
                 class="flex items-center justify-center"
               >
-                <Sun v-if="theme === 'dark'" class="h-3.5 w-3.5" />
-                <Moon v-else class="h-3.5 w-3.5" />
+                <Moon v-if="theme === 'dual'" class="h-3.5 w-3.5" style="color: var(--acc)" />
+                <Sun v-else class="h-3.5 w-3.5" style="color: var(--acc)" />
               </motion.span>
             </AnimatePresence>
           </motion.button>
 
+          <!-- Subtle Hairline CTA -->
           <button
             type="button"
-            class="hidden cursor-pointer items-center gap-1 rounded-full px-3.5 py-1.5 text-xs font-semibold text-white transition-opacity hover:opacity-90 sm:inline-flex"
-            style="background-color: var(--iris)"
+            class="editorial-label hidden cursor-pointer items-center gap-1 px-3 py-1.5 transition-colors hover:opacity-85 sm:inline-flex"
+            style="border: 1px solid var(--border-strong); color: var(--acc)"
             @click="scrollTo('contact')"
           >
             <span>{{ copy.topCta }}</span>
@@ -173,11 +213,12 @@ onUnmounted(() => {
       </div>
     </header>
 
-    <!-- Bottom Floating macOS-Style Magnification Dock (Motion Demo #1) -->
-    <div class="pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-3 sm:px-4">
+    <!-- Bottom Floating macOS-Style Magnification Dock (Motion Demo #1 · Harmonized Espresso Pill) -->
+    <div class="ground-dark pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-3 sm:px-4">
       <nav
         aria-label="Dock navigation"
-        class="glass-panel pointer-events-auto flex max-w-full items-end gap-2 rounded-3xl px-3 pt-2.5 pb-1.5 shadow-[0_18px_50px_rgba(11,10,18,0.45)] sm:gap-3.5 sm:px-4"
+        class="glass-panel pointer-events-auto flex max-w-full items-end gap-2 rounded-full px-3.5 pt-2 pb-1.5 shadow-[0_18px_46px_rgba(24,14,10,0.42)] sm:gap-3 sm:px-4"
+        style="border-color: rgba(197, 160, 106, 0.36)"
         @mousemove="handleDockMove"
         @mouseleave="handleDockLeave"
       >

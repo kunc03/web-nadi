@@ -1,28 +1,23 @@
-import { useState, watch, onMounted } from '#imports'
+import { useState, onMounted } from '#imports'
 
 export type Locale = 'en' | 'id'
-export type Theme = 'dark' | 'light'
+export type Theme = 'dual' | 'espresso'
 
 export function usePortfolioState() {
   const locale = useState<Locale>('nadia-locale', () => 'en')
-  const theme = useState<Theme>('nadia-theme', () => 'dark')
+  const theme = useState<Theme>('nadia-editorial-mode', () => 'dual')
+  const headerTone = useState<'dark' | 'light'>('nadia-header-tone', () => 'dark')
   const activeSection = useState<string>('nadia-active-section', () => 'overview')
 
-  const applyThemeToDom = (next: Theme) => {
+  const saveTheme = (next: Theme) => {
     if (import.meta.client) {
-      const root = document.documentElement
-      if (next === 'dark') {
-        root.classList.add('dark')
-      } else {
-        root.classList.remove('dark')
-      }
-      localStorage.setItem('nadia-portfolio-theme', next)
+      localStorage.setItem('nadia-editorial-mode', next)
     }
   }
 
   const toggleTheme = () => {
-    theme.value = theme.value === 'dark' ? 'light' : 'dark'
-    applyThemeToDom(theme.value)
+    theme.value = theme.value === 'dual' ? 'espresso' : 'dual'
+    saveTheme(theme.value)
   }
 
   const setLocale = (next: Locale) => {
@@ -35,11 +30,10 @@ export function usePortfolioState() {
 
   const initPreferences = () => {
     onMounted(() => {
-      const savedTheme = localStorage.getItem('nadia-portfolio-theme') as Theme | null
-      if (savedTheme === 'light' || savedTheme === 'dark') {
-        theme.value = savedTheme
+      const savedMode = localStorage.getItem('nadia-editorial-mode') as Theme | null
+      if (savedMode === 'dual' || savedMode === 'espresso') {
+        theme.value = savedMode
       }
-      applyThemeToDom(theme.value)
 
       const savedLocale = localStorage.getItem('nadia-portfolio-locale') as Locale | null
       if (savedLocale === 'en' || savedLocale === 'id') {
@@ -49,13 +43,10 @@ export function usePortfolioState() {
     })
   }
 
-  watch(theme, (val) => {
-    applyThemeToDom(val)
-  })
-
   return {
     locale,
     theme,
+    headerTone,
     activeSection,
     toggleTheme,
     setLocale,
