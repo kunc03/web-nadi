@@ -151,7 +151,7 @@ const currentToolGroup = computed(
                 v-for="cat in toolCategories"
                 :key="cat.id"
                 type="button"
-                class="relative min-w-0 cursor-pointer rounded px-2 py-2 font-mono-tech text-[10.5px] font-semibold whitespace-nowrap transition-colors"
+                class="relative inline-flex h-8 min-w-0 cursor-pointer items-center justify-center rounded px-2 font-mono-tech text-[10.5px] font-semibold leading-none whitespace-nowrap transition-colors"
                 :style="{ color: activeToolCat === cat.id ? '#ffffff' : 'var(--fg-muted)' }"
                 @click="activeToolCat = cat.id"
               >

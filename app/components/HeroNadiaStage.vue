@@ -83,7 +83,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <section id="overview" class="relative flex flex-col justify-between overflow-x-clip pt-22 pb-6 sm:pt-24 sm:pb-8 lg:min-h-[94svh]">
+  <section id="overview" class="relative flex flex-col justify-between overflow-x-clip pt-8 pb-6 sm:pt-10 sm:pb-8 lg:min-h-[94svh] lg:pt-24">
     <!-- Subtle Multi-Hue Contour Vector Background (siman.li horizon line-art homage) -->
     <svg
       aria-hidden="true"
@@ -206,7 +206,7 @@ onUnmounted(() => {
             </span>
           </motion.div>
 
-          <!-- Action Buttons -->
+          <!-- Action Buttons (Uniform h-11 44px Height) -->
           <motion.div
             :initial="{ opacity: 0, y: 14 }"
             :animate="{ opacity: 1, y: 0 }"
@@ -217,19 +217,19 @@ onUnmounted(() => {
               type="button"
               :while-hover="{ y: -2, scale: 1.02 }"
               :while-press="{ scale: 0.97 }"
-              class="group inline-flex cursor-pointer items-center gap-2.5 rounded-md px-6 py-3.5 font-mono-tech text-xs font-semibold uppercase tracking-wider text-white shadow-lg transition-opacity hover:opacity-95"
+              class="group inline-flex h-11 cursor-pointer items-center justify-center gap-2.5 rounded-md px-6 font-mono-tech text-xs font-semibold leading-none uppercase tracking-wider text-white shadow-lg transition-opacity hover:opacity-95"
               style="background: linear-gradient(135deg, #e85a4f, #2563eb)"
               @click="scrollTo('projects')"
             >
               <span>{{ copy.heroExplore }}</span>
-              <ArrowRight class="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+              <ArrowRight class="h-3.5 w-3.5" />
             </motion.button>
 
             <motion.button
               type="button"
               :while-hover="{ y: -2 }"
               :while-press="{ scale: 0.97 }"
-              class="inline-flex cursor-pointer items-center gap-2 rounded-md px-5 py-3.5 font-mono-tech text-xs font-semibold uppercase tracking-wider transition-colors"
+              class="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-md px-5 font-mono-tech text-xs font-semibold leading-none uppercase tracking-wider transition-colors"
               style="border: 1px solid var(--border-strong); background-color: var(--bg-subtle); color: var(--fg)"
               @click="scrollTo('contact')"
             >

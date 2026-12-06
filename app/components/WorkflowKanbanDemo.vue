@@ -121,14 +121,14 @@ const onPointerUp = () => {
             :style="{
               backgroundColor: activeStepIdx === colIdx ? `${stageColors[colIdx]}12` : 'var(--bg-subtle)',
               border: `1px solid ${activeStepIdx === colIdx ? stageColors[colIdx] : 'var(--border)'}`,
-              borderTop: `3px solid ${stageColors[colIdx]}`,
             }"
             @click="activeStepIdx = colIdx"
             @keydown.enter="activeStepIdx = colIdx"
           >
             <div class="flex items-center justify-between">
-              <span class="font-mono-tech text-[10px] font-bold uppercase" :style="{ color: stageColors[colIdx] }">
-                {{ col.column[locale] }}
+              <span class="inline-flex items-center gap-1.5 font-mono-tech text-[10px] font-bold uppercase" :style="{ color: stageColors[colIdx] }">
+                <span class="h-2 w-2 rounded-full" :style="{ backgroundColor: stageColors[colIdx] }" />
+                <span>{{ col.column[locale] }}</span>
               </span>
               <Kanban class="h-3.5 w-3.5" style="color: var(--fg-faint)" />
             </div>

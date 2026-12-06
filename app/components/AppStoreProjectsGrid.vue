@@ -83,14 +83,14 @@ onUnmounted(() => {
           {{ copy.projectsEyebrow }}
         </span>
 
-        <!-- Gallery / Index View Toggle -->
+        <!-- Gallery / Index View Toggle (Uniform 36px h-9 Height) -->
         <div
-          class="inline-flex items-center rounded-md p-0.5 font-mono-tech text-[11px] font-semibold"
+          class="inline-flex h-9 items-center rounded-lg p-1 font-mono-tech text-[11px] font-semibold"
           style="background-color: var(--bg-subtle); border: 1px solid var(--border)"
         >
           <button
             type="button"
-            class="inline-flex cursor-pointer items-center gap-1.5 rounded px-2.5 py-1 transition-colors"
+            class="inline-flex h-full cursor-pointer items-center gap-1.5 rounded-md px-2.5 leading-none transition-colors"
             :style="{
               backgroundColor: projectViewMode === 'cards' ? '#2563EB' : 'transparent',
               color: projectViewMode === 'cards' ? '#ffffff' : 'var(--fg-muted)',
@@ -102,7 +102,7 @@ onUnmounted(() => {
           </button>
           <button
             type="button"
-            class="inline-flex cursor-pointer items-center gap-1.5 rounded px-2.5 py-1 transition-colors"
+            class="inline-flex h-full cursor-pointer items-center gap-1.5 rounded-md px-2.5 leading-none transition-colors"
             :style="{
               backgroundColor: projectViewMode === 'index' ? '#13222E' : 'transparent',
               color: projectViewMode === 'index' ? '#ffffff' : 'var(--fg-muted)',
@@ -131,16 +131,16 @@ onUnmounted(() => {
           </p>
         </motion.div>
 
-        <!-- Category Tabs with Colorful Shared Pill -->
+        <!-- Category Tabs with Colorful Shared Pill (Uniform 36px h-9 Desktop) -->
         <div
-          class="grid w-full shrink-0 grid-cols-2 gap-1 self-start rounded-lg p-1 sm:inline-flex sm:w-auto sm:flex-nowrap"
+          class="grid w-full shrink-0 grid-cols-2 gap-1 self-start rounded-lg p-1 sm:inline-flex sm:h-9 sm:w-auto sm:flex-nowrap sm:items-center"
           style="background-color: var(--bg-card); border: 1px solid var(--border)"
         >
           <button
             v-for="cat in categories"
             :key="cat"
             type="button"
-            class="relative min-w-0 shrink-0 cursor-pointer rounded-md px-3 py-2 font-mono-tech text-[11px] font-semibold transition-colors sm:whitespace-nowrap sm:px-3.5"
+            class="relative inline-flex h-8 min-w-0 shrink-0 cursor-pointer items-center justify-center rounded-md px-3 font-mono-tech text-[11px] font-semibold leading-none transition-colors sm:h-full sm:whitespace-nowrap sm:px-3.5"
             :style="{ color: activeCategory === cat ? '#ffffff' : 'var(--fg-muted)' }"
             @click="activeCategory = cat"
           >
@@ -194,7 +194,6 @@ onUnmounted(() => {
             :style="{
               zIndex: returningCaseId === project.id ? 90 : 1,
               position: 'relative',
-              borderTop: `3px solid ${project.accentHex}`,
             }"
             class="card-surface group flex h-full min-w-0 cursor-pointer flex-col justify-between overflow-hidden rounded-xl p-4 shadow-sm transition-shadow hover:shadow-xl sm:p-5"
             :class="idx === 0 && activeCategory === 'all' ? 'md:col-span-2 lg:col-span-2' : ''"
@@ -400,12 +399,14 @@ onUnmounted(() => {
           role="dialog"
           aria-modal="true"
           class="card-surface relative flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl shadow-2xl"
-          :style="{ borderTop: `4px solid ${expandedCase.accentHex}` }"
         >
-          <!-- Fixed Modal Header (clean corners & pinned close button) -->
+          <!-- Fixed Modal Header (organic pastel wash instead of harsh default top border) -->
           <div
             class="flex shrink-0 items-start justify-between gap-4 border-b px-5 py-4 sm:px-8 sm:py-5"
-            style="border-color: var(--border)"
+            :style="{
+              borderColor: 'var(--border)',
+              background: `linear-gradient(135deg, ${expandedCase.accentHex}10, transparent 70%)`,
+            }"
           >
             <div class="min-w-0">
               <span

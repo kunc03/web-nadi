@@ -121,10 +121,10 @@ onUnmounted(() => {
       />
     </div>
 
-    <!-- Adaptive Floating Hairline Navigation Bar (inspired by siman.li rail) -->
+    <!-- Adaptive Navigation Bar: static top utility on Mobile, sticky fixed Header on Desktop -->
     <header
       :class="headerSurfaceClass"
-      class="fixed inset-x-0 top-0 z-40 transition-colors duration-300"
+      class="relative inset-x-0 top-0 z-40 transition-colors duration-300 lg:fixed"
       style="background-color: var(--bg-glass); border-bottom: 1px solid var(--border); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px)"
     >
       <div class="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-8">
@@ -176,18 +176,18 @@ onUnmounted(() => {
           </button>
         </nav>
 
-        <!-- Locale + Ground Theme Toggle + HRD CTA -->
+        <!-- Locale + Ground Theme Toggle + HRD CTA (Uniform 32px h-8 Height) -->
         <div class="flex shrink-0 items-center gap-2">
           <!-- EN / ID Toggle -->
           <div
-            class="flex items-center rounded-md p-0.5 font-mono-tech text-[10.5px] font-semibold"
+            class="inline-flex h-8 items-center rounded-md p-0.5 font-mono-tech text-[10.5px] font-semibold"
             style="border: 1px solid var(--border); background-color: var(--bg-subtle)"
           >
             <button
               v-for="lang in (['en', 'id'] as const)"
               :key="lang"
               type="button"
-              class="relative cursor-pointer rounded px-2 py-0.5 uppercase transition-colors"
+              class="relative inline-flex h-full cursor-pointer items-center justify-center rounded px-2.5 uppercase leading-none transition-colors"
               :style="{ color: locale === lang ? 'var(--acc-contrast)' : 'var(--fg-muted)' }"
               @click="setLocale(lang)"
             >
@@ -208,7 +208,7 @@ onUnmounted(() => {
             :aria-label="theme === 'vibrant' ? 'Switch to Bright Daylight Hero' : 'Switch to Midnight Petrol Hero'"
             :while-hover="{ scale: 1.05 }"
             :while-press="{ scale: 0.92 }"
-            class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md transition-colors"
+            class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md transition-colors"
             style="border: 1px solid var(--border); background-color: var(--bg-subtle); color: var(--fg)"
             @click="toggleTheme"
           >
@@ -230,7 +230,7 @@ onUnmounted(() => {
           <!-- Colorful CTA Pill -->
           <button
             type="button"
-            class="hidden cursor-pointer items-center gap-1 rounded-md px-3 py-1.5 font-mono-tech text-[10.5px] font-semibold uppercase tracking-wider text-white transition-opacity hover:opacity-90 sm:inline-flex"
+            class="hidden h-8 cursor-pointer items-center justify-center gap-1.5 rounded-md px-3.5 font-mono-tech text-[10.5px] font-semibold leading-none uppercase tracking-wider text-white transition-opacity hover:opacity-90 sm:inline-flex"
             style="background: linear-gradient(135deg, #e85a4f, #2563eb)"
             @click="scrollTo('contact')"
           >
@@ -241,8 +241,8 @@ onUnmounted(() => {
       </div>
     </header>
 
-    <!-- Bottom Floating Multi-Hue Magnification Dock (Motion Demo #1) -->
-    <div class="surface-paper pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-3 sm:px-4">
+    <!-- Floating Bottom Navbar (Mobile & Tablet only; hidden on Desktop where sticky header serves nav) -->
+    <div class="surface-paper pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-3 sm:px-4 lg:hidden">
       <nav
         aria-label="Dock navigation"
         class="glass-panel pointer-events-auto flex max-w-full items-end gap-2 rounded-full px-3.5 pt-2 pb-1.5 shadow-[0_14px_38px_rgba(19,34,46,0.16)] sm:gap-3 sm:px-4"

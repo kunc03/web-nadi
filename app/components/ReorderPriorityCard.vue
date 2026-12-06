@@ -29,12 +29,17 @@ const startDrag = (event: PointerEvent) => {
       <div
         class="card-surface flex items-center justify-between gap-3 rounded-xl p-4 transition-shadow sm:p-5"
         :style="{
-          borderLeft: `4px solid ${item.colorHex}`,
           boxShadow: isDragging ? `0 16px 36px ${item.colorHex}26` : undefined,
+          borderColor: isDragging ? item.colorHex : undefined,
         }"
       >
         <div class="flex min-w-0 items-start gap-3">
           <div class="mt-0.5 flex items-center gap-1.5">
+            <span
+              class="h-6 w-1 shrink-0 rounded-full"
+              :style="{ backgroundColor: item.colorHex }"
+              aria-hidden="true"
+            />
             <button
               type="button"
               aria-label="Drag to reorder"

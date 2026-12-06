@@ -64,7 +64,7 @@ const resetForm = () => {
 </script>
 
 <template>
-  <section id="contact" class="relative overflow-x-clip border-t pt-16 pb-28 sm:pt-24 sm:pb-32" style="border-color: var(--border)">
+  <section id="contact" class="relative overflow-x-clip border-t pt-16 pb-28 sm:pt-24 lg:pb-16" style="border-color: var(--border)">
     <div class="mx-auto max-w-6xl px-4 sm:px-8">
       <!-- Top Rail -->
       <div class="border-b pb-4" style="border-color: var(--border)">
@@ -178,7 +178,13 @@ const resetForm = () => {
 
         <!-- Right: Direct Contact Hub + HRD Brief Composer -->
         <div class="min-w-0 lg:col-span-6">
-          <div class="card-surface rounded-2xl p-5 shadow-sm sm:p-8" style="border-top: 4px solid #E11D48">
+          <div class="card-surface rounded-2xl p-5 shadow-sm sm:p-8">
+            <span
+              class="mb-3 inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono-tech text-[10px] font-semibold uppercase"
+              style="background-color: rgba(225, 29, 72, 0.1); color: #E11D48"
+            >
+              {{ locale === 'en' ? 'Direct Inquiry' : 'Kontak Langsung' }}
+            </span>
             <h2 class="font-didone text-2xl font-normal tracking-tight sm:text-3xl" style="color: var(--fg)">
               <span class="italic">{{ copy.contactTitle }}</span>
             </h2>
@@ -204,7 +210,7 @@ const resetForm = () => {
                 </div>
                 <button
                   type="button"
-                  class="inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1 font-mono-tech text-[11px] font-semibold"
+                  class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md px-3 font-mono-tech text-[11px] font-semibold leading-none"
                   style="background-color: var(--bg-card); border: 1px solid var(--border-strong); color: var(--fg)"
                   @click="copyValue(nadiaProfile.email, 'email')"
                 >
@@ -230,7 +236,7 @@ const resetForm = () => {
                 </div>
                 <button
                   type="button"
-                  class="inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1 font-mono-tech text-[11px] font-semibold"
+                  class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md px-3 font-mono-tech text-[11px] font-semibold leading-none"
                   style="background-color: var(--bg-card); border: 1px solid var(--border-strong); color: var(--fg)"
                   @click="copyValue(nadiaProfile.phoneDisplay, 'phone')"
                 >
