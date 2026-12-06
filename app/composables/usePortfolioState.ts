@@ -1,22 +1,25 @@
 import { useState, onMounted } from '#imports'
 
 export type Locale = 'en' | 'id'
-export type Theme = 'dual' | 'espresso'
+export type Theme = 'vibrant' | 'daylight'
+export type ProjectViewMode = 'cards' | 'index'
 
 export function usePortfolioState() {
   const locale = useState<Locale>('nadia-locale', () => 'en')
-  const theme = useState<Theme>('nadia-editorial-mode', () => 'dual')
-  const headerTone = useState<'dark' | 'light'>('nadia-header-tone', () => 'dark')
+  const theme = useState<Theme>('nadia-atelier-mode', () => 'vibrant')
+  const headerTone = useState<'curtain' | 'paper'>('nadia-header-tone', () => 'curtain')
   const activeSection = useState<string>('nadia-active-section', () => 'overview')
+  const projectViewMode = useState<ProjectViewMode>('nadia-project-view', () => 'cards')
+  const modalReturning = useState<boolean>('nadia-modal-returning', () => false)
 
   const saveTheme = (next: Theme) => {
     if (import.meta.client) {
-      localStorage.setItem('nadia-editorial-mode', next)
+      localStorage.setItem('nadia-atelier-mode', next)
     }
   }
 
   const toggleTheme = () => {
-    theme.value = theme.value === 'dual' ? 'espresso' : 'dual'
+    theme.value = theme.value === 'vibrant' ? 'daylight' : 'vibrant'
     saveTheme(theme.value)
   }
 
@@ -30,8 +33,8 @@ export function usePortfolioState() {
 
   const initPreferences = () => {
     onMounted(() => {
-      const savedMode = localStorage.getItem('nadia-editorial-mode') as Theme | null
-      if (savedMode === 'dual' || savedMode === 'espresso') {
+      const savedMode = localStorage.getItem('nadia-atelier-mode') as Theme | null
+      if (savedMode === 'vibrant' || savedMode === 'daylight') {
         theme.value = savedMode
       }
 
@@ -48,6 +51,8 @@ export function usePortfolioState() {
     theme,
     headerTone,
     activeSection,
+    projectViewMode,
+    modalReturning,
     toggleTheme,
     setLocale,
     initPreferences,

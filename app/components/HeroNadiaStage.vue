@@ -1,23 +1,33 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { motion, AnimatePresence, useMotionValue, useSpring } from 'motion-v'
-import { ArrowRight, Mail, GraduationCap, MapPin } from 'lucide-vue-next'
+import { ArrowRight, Mail, GraduationCap, MapPin, CheckSquare } from 'lucide-vue-next'
 import { nadiaProfile, uiCopy } from '~/data/portfolio'
 import { usePortfolioState } from '~/composables/usePortfolioState'
 
-const { locale } = usePortfolioState()
+const { locale, theme } = usePortfolioState()
 const copy = computed(() => uiCopy[locale.value])
 
-// Kinetic Role Rotator (Motion Demo #2A)
+const rolePaletteVibrant = ['#FF8364', '#2DD4BF', '#FBBF24', '#60A5FA']
+const rolePaletteDaylight = ['#E11D48', '#0891B2', '#D97706', '#2563EB']
+
+// Kinetic Typewriter Role Rotator (Motion Demo #2A)
 const roleIdx = ref(0)
+const wibClock = ref('Semarang · WIB')
 let roleTimer: ReturnType<typeof setInterval> | null = null
+let clockTimer: ReturnType<typeof setInterval> | null = null
 
 const currentRole = computed(() => {
   const list = nadiaProfile.rotatingRoles[locale.value]
   return list[roleIdx.value % list.length] ?? list[0]
 })
 
-// 3D Editorial Portrait Stage (Motion Demo #2B)
+const currentRoleColor = computed(() => {
+  const palette = theme.value === 'vibrant' ? rolePaletteVibrant : rolePaletteDaylight
+  return palette[roleIdx.value % palette.length] ?? palette[0]
+})
+
+// 3D Parallax Portrait Frame (Motion Demo #2B)
 const stageRef = ref<HTMLElement | null>(null)
 const rawTiltX = useMotionValue(0)
 const rawTiltY = useMotionValue(0)
@@ -44,7 +54,23 @@ const scrollTo = (id: string) => {
   if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
+const updateClock = () => {
+  try {
+    const formatted = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'Asia/Jakarta',
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true,
+    }).format(new Date())
+    wibClock.value = `Semarang · ${formatted} WIB`
+  } catch {
+    wibClock.value = 'Semarang · WIB'
+  }
+}
+
 onMounted(() => {
+  updateClock()
+  clockTimer = setInterval(updateClock, 30000)
   roleTimer = setInterval(() => {
     roleIdx.value = (roleIdx.value + 1) % nadiaProfile.rotatingRoles[locale.value].length
   }, 2400)
@@ -52,107 +78,147 @@ onMounted(() => {
 
 onUnmounted(() => {
   if (roleTimer) clearInterval(roleTimer)
+  if (clockTimer) clearInterval(clockTimer)
 })
 </script>
 
 <template>
-  <section id="overview" class="relative overflow-x-clip pt-24 pb-16 sm:pt-28 sm:pb-24">
-    <div class="mx-auto w-full max-w-6xl px-4 sm:px-8">
-      <!-- Top Editorial Masthead Eyebrow Strip -->
-      <motion.div
-        :initial="{ opacity: 0, y: 10 }"
-        :animate="{ opacity: 1, y: 0 }"
-        :transition="{ duration: 0.45 }"
-        class="mb-6 flex flex-wrap items-center justify-between gap-2 border-b pb-3.5"
-        style="border-color: var(--border)"
-      >
-        <span class="editorial-label min-w-0" style="color: var(--acc)">
-          {{ nadiaProfile.tagline[locale] }}
-        </span>
-        <span class="editorial-label inline-flex items-center gap-1.5" style="color: var(--fg-muted)">
-          <MapPin class="h-3 w-3 shrink-0" style="color: var(--acc)" />
-          <span>{{ nadiaProfile.location }}</span>
-        </span>
-      </motion.div>
+  <section id="overview" class="relative flex flex-col justify-between overflow-x-clip pt-22 pb-6 sm:pt-24 sm:pb-8 lg:min-h-[94svh]">
+    <!-- Subtle Multi-Hue Contour Vector Background (siman.li horizon line-art homage) -->
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 1440 420"
+      fill="none"
+      preserveAspectRatio="none"
+      class="pointer-events-none absolute inset-x-0 bottom-10 h-64 w-full opacity-35 sm:h-80"
+    >
+      <path
+        d="M-20 340 C 240 240, 420 360, 720 270 C 980 190, 1210 290, 1460 180"
+        stroke="#2DD4BF"
+        stroke-width="1.2"
+        stroke-dasharray="4 6"
+      />
+      <path
+        d="M-20 380 C 290 290, 560 220, 860 310 C 1100 380, 1280 260, 1460 290"
+        stroke="#FF7A59"
+        stroke-width="1.1"
+        stroke-opacity="0.7"
+      />
+      <path
+        d="M-20 260 C 310 310, 610 140, 940 230 C 1180 295, 1340 200, 1460 215"
+        stroke="#60A5FA"
+        stroke-width="1"
+        stroke-opacity="0.55"
+      />
+      <circle cx="325" cy="285" r="4" fill="#FBBF24" />
+      <circle cx="720" cy="270" r="4.5" fill="#2DD4BF" />
+      <circle cx="1095" cy="252" r="4" fill="#FF7A59" />
+    </svg>
 
-      <div class="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
-        <!-- Left: Bodoni Moda Editorial Poster Masthead & Thesis -->
+    <div class="relative z-10 mx-auto w-full max-w-6xl px-4 sm:px-8">
+      <!-- Top Micro Credentials Rail -->
+      <div class="mb-6 flex flex-wrap items-center justify-between gap-2 border-b pb-3" style="border-color: var(--border)">
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="font-mono-tech text-[11px] font-medium tracking-wider uppercase" style="color: var(--acc-bright)">
+            {{ nadiaProfile.fullName }}
+          </span>
+          <span class="hidden text-xs sm:inline" style="color: var(--fg-faint)">/</span>
+          <span class="hidden font-mono-tech text-[11px] sm:inline" style="color: var(--fg-muted)">
+            {{ nadiaProfile.tagline[locale] }}
+          </span>
+        </div>
+        <div class="inline-flex items-center gap-1.5 font-mono-tech text-[11px]" style="color: var(--emerald)">
+          <CheckSquare class="h-3.5 w-3.5 shrink-0" />
+          <span>{{ locale === 'en' ? 'Open to PM / Analyst' : 'Terbuka untuk PM / Analis' }}</span>
+        </div>
+      </div>
+
+      <!-- Main 12-Col Hero Grid -->
+      <div class="grid items-center gap-10 py-4 lg:grid-cols-12 lg:gap-12">
+        <!-- Left (7 cols): Expressive Bodoni Moda Typewriter Hero -->
         <div class="min-w-0 lg:col-span-7">
           <motion.div
             :initial="{ opacity: 0, y: 18 }"
             :animate="{ opacity: 1, y: 0 }"
-            :transition="{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }"
+            :transition="{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }"
           >
             <h1
-              class="font-didone text-[3.1rem] font-normal leading-[0.88] tracking-[-0.035em] sm:text-[4.8rem] lg:text-[5.5rem]"
+              class="font-didone text-[2.45rem] font-normal leading-[1.03] tracking-[-0.025em] sm:text-[3.9rem] lg:text-[4.45rem]"
               style="color: var(--fg)"
             >
-              Nadia Putri
-              <span class="block italic tracking-[-0.04em]" style="color: var(--acc)">
-                Septiani
+              <span class="italic">{{ locale === 'en' ? 'Hi, I’m Nadia,' : 'Halo, saya Nadia,' }}</span>
+              <span class="mt-1 block">
+                <span class="font-editorial text-[0.78em] font-normal" style="color: var(--fg-muted)">
+                  {{ locale === 'en' ? 'a ' : 'seorang ' }}
+                </span>
+                <span class="inline-flex min-h-[1.15em] items-baseline">
+                  <AnimatePresence mode="wait">
+                    <motion.span
+                      :key="currentRole"
+                      :initial="{ opacity: 0, y: 6 }"
+                      :animate="{ opacity: 1, y: 0 }"
+                      :exit="{ opacity: 0, y: -6 }"
+                      :transition="{ duration: 0.16 }"
+                      class="italic"
+                      :style="{ color: currentRoleColor }"
+                    >
+                      {{ currentRole }}
+                    </motion.span>
+                  </AnimatePresence>
+                  <span class="cursor-blink ml-1 inline-block font-normal" :style="{ color: currentRoleColor }">_</span>
+                </span>
               </span>
             </h1>
-
-            <!-- Classic Editorial Italic Subtitle + Live Role Rotator -->
-            <div class="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-2 border-l-2 pl-4" style="border-color: var(--border-strong)">
-              <span class="font-editorial text-lg italic sm:text-xl" style="color: var(--fg-muted)">
-                {{ locale === 'en' ? 'Focused as' : 'Fokus sebagai' }}
-              </span>
-              <div class="relative inline-flex h-8 min-w-[200px] items-center overflow-hidden">
-                <AnimatePresence mode="wait">
-                  <motion.span
-                    :key="currentRole"
-                    :initial="{ y: 14, opacity: 0, filter: 'blur(3px)' }"
-                    :animate="{ y: 0, opacity: 1, filter: 'blur(0px)' }"
-                    :exit="{ y: -14, opacity: 0, filter: 'blur(3px)' }"
-                    :transition="{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }"
-                    class="font-editorial text-xl font-medium italic sm:text-2xl"
-                    style="color: var(--fg)"
-                  >
-                    {{ currentRole }}
-                  </motion.span>
-                </AnimatePresence>
-              </div>
-            </div>
           </motion.div>
 
-          <!-- Intro Thesis -->
+          <!-- Intro Prose (EB Garamond) -->
           <motion.p
             :key="`bio-${locale}`"
             :initial="{ opacity: 0, y: 14 }"
             :animate="{ opacity: 1, y: 0 }"
             :transition="{ duration: 0.55, delay: 0.14 }"
-            class="font-editorial mt-7 max-w-xl text-lg leading-[1.6] sm:text-[1.22rem]"
+            class="font-editorial mt-6 max-w-xl text-lg leading-[1.62] sm:text-[1.24rem]"
             style="color: var(--fg-muted)"
           >
             {{ nadiaProfile.introBio[locale] }}
           </motion.p>
 
-          <!-- Academic Credentials -->
+          <!-- Credential Highlights Pills -->
           <motion.div
             :initial="{ opacity: 0, y: 10 }"
             :animate="{ opacity: 1, y: 0 }"
             :transition="{ duration: 0.5, delay: 0.22 }"
-            class="mt-6 inline-flex items-center gap-2 text-xs font-medium sm:text-sm"
-            style="color: var(--fg)"
+            class="mt-6 flex flex-wrap items-center gap-2.5"
           >
-            <GraduationCap class="h-4 w-4 shrink-0" style="color: var(--acc)" />
-            <span class="font-editorial text-base">{{ nadiaProfile.university }}</span>
+            <span
+              class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono-tech text-[11px]"
+              style="background-color: var(--bg-subtle); border: 1px solid var(--border); color: var(--fg)"
+            >
+              <GraduationCap class="h-3.5 w-3.5" style="color: #60A5FA" />
+              <span>{{ nadiaProfile.university }}</span>
+            </span>
+            <span
+              class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono-tech text-[11px]"
+              style="background-color: var(--bg-subtle); border: 1px solid var(--border); color: var(--fg)"
+            >
+              <MapPin class="h-3.5 w-3.5" style="color: #FF7A59" />
+              <span>{{ nadiaProfile.location }}</span>
+            </span>
           </motion.div>
 
-          <!-- Editorial CTAs -->
+          <!-- Action Buttons -->
           <motion.div
             :initial="{ opacity: 0, y: 14 }"
             :animate="{ opacity: 1, y: 0 }"
             :transition="{ duration: 0.55, delay: 0.28 }"
-            class="mt-8 flex flex-wrap items-center gap-4"
+            class="mt-8 flex flex-wrap items-center gap-3.5"
           >
             <motion.button
               type="button"
-              :while-hover="{ y: -2 }"
+              :while-hover="{ y: -2, scale: 1.02 }"
               :while-press="{ scale: 0.97 }"
-              class="editorial-label group inline-flex cursor-pointer items-center gap-2.5 px-6 py-3.5 transition-opacity hover:opacity-90"
-              style="background-color: var(--acc); color: var(--acc-contrast)"
+              class="group inline-flex cursor-pointer items-center gap-2.5 rounded-md px-6 py-3.5 font-mono-tech text-xs font-semibold uppercase tracking-wider text-white shadow-lg transition-opacity hover:opacity-95"
+              style="background: linear-gradient(135deg, #e85a4f, #2563eb)"
               @click="scrollTo('projects')"
             >
               <span>{{ copy.heroExplore }}</span>
@@ -163,17 +229,17 @@ onUnmounted(() => {
               type="button"
               :while-hover="{ y: -2 }"
               :while-press="{ scale: 0.97 }"
-              class="editorial-label inline-flex cursor-pointer items-center gap-2 px-5 py-3.5 transition-colors"
-              style="border: 1px solid var(--border-strong); color: var(--fg)"
+              class="inline-flex cursor-pointer items-center gap-2 rounded-md px-5 py-3.5 font-mono-tech text-xs font-semibold uppercase tracking-wider transition-colors"
+              style="border: 1px solid var(--border-strong); background-color: var(--bg-subtle); color: var(--fg)"
               @click="scrollTo('contact')"
             >
-              <Mail class="h-3.5 w-3.5" style="color: var(--acc)" />
+              <Mail class="h-3.5 w-3.5" style="color: var(--acc-bright)" />
               <span>{{ copy.heroContact }}</span>
             </motion.button>
           </motion.div>
         </div>
 
-        <!-- Right: Architectural Gallery Portrait Stage (Square Frame + Warm Cream Mat) -->
+        <!-- Right (5 cols): Bright Pastel Studio Portrait Card + Clear Diagonal Badges -->
         <motion.div
           :initial="{ opacity: 0, scale: 0.96, y: 18 }"
           :animate="{ opacity: 1, scale: 1, y: 0 }"
@@ -193,14 +259,14 @@ onUnmounted(() => {
                 rotateY,
                 transformStyle: 'preserve-3d',
                 backgroundColor: 'var(--bg-card)',
-                border: '1px solid var(--border-strong)',
+                border: '1px solid var(--border)',
               }"
-              class="p-3 sm:p-4"
+              class="rounded-xl p-3 shadow-2xl sm:p-4"
             >
-              <!-- Sharp 0px Archival Portrait Frame -->
+              <!-- Bright Radiant Archival Studio Backdrop behind Cutout Portrait -->
               <div
-                class="relative h-[300px] w-full overflow-hidden sm:h-[380px]"
-                style="background: radial-gradient(circle at 54% 34%, #efe5d5 0%, #dfd0b9 64%, #cbb79b 100%); border: 1px solid var(--border)"
+                class="relative h-[290px] w-full overflow-hidden rounded-lg sm:h-[360px]"
+                style="background: radial-gradient(circle at 25% 20%, #fff4e8 0%, #e7f3fa 52%, #e6f7ef 100%); border: 1px solid rgba(19, 34, 46, 0.08)"
               >
                 <img
                   :src="nadiaProfile.portraitUrl"
@@ -209,23 +275,26 @@ onUnmounted(() => {
                 />
               </div>
 
-              <!-- Editorial Gallery Plate Caption -->
-              <div class="mt-3 flex items-center justify-between gap-2 border-t pt-2.5" style="border-color: var(--border)">
-                <span class="editorial-label text-[10px]" style="color: var(--fg)">
-                  FIG. 01 · {{ nadiaProfile.displayName }}
+              <!-- Crisp HRD Caption Footer inside Frame -->
+              <div class="mt-3 flex items-center justify-between gap-2 pt-1">
+                <span class="font-mono-tech text-[10.5px] font-semibold uppercase tracking-wider" style="color: var(--fg)">
+                  {{ nadiaProfile.displayName }}
                 </span>
-                <span class="editorial-label text-[10px]" style="color: var(--acc)">
-                  5 CASE STUDIES
+                <span
+                  class="rounded-full px-2.5 py-0.5 font-mono-tech text-[10px] font-semibold"
+                  style="background-color: rgba(16, 185, 129, 0.16); color: var(--emerald)"
+                >
+                  5 Case Studies
                 </span>
               </div>
             </motion.div>
 
-            <!-- Quiet Editorial Margin Callouts (diagonal spacing clear of portrait figure) -->
+            <!-- Diagonal Badges Placed Clear of Face/Hijab -->
             <motion.div
               :animate="{ y: [0, -5, 0] }"
               :transition="{ duration: 3.6, repeat: Infinity, ease: 'easeInOut' }"
-              class="glass-panel editorial-label absolute -left-3 top-7 hidden px-3 py-1.5 text-[10px] sm:block"
-              style="color: var(--fg); border-color: var(--border-strong)"
+              class="absolute -left-3 top-7 hidden rounded-md px-3 py-1.5 font-mono-tech text-[10.5px] font-semibold text-white shadow-lg sm:block"
+              style="background-color: #2563EB"
             >
               {{ copy.heroFloatA }}
             </motion.div>
@@ -233,13 +302,30 @@ onUnmounted(() => {
             <motion.div
               :animate="{ y: [0, 5, 0] }"
               :transition="{ duration: 4.0, repeat: Infinity, ease: 'easeInOut', delay: 0.4 }"
-              class="glass-panel editorial-label absolute -right-3 bottom-16 hidden px-3 py-1.5 text-[10px] sm:block"
-              style="color: var(--acc); border-color: var(--border-strong)"
+              class="absolute -right-3 bottom-16 hidden rounded-md px-3 py-1.5 font-mono-tech text-[10.5px] font-semibold text-white shadow-lg sm:block"
+              style="background-color: #059669"
             >
               {{ copy.heroFloatB }}
             </motion.div>
           </div>
         </motion.div>
+      </div>
+    </div>
+
+    <!-- Bottom Hairline Hero Status Bar (siman.li bottom telemetry strip) -->
+    <div class="relative z-10 mx-auto mt-6 w-full max-w-6xl px-4 sm:px-8">
+      <div
+        class="flex flex-wrap items-center justify-between gap-2 border-t pt-3 font-mono-tech text-[10.5px]"
+        style="border-color: var(--border); color: var(--fg-muted)"
+      >
+        <div class="flex items-center gap-2">
+          <span class="h-2 w-2 rounded-full" style="background-color: #FF7A59" />
+          <span>PM · System Analyst · UX Research · Python ML (98% F1)</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <span>{{ wibClock }}</span>
+          <span style="color: var(--emerald)">&#8595; Scroll</span>
+        </div>
       </div>
     </div>
   </section>

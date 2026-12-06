@@ -8,8 +8,8 @@ initPreferences()
 
 <template>
   <MotionConfig reduced-motion="user">
-    <div class="ground-dark relative min-h-screen w-full overflow-x-clip" style="background-color: var(--bg); color: var(--fg)">
-      <!-- Sticky Editorial Bar (switches between Espresso & Ivory grounds) + Floating Magnification Dock -->
+    <div class="surface-paper relative min-h-screen w-full" style="background-color: var(--bg); color: var(--fg)">
+      <!-- Floating Sticky Editorial Bar + Bottom Cursor Magnification Dock -->
       <MotionDockNav />
 
       <main class="relative">

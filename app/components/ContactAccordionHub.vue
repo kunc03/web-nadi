@@ -2,13 +2,15 @@
 import { ref, computed } from 'vue'
 import { motion, AnimatePresence } from 'motion-v'
 import { ChevronDown, Mail, Phone, Copy, Check, Send, RotateCcw, ExternalLink } from 'lucide-vue-next'
-import { faqItems, nadiaProfile, uiCopy } from '~/data/portfolio'
+import { experienceLedger, faqItems, nadiaProfile, uiCopy } from '~/data/portfolio'
 import { usePortfolioState } from '~/composables/usePortfolioState'
 
 const { locale } = usePortfolioState()
 const copy = computed(() => uiCopy[locale.value])
 
-// Motion Demo #6: Height-Animated Hairline Accordion
+const faqDotColors = ['#2563EB', '#0891B2', '#E11D48', '#059669']
+
+// Motion Demo #6: Height-Animated FAQ Accordion
 const openFaqId = ref<string | null>(faqItems[0]?.id ?? null)
 
 const toggleFaq = (id: string) => {
@@ -62,42 +64,97 @@ const resetForm = () => {
 </script>
 
 <template>
-  <section id="contact" class="relative overflow-x-clip border-t pt-16 pb-24 sm:pt-24 sm:pb-28" style="border-color: var(--border)">
+  <section id="contact" class="relative overflow-x-clip border-t pt-16 pb-28 sm:pt-24 sm:pb-32" style="border-color: var(--border)">
     <div class="mx-auto max-w-6xl px-4 sm:px-8">
-      <div class="grid gap-12 lg:grid-cols-12">
-        <!-- Left: Hairline Editorial Accordion (Motion Demo #6) -->
-        <div class="min-w-0 lg:col-span-6">
-          <div class="flex flex-wrap items-baseline gap-x-4 gap-y-2">
-            <h2 class="font-editorial text-3xl italic tracking-tight" style="color: var(--fg)">
-              {{ locale === 'en' ? 'Working Notes' : 'Catatan Kerja' }}
-            </h2>
-            <span class="editorial-label" style="color: var(--acc)">
-              {{ copy.faqEyebrow }}
-            </span>
+      <!-- Top Rail -->
+      <div class="border-b pb-4" style="border-color: var(--border)">
+        <span class="editorial-label font-semibold" style="color: #E11D48">
+          {{ locale === 'en' ? 'IV. PROFILE LEDGER, EXPERIENCE & CONTACT' : 'IV. REKAM JEJAK, PROFIL & KONTAK' }}
+        </span>
+      </div>
+
+      <!-- 2-Column Editorial Experience & Education Ledger (siman.li motif) -->
+      <div class="mt-8 grid gap-6 border-b pb-12 sm:grid-cols-2 lg:gap-10" style="border-color: var(--border)">
+        <div
+          v-for="entry in experienceLedger"
+          :key="entry.id"
+          class="flex items-start justify-between gap-4 border-b pb-4 last:border-b-0 sm:border-b"
+          style="border-color: var(--border)"
+        >
+          <div class="min-w-0">
+            <h3 class="font-editorial text-xl font-medium leading-snug" style="color: var(--fg)">
+              {{ entry.title[locale] }}
+            </h3>
+            <p class="mt-0.5 text-sm" style="color: var(--fg-muted)">
+              {{ entry.place }}
+            </p>
           </div>
-          <p class="font-editorial mt-2.5 text-base leading-relaxed sm:text-lg" style="color: var(--fg-muted)">
+          <span
+            class="shrink-0 rounded-full px-2.5 py-0.5 font-mono-tech text-[10.5px] font-semibold"
+            :style="{ backgroundColor: `${entry.colorHex}14`, color: entry.colorHex }"
+          >
+            {{ entry.badge }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Direct Wavy-Underline Contact Links Row (signature siman.li tactile underline) -->
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b py-6" style="border-color: var(--border)">
+        <div class="font-editorial text-xl italic" style="color: var(--fg)">
+          {{ locale === 'en' ? 'Say hello or explore a collaboration:' : 'Mari berdiskusi untuk kolaborasi berikutnya:' }}
+        </div>
+        <div class="flex flex-wrap items-center gap-6 font-mono-tech text-xs font-semibold">
+          <a :href="`mailto:${nadiaProfile.email}`" class="wavy-link" style="color: #2563EB">
+            <span>{{ nadiaProfile.email }}</span>
+            <ExternalLink class="h-3 w-3" />
+          </a>
+          <a :href="nadiaProfile.linkedinUrl" target="_blank" rel="noopener" class="wavy-link" style="color: #0891B2">
+            <span>linkedin.com/in/{{ nadiaProfile.linkedinHandle }}</span>
+            <ExternalLink class="h-3 w-3" />
+          </a>
+          <a :href="nadiaProfile.phoneHref" class="wavy-link" style="color: #059669">
+            <span>{{ nadiaProfile.phoneDisplay }}</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="mt-12 grid gap-10 lg:grid-cols-12">
+        <!-- Left: Color-Dotted FAQ Accordion (Motion Demo #6) -->
+        <div class="min-w-0 lg:col-span-6">
+          <h2 class="font-didone text-3xl font-normal tracking-tight" style="color: var(--fg)">
+            <span class="italic">{{ copy.faqTitle }}</span>
+          </h2>
+          <p class="font-editorial mt-2.5 text-base leading-relaxed" style="color: var(--fg-muted)">
             {{ copy.faqSubtitle }}
           </p>
 
-          <div class="mt-7 border-t" style="border-color: var(--border)">
+          <div class="mt-7 space-y-3">
             <div
-              v-for="item in faqItems"
+              v-for="(item, fIdx) in faqItems"
               :key="item.id"
-              class="border-b transition-colors"
-              style="border-color: var(--border)"
+              class="card-surface overflow-hidden rounded-xl transition-colors"
+              :style="
+                openFaqId === item.id
+                  ? { borderColor: faqDotColors[fIdx % faqDotColors.length] }
+                  : undefined
+              "
             >
               <button
                 type="button"
-                class="flex w-full cursor-pointer items-center justify-between gap-4 py-4 text-left sm:py-5"
+                class="flex w-full cursor-pointer items-center justify-between gap-4 p-4 text-left sm:p-5"
                 @click="toggleFaq(item.id)"
               >
-                <span class="font-editorial text-lg font-medium leading-snug sm:text-xl" style="color: var(--fg)">
-                  {{ item.question[locale] }}
+                <span class="flex items-center gap-3 font-editorial text-lg font-medium leading-snug sm:text-xl" style="color: var(--fg)">
+                  <span
+                    class="h-2.5 w-2.5 shrink-0 rounded-full"
+                    :style="{ backgroundColor: faqDotColors[fIdx % faqDotColors.length] }"
+                  />
+                  <span>{{ item.question[locale] }}</span>
                 </span>
                 <ChevronDown
                   class="h-4 w-4 shrink-0 transition-transform duration-300"
                   :class="openFaqId === item.id ? 'rotate-180' : ''"
-                  style="color: var(--acc-bright)"
+                  :style="{ color: faqDotColors[fIdx % faqDotColors.length] }"
                 />
               </button>
 
@@ -110,7 +167,7 @@ const resetForm = () => {
                   :transition="{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }"
                   class="overflow-hidden"
                 >
-                  <p class="pb-5 text-sm leading-relaxed" style="color: var(--fg-muted)">
+                  <p class="px-4 pb-4 text-xs leading-relaxed sm:px-5 sm:pb-5 sm:text-sm" style="color: var(--fg-muted)">
                     {{ item.answer[locale] }}
                   </p>
                 </motion.div>
@@ -119,24 +176,24 @@ const resetForm = () => {
           </div>
         </div>
 
-        <!-- Right: Architectural Contact Hub + Brief Composer -->
+        <!-- Right: Direct Contact Hub + HRD Brief Composer -->
         <div class="min-w-0 lg:col-span-6">
-          <div class="card-surface p-5 sm:p-8">
-            <h2 class="font-editorial text-2xl italic tracking-tight sm:text-3xl" style="color: var(--fg)">
-              {{ copy.contactTitle }}
+          <div class="card-surface rounded-2xl p-5 shadow-sm sm:p-8" style="border-top: 4px solid #E11D48">
+            <h2 class="font-didone text-2xl font-normal tracking-tight sm:text-3xl" style="color: var(--fg)">
+              <span class="italic">{{ copy.contactTitle }}</span>
             </h2>
             <p class="mt-2.5 text-sm leading-relaxed" style="color: var(--fg-muted)">
               {{ copy.contactSubtitle }}
             </p>
 
-            <!-- Copyable Email & Phone -->
+            <!-- Copyable Email & Phone Cards -->
             <div class="mt-6 space-y-2.5">
               <div
-                class="flex flex-wrap items-center justify-between gap-2 px-4 py-3"
+                class="flex flex-wrap items-center justify-between gap-2 rounded-lg px-4 py-3"
                 style="background-color: var(--bg-subtle); border: 1px solid var(--border)"
               >
                 <div class="flex min-w-0 flex-1 items-center gap-2.5">
-                  <Mail class="h-4 w-4 shrink-0" style="color: var(--acc-bright)" />
+                  <Mail class="h-4 w-4 shrink-0" style="color: #2563EB" />
                   <a
                     :href="`mailto:${nadiaProfile.email}`"
                     class="min-w-0 truncate text-xs font-medium hover:underline sm:text-sm"
@@ -147,7 +204,7 @@ const resetForm = () => {
                 </div>
                 <button
                   type="button"
-                  class="editorial-label inline-flex cursor-pointer items-center gap-1.5 px-3 py-1 text-[10px]"
+                  class="inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1 font-mono-tech text-[11px] font-semibold"
                   style="background-color: var(--bg-card); border: 1px solid var(--border-strong); color: var(--fg)"
                   @click="copyValue(nadiaProfile.email, 'email')"
                 >
@@ -158,11 +215,11 @@ const resetForm = () => {
               </div>
 
               <div
-                class="flex flex-wrap items-center justify-between gap-2 px-4 py-3"
+                class="flex flex-wrap items-center justify-between gap-2 rounded-lg px-4 py-3"
                 style="background-color: var(--bg-subtle); border: 1px solid var(--border)"
               >
                 <div class="flex items-center gap-2.5">
-                  <Phone class="h-4 w-4 shrink-0" style="color: var(--emerald)" />
+                  <Phone class="h-4 w-4 shrink-0" style="color: #059669" />
                   <a
                     :href="nadiaProfile.phoneHref"
                     class="text-sm font-medium hover:underline"
@@ -173,7 +230,7 @@ const resetForm = () => {
                 </div>
                 <button
                   type="button"
-                  class="editorial-label inline-flex cursor-pointer items-center gap-1.5 px-3 py-1 text-[10px]"
+                  class="inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1 font-mono-tech text-[11px] font-semibold"
                   style="background-color: var(--bg-card); border: 1px solid var(--border-strong); color: var(--fg)"
                   @click="copyValue(nadiaProfile.phoneDisplay, 'phone')"
                 >
@@ -182,20 +239,6 @@ const resetForm = () => {
                   <span>{{ phoneCopied ? copy.copied : copy.copyPhone }}</span>
                 </button>
               </div>
-            </div>
-
-            <!-- LinkedIn Link -->
-            <div class="mt-4">
-              <a
-                :href="nadiaProfile.linkedinUrl"
-                target="_blank"
-                rel="noopener"
-                class="editorial-label inline-flex items-center gap-2 px-4 py-2 text-[11px] transition-opacity hover:opacity-85"
-                style="background-color: var(--acc-soft); border: 1px solid var(--border-strong); color: var(--acc-bright)"
-              >
-                <span>LinkedIn: {{ nadiaProfile.linkedinHandle }}</span>
-                <ExternalLink class="h-3.5 w-3.5" />
-              </a>
             </div>
 
             <!-- Email Brief Form -->
@@ -215,14 +258,14 @@ const resetForm = () => {
                     type="text"
                     required
                     :placeholder="copy.formName"
-                    class="w-full px-3.5 py-2.5 text-sm focus:outline-none"
+                    class="w-full rounded-lg px-3.5 py-2.5 text-sm focus:outline-none"
                     style="background-color: var(--bg-subtle); border: 1px solid var(--border); color: var(--fg)"
                   />
                   <input
                     v-model="formCompany"
                     type="text"
                     :placeholder="copy.formCompany"
-                    class="w-full px-3.5 py-2.5 text-sm focus:outline-none"
+                    class="w-full rounded-lg px-3.5 py-2.5 text-sm focus:outline-none"
                     style="background-color: var(--bg-subtle); border: 1px solid var(--border); color: var(--fg)"
                   />
                 </div>
@@ -231,15 +274,15 @@ const resetForm = () => {
                   rows="3"
                   required
                   :placeholder="copy.formMessage"
-                  class="w-full resize-none px-3.5 py-2.5 text-sm focus:outline-none"
+                  class="w-full resize-none rounded-lg px-3.5 py-2.5 text-sm focus:outline-none"
                   style="background-color: var(--bg-subtle); border: 1px solid var(--border); color: var(--fg)"
                 />
                 <motion.button
                   type="submit"
                   :while-hover="{ y: -1 }"
                   :while-press="{ scale: 0.98 }"
-                  class="editorial-label flex w-full cursor-pointer items-center justify-center gap-2 px-5 py-3.5 transition-opacity hover:opacity-90"
-                  style="background-color: var(--fg); color: var(--bg)"
+                  class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg px-5 py-3.5 font-mono-tech text-xs font-semibold uppercase tracking-wider text-white shadow-md"
+                  style="background: linear-gradient(135deg, #2563EB, #0891B2)"
                 >
                   <Send class="h-3.5 w-3.5" />
                   <span>{{ copy.formSend }}</span>
@@ -251,8 +294,8 @@ const resetForm = () => {
                 key="nadia-brief-sent"
                 :initial="{ opacity: 0, scale: 0.96 }"
                 :animate="{ opacity: 1, scale: 1 }"
-                class="mt-6 p-5"
-                style="background-color: var(--acc-soft); border: 1px solid var(--border-strong)"
+                class="mt-6 rounded-xl p-5"
+                style="background-color: rgba(5, 150, 105, 0.1); border: 1px solid rgba(5, 150, 105, 0.35)"
               >
                 <h3 class="font-editorial text-xl italic" style="color: var(--fg)">
                   {{ copy.formSentTitle }}
@@ -262,8 +305,8 @@ const resetForm = () => {
                 </p>
                 <button
                   type="button"
-                  class="editorial-label mt-4 inline-flex cursor-pointer items-center gap-1.5 px-4 py-2 text-[11px]"
-                  style="background-color: var(--fg); color: var(--bg)"
+                  class="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-md px-4 py-2 font-mono-tech text-xs font-semibold text-white"
+                  style="background-color: #059669"
                   @click="resetForm"
                 >
                   <RotateCcw class="h-3.5 w-3.5" />
@@ -275,51 +318,26 @@ const resetForm = () => {
         </div>
       </div>
 
-      <!-- Signature Editorial Footer (mirrors nadia-p oversized Bodoni surname poster) -->
-      <footer class="mt-20 border-t pt-8" style="border-color: var(--border)">
-        <div class="flex flex-wrap items-center justify-between gap-4">
-          <span class="editorial-label text-[11px]" style="color: var(--fg-muted)">
-            {{ nadiaProfile.location }} · {{ nadiaProfile.university }}
-          </span>
-          <div class="flex flex-wrap items-center gap-5">
-            <a
-              :href="`mailto:${nadiaProfile.email}`"
-              class="editorial-label text-[11px] hover:underline"
-              style="color: var(--fg)"
-            >
-              EMAIL
-            </a>
-            <a
-              :href="nadiaProfile.linkedinUrl"
-              target="_blank"
-              rel="noopener"
-              class="editorial-label text-[11px] hover:underline"
-              style="color: var(--fg)"
-            >
-              LINKEDIN
-            </a>
-            <a
-              :href="nadiaProfile.phoneHref"
-              class="editorial-label text-[11px] hover:underline"
-              style="color: var(--fg)"
-            >
-              PHONE
-            </a>
+      <!-- Creative Shore Wave Accent & Clean Editorial Footer (distinct from nadia-p) -->
+      <footer class="mt-16 border-t pt-8" style="border-color: var(--border)">
+        <div class="flex flex-col items-center justify-between gap-4 sm:flex-row">
+          <div class="flex items-center gap-3">
+            <!-- Minimalist Colorful Horizon Line Mark -->
+            <svg width="38" height="20" viewBox="0 0 38 20" fill="none" aria-hidden="true">
+              <path d="M2 14 Q10 6 19 14 T36 14" stroke="#0891B2" stroke-width="1.6" stroke-linecap="round" />
+              <circle cx="24" cy="7" r="2.5" fill="#E85A4F" />
+            </svg>
+            <span class="font-editorial text-sm italic" style="color: var(--fg)">
+              {{ copy.footerNote }}
+            </span>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-4 font-mono-tech text-[11px]" style="color: var(--fg-muted)">
+            <span>{{ nadiaProfile.location }}</span>
+            <span>·</span>
+            <span>{{ nadiaProfile.university }}</span>
           </div>
         </div>
-
-        <div class="mt-4 overflow-hidden select-none">
-          <div
-            class="font-didone text-[clamp(3.6rem,15.5vw,10.8rem)] font-normal leading-[0.95] tracking-[-0.035em]"
-            style="color: var(--fg)"
-          >
-            Septiani
-          </div>
-        </div>
-
-        <p class="font-editorial mt-3 text-sm italic sm:text-base" style="color: var(--fg-muted)">
-          {{ copy.footerNote }} · {{ nadiaProfile.email }}
-        </p>
       </footer>
     </div>
   </section>

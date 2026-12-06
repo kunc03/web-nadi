@@ -40,7 +40,7 @@ export default defineNuxtConfig({
             'Delivering digital solutions through system analysis, Jira & Kanban project management, UX research, IoT prototyping, and machine learning.',
         },
         { property: 'og:type', content: 'website' },
-        { name: 'theme-color', content: '#332119' },
+        { name: 'theme-color', content: '#0E2431' },
       ],
       link: [
         { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },

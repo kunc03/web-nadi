@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { motion, AnimatePresence } from 'motion-v'
-import { X, ArrowUpRight, CheckCircle2, ExternalLink, Layers } from 'lucide-vue-next'
+import { X, ArrowUpRight, CheckCircle2, ExternalLink, Layers, LayoutGrid, List } from 'lucide-vue-next'
 import {
   projectsData,
   uiCopy,
@@ -10,7 +10,7 @@ import {
 } from '~/data/portfolio'
 import { usePortfolioState } from '~/composables/usePortfolioState'
 
-const { locale, theme } = usePortfolioState()
+const { locale, projectViewMode, modalReturning } = usePortfolioState()
 const copy = computed(() => uiCopy[locale.value])
 
 const activeCategory = ref<ProjectCategory>('all')
@@ -28,22 +28,26 @@ const filteredCases = computed(() => {
 const openCase = (project: ProjectCase) => {
   if (returnTimer) clearTimeout(returnTimer)
   returningCaseId.value = null
+  modalReturning.value = false
   expandedCase.value = project
 }
 
 const closeModal = () => {
   const closingId = expandedCase.value?.id ?? null
   returningCaseId.value = closingId
+  modalReturning.value = Boolean(closingId && projectViewMode.value === 'cards')
   expandedCase.value = null
   if (returnTimer) clearTimeout(returnTimer)
   returnTimer = setTimeout(() => {
     returningCaseId.value = null
+    modalReturning.value = false
   }, 550)
 }
 
 const handleCardLayoutComplete = (id: string) => {
   if (!expandedCase.value && returningCaseId.value === id) {
     returningCaseId.value = null
+    modalReturning.value = false
     if (returnTimer) clearTimeout(returnTimer)
   }
 }
@@ -65,61 +69,96 @@ onMounted(() => {
 onUnmounted(() => {
   window.removeEventListener('keydown', onKeyDown)
   if (returnTimer) clearTimeout(returnTimer)
+  modalReturning.value = false
   if (import.meta.client) document.body.style.overflow = ''
 })
 </script>
 
 <template>
-  <section id="projects" class="relative border-t py-16 sm:py-24" style="border-color: var(--border)">
+  <section id="projects" class="relative py-16 sm:py-24">
     <div class="mx-auto max-w-6xl px-4 sm:px-8">
-      <!-- Header & Editorial Category Filter Tabs -->
-      <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+      <!-- Top Rail: Section Index Label + Gallery/Index Toggle (siman.li motif) -->
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b pb-4" style="border-color: var(--border)">
+        <span class="editorial-label font-semibold" style="color: #2563EB">
+          {{ copy.projectsEyebrow }}
+        </span>
+
+        <!-- Gallery / Index View Toggle -->
+        <div
+          class="inline-flex items-center rounded-md p-0.5 font-mono-tech text-[11px] font-semibold"
+          style="background-color: var(--bg-subtle); border: 1px solid var(--border)"
+        >
+          <button
+            type="button"
+            class="inline-flex cursor-pointer items-center gap-1.5 rounded px-2.5 py-1 transition-colors"
+            :style="{
+              backgroundColor: projectViewMode === 'cards' ? '#2563EB' : 'transparent',
+              color: projectViewMode === 'cards' ? '#ffffff' : 'var(--fg-muted)',
+            }"
+            @click="projectViewMode = 'cards'"
+          >
+            <LayoutGrid class="h-3.5 w-3.5" />
+            <span>{{ locale === 'en' ? 'Gallery' : 'Galeri' }}</span>
+          </button>
+          <button
+            type="button"
+            class="inline-flex cursor-pointer items-center gap-1.5 rounded px-2.5 py-1 transition-colors"
+            :style="{
+              backgroundColor: projectViewMode === 'index' ? '#13222E' : 'transparent',
+              color: projectViewMode === 'index' ? '#ffffff' : 'var(--fg-muted)',
+            }"
+            @click="projectViewMode = 'index'"
+          >
+            <List class="h-3.5 w-3.5" />
+            <span>{{ locale === 'en' ? 'Index' : 'Indeks' }}</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Editorial Headline & Category Filters -->
+      <div class="mt-8 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
         <motion.div
           :initial="{ opacity: 0, y: 16 }"
           :while-in-view="{ opacity: 1, y: 0 }"
           :in-view-options="{ once: true, amount: 0.25 }"
-          class="max-w-lg"
+          class="max-w-xl"
         >
-          <div class="flex flex-wrap items-baseline gap-x-4 gap-y-2">
-            <h2 class="font-editorial text-3xl italic tracking-tight sm:text-4xl" style="color: var(--fg)">
-              {{ copy.projectsTitle }}
-            </h2>
-            <span class="editorial-label" style="color: var(--acc)">
-              {{ copy.projectsEyebrow }}
-            </span>
-          </div>
+          <h2 class="font-didone text-3xl font-normal tracking-tight sm:text-[2.65rem]" style="color: var(--fg)">
+            <span class="italic">{{ copy.projectsTitle }}</span>
+          </h2>
           <p class="font-editorial mt-3 text-base leading-relaxed sm:text-lg" style="color: var(--fg-muted)">
             {{ copy.projectsSubtitle }}
           </p>
         </motion.div>
 
-        <!-- Category Tabs with Shared layoutId Pill -->
+        <!-- Category Tabs with Colorful Shared Pill -->
         <div
-          class="grid w-full shrink-0 grid-cols-2 gap-1 self-start p-1 sm:inline-flex sm:w-auto sm:flex-nowrap"
+          class="grid w-full shrink-0 grid-cols-2 gap-1 self-start rounded-lg p-1 sm:inline-flex sm:w-auto sm:flex-nowrap"
           style="background-color: var(--bg-card); border: 1px solid var(--border)"
         >
           <button
             v-for="cat in categories"
             :key="cat"
             type="button"
-            class="editorial-label relative min-w-0 shrink-0 cursor-pointer px-3 py-2 text-[10px] transition-colors sm:whitespace-nowrap sm:px-3.5"
-            :style="{ color: activeCategory === cat ? 'var(--acc-contrast)' : 'var(--fg-muted)' }"
+            class="relative min-w-0 shrink-0 cursor-pointer rounded-md px-3 py-2 font-mono-tech text-[11px] font-semibold transition-colors sm:whitespace-nowrap sm:px-3.5"
+            :style="{ color: activeCategory === cat ? '#ffffff' : 'var(--fg-muted)' }"
             @click="activeCategory = cat"
           >
             <motion.span
               v-if="activeCategory === cat"
               layout-id="nadia-project-filter"
               :transition="{ type: 'spring', stiffness: 420, damping: 32 }"
-              class="absolute inset-0 z-0"
-              style="background-color: var(--fg)"
+              class="absolute inset-0 z-0 rounded-md"
+              style="background: linear-gradient(135deg, #2563EB, #0891B2)"
             />
             <span class="relative z-10">{{ copy.filterLabels[cat] }}</span>
           </button>
         </div>
       </div>
 
-      <!-- Editorial Gallery Cards with Shared Element Modal Projection (Motion Demo #5) -->
+      <!-- MODE 1: Colorful Bento Gallery Cards (Motion Demo #5) -->
       <motion.div
+        v-if="projectViewMode === 'cards'"
         layout
         :style="{
           position: 'relative',
@@ -140,7 +179,7 @@ onUnmounted(() => {
               scale: 1,
             }"
             :exit="{ opacity: 0, scale: 0.95 }"
-            :while-hover="expandedCase || returningCaseId ? undefined : { y: -4 }"
+            :while-hover="expandedCase || returningCaseId ? undefined : { y: -5 }"
             :transition="{
               layout: { type: 'spring', stiffness: 320, damping: 28 },
               opacity:
@@ -155,28 +194,32 @@ onUnmounted(() => {
             :style="{
               zIndex: returningCaseId === project.id ? 90 : 1,
               position: 'relative',
+              borderTop: `3px solid ${project.accentHex}`,
             }"
-            class="card-surface group flex h-full min-w-0 cursor-pointer flex-col justify-between overflow-hidden rounded-sm p-4 transition-colors sm:p-5"
+            class="card-surface group flex h-full min-w-0 cursor-pointer flex-col justify-between overflow-hidden rounded-xl p-4 shadow-sm transition-shadow hover:shadow-xl sm:p-5"
             :class="idx === 0 && activeCategory === 'all' ? 'md:col-span-2 lg:col-span-2' : ''"
             @click="openCase(project)"
           >
             <div>
-              <!-- Bespoke Project Telemetry Preview Plate -->
+              <!-- Vibrant Pastel Wash Telemetry Plate -->
               <div
-                class="relative flex h-40 w-full flex-col justify-between overflow-hidden p-4"
+                class="relative flex h-40 w-full flex-col justify-between overflow-hidden rounded-lg p-4"
                 :style="{
-                  background: `linear-gradient(135deg, ${project.accentHex}1c, transparent 74%)`,
-                  border: '1px solid var(--border)',
+                  background: `linear-gradient(135deg, ${project.accentHex}1f, ${project.accentHex}08 75%)`,
+                  border: `1px solid ${project.accentHex}29`,
                 }"
               >
                 <div class="flex items-center justify-between gap-2">
-                  <span class="font-mono-tech text-[11px] font-semibold" :style="{ color: project.accentHex }">
+                  <span
+                    class="rounded px-2 py-0.5 font-mono-tech text-[10.5px] font-bold text-white"
+                    :style="{ backgroundColor: project.accentHex }"
+                  >
                     {{ project.number }} · {{ project.contextTag[locale] }}
                   </span>
-                  <ArrowUpRight class="h-4 w-4 shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" style="color: var(--fg-muted)" />
+                  <ArrowUpRight class="h-4 w-4 shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" :style="{ color: project.accentHex }" />
                 </div>
 
-                <!-- Harmonized Mini-Widgets for Each Project -->
+                <!-- Mini-Widgets -->
                 <div v-if="project.preview === 'pugo'" class="grid grid-cols-3 gap-2">
                   <div
                     v-for="row in [
@@ -185,11 +228,11 @@ onUnmounted(() => {
                       { name: 'SPL #206', status: 'Synced' },
                     ]"
                     :key="row.name"
-                    class="p-2.5"
+                    class="rounded-md p-2.5"
                     style="background-color: var(--bg-card); border: 1px solid var(--border)"
                   >
                     <div class="font-mono-tech text-[10px] font-bold" style="color: var(--fg)">{{ row.name }}</div>
-                    <div class="mt-1 font-mono-tech text-[9px]" style="color: var(--emerald)">{{ row.status }}</div>
+                    <div class="mt-1 font-mono-tech text-[9px] font-semibold" style="color: var(--emerald)">{{ row.status }}</div>
                   </div>
                 </div>
 
@@ -202,17 +245,17 @@ onUnmounted(() => {
                       { label: 'Lvl', val: '75%' },
                     ]"
                     :key="sensor.label"
-                    class="p-2 text-center"
+                    class="rounded-md p-2 text-center"
                     style="background-color: var(--bg-card); border: 1px solid var(--border)"
                   >
                     <div class="font-mono-tech text-[9px]" style="color: var(--fg-muted)">{{ sensor.label }}</div>
-                    <div class="font-didone mt-0.5 text-sm font-medium" style="color: var(--fg)">{{ sensor.val }}</div>
+                    <div class="font-didone mt-0.5 text-sm font-medium" :style="{ color: project.accentHex }">{{ sensor.val }}</div>
                   </div>
                 </div>
 
                 <div
                   v-else-if="project.preview === 'beautybank'"
-                  class="flex items-center justify-between gap-3 p-3"
+                  class="flex items-center justify-between gap-3 rounded-md p-3"
                   style="background-color: var(--bg-card); border: 1px solid var(--border)"
                 >
                   <div>
@@ -220,9 +263,9 @@ onUnmounted(() => {
                     <div class="font-mono-tech text-[10px]" :style="{ color: project.accentHex }">Rp62.100 · Kotlin Sync</div>
                   </div>
                   <div class="flex items-center gap-1.5 font-mono-tech text-xs font-bold" style="color: var(--fg)">
-                    <span class="px-1.5 py-0.5" style="background-color: var(--bg-subtle); border: 1px solid var(--border)">-</span>
+                    <span class="rounded px-1.5 py-0.5" style="background-color: var(--bg-subtle)">-</span>
                     <span>1</span>
-                    <span class="px-1.5 py-0.5 text-white" :style="{ backgroundColor: project.accentHex }">+</span>
+                    <span class="rounded px-1.5 py-0.5 text-white" :style="{ backgroundColor: project.accentHex }">+</span>
                   </div>
                 </div>
 
@@ -231,8 +274,8 @@ onUnmounted(() => {
                     <span>Kelapa Gading F1</span>
                     <span class="font-bold" style="color: var(--emerald)">0.98 (98%)</span>
                   </div>
-                  <div class="h-2 overflow-hidden" style="background-color: var(--bg-card); border: 1px solid var(--border)">
-                    <div class="h-full w-[98%]" :style="{ backgroundColor: project.accentHex }" />
+                  <div class="h-2 overflow-hidden rounded-full" style="background-color: var(--bg-card)">
+                    <div class="h-full w-[98%] rounded-full" :style="{ backgroundColor: project.accentHex }" />
                   </div>
                   <div class="font-mono-tech text-[9px]" style="color: var(--fg-muted)">
                     5 Jakarta Regions · O3 · NO2 · PM10
@@ -241,7 +284,7 @@ onUnmounted(() => {
 
                 <div
                   v-else
-                  class="flex items-end gap-1.5 p-2.5"
+                  class="flex items-end gap-1.5 rounded-md p-2.5"
                   style="background-color: var(--bg-card); border: 1px solid var(--border)"
                 >
                   <div
@@ -249,17 +292,17 @@ onUnmounted(() => {
                     :key="bIdx"
                     class="flex h-10 flex-1 items-end"
                   >
-                    <div class="w-full" :style="{ height: h, backgroundColor: project.accentHex, opacity: 0.82 }" />
+                    <div class="w-full rounded-t" :style="{ height: h, backgroundColor: project.accentHex, opacity: 0.85 }" />
                   </div>
                   <span class="ml-2 font-mono-tech text-[10px] font-bold" :style="{ color: project.accentHex }">SVM App</span>
                 </div>
               </div>
 
-              <!-- Editorial Serif Title & Overview -->
+              <!-- Serif Title & Role -->
               <h3 class="font-editorial mt-4 text-2xl font-medium leading-snug" style="color: var(--fg)">
                 {{ project.title }}
               </h3>
-              <p class="mt-1 font-mono-tech text-[11px] font-medium" style="color: var(--acc-bright)">
+              <p class="mt-1 font-mono-tech text-[11px] font-semibold" :style="{ color: project.accentHex }">
                 {{ project.role[locale] }}
               </p>
               <p class="mt-2 line-clamp-3 text-sm leading-relaxed" style="color: var(--fg-muted)">
@@ -273,13 +316,13 @@ onUnmounted(() => {
                   <span
                     v-for="tech in project.stack.slice(0, 3)"
                     :key="tech"
-                    class="px-2 py-0.5 font-mono-tech text-[10px]"
+                    class="rounded px-2 py-0.5 font-mono-tech text-[10px]"
                     style="background-color: var(--bg-subtle); color: var(--fg-muted); border: 1px solid var(--border)"
                   >
                     {{ tech }}
                   </span>
                 </div>
-                <span class="editorial-label text-[10px]" style="color: var(--acc-bright)">
+                <span class="font-mono-tech text-[11px] font-semibold" :style="{ color: project.accentHex }">
                   {{ copy.projectsHint }} &rarr;
                 </span>
               </div>
@@ -287,9 +330,48 @@ onUnmounted(() => {
           </motion.div>
         </AnimatePresence>
       </motion.div>
+
+      <!-- MODE 2: Crisp Hairline Editorial Index Ledger (inspired by siman.li Index view) -->
+      <div v-else class="mt-10 border-t" style="border-color: var(--border)">
+        <button
+          v-for="project in filteredCases"
+          :key="`idx-${project.id}`"
+          type="button"
+          class="group flex w-full cursor-pointer flex-wrap items-center justify-between gap-4 border-b py-5 text-left transition-colors hover:bg-black/[0.02]"
+          style="border-color: var(--border)"
+          @click="openCase(project)"
+        >
+          <div class="flex min-w-0 items-center gap-4">
+            <span
+              class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md font-mono-tech text-xs font-bold text-white"
+              :style="{ backgroundColor: project.accentHex }"
+            >
+              {{ project.number }}
+            </span>
+            <div class="min-w-0">
+              <div class="font-editorial text-2xl leading-tight transition-all group-hover:italic sm:text-[1.75rem]" style="color: var(--fg)">
+                {{ project.title }}
+              </div>
+              <div class="mt-0.5 font-mono-tech text-[11px]" style="color: var(--fg-muted)">
+                {{ project.role[locale] }}
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <span
+              class="rounded-full px-3 py-1 font-mono-tech text-[11px] font-semibold"
+              :style="{ backgroundColor: `${project.accentHex}16`, color: project.accentHex }"
+            >
+              {{ project.metrics[0]?.value }}
+            </span>
+            <ArrowUpRight class="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" :style="{ color: project.accentHex }" />
+          </div>
+        </button>
+      </div>
     </div>
 
-    <!-- App-Store Shared Element Expanded Modal (Always On Top During Close) -->
+    <!-- App-Store Shared Element Expanded Modal -->
     <Teleport to="body">
       <AnimatePresence>
         <motion.div
@@ -299,35 +381,40 @@ onUnmounted(() => {
           :animate="{ opacity: 1 }"
           :exit="{ opacity: 0 }"
           :transition="{ duration: 0.18 }"
-          class="fixed inset-0 z-[70] bg-black/70 backdrop-blur-md"
+          class="fixed inset-0 z-[70] bg-slate-950/65 backdrop-blur-md"
           @click="closeModal"
         />
       </AnimatePresence>
 
       <div
         v-if="expandedCase"
-        :class="theme === 'espresso' ? 'ground-dark' : 'ground-light'"
-        class="fixed inset-0 z-[80] flex items-center justify-center p-4 sm:p-6"
+        class="surface-paper fixed inset-0 z-[80] flex items-center justify-center p-4 sm:p-6"
         @click.self="closeModal"
       >
         <motion.div
           :key="`expanded-${expandedCase.id}`"
-          :layout-id="`case-${expandedCase.id}`"
-          :transition="{ layout: { type: 'spring', stiffness: 320, damping: 28 } }"
+          :layout-id="projectViewMode === 'cards' ? `case-${expandedCase.id}` : undefined"
+          :initial="projectViewMode === 'index' ? { opacity: 0, scale: 0.95, y: 12 } : undefined"
+          :animate="projectViewMode === 'index' ? { opacity: 1, scale: 1, y: 0 } : undefined"
+          :transition="{ layout: { type: 'spring', stiffness: 320, damping: 28 }, duration: 0.25 }"
           role="dialog"
           aria-modal="true"
           class="card-surface relative flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl shadow-2xl"
+          :style="{ borderTop: `4px solid ${expandedCase.accentHex}` }"
         >
-          <!-- Fixed Modal Header (keeps clean corners & close button pinned) -->
+          <!-- Fixed Modal Header (clean corners & pinned close button) -->
           <div
             class="flex shrink-0 items-start justify-between gap-4 border-b px-5 py-4 sm:px-8 sm:py-5"
             style="border-color: var(--border)"
           >
             <div class="min-w-0">
-              <span class="font-mono-tech text-xs font-semibold uppercase tracking-wider" style="color: var(--acc-bright)">
+              <span
+                class="inline-block rounded px-2 py-0.5 font-mono-tech text-[11px] font-bold text-white"
+                :style="{ backgroundColor: expandedCase.accentHex }"
+              >
                 {{ expandedCase.number }} · {{ expandedCase.contextTag[locale] }}
               </span>
-              <h3 class="font-editorial mt-1.5 text-2xl font-medium italic leading-tight sm:text-3xl" style="color: var(--fg)">
+              <h3 class="font-editorial mt-2 text-2xl font-medium italic leading-tight sm:text-3xl" style="color: var(--fg)">
                 {{ expandedCase.title }}
               </h3>
               <p class="mt-1 text-xs font-medium sm:text-sm" style="color: var(--fg-muted)">
@@ -346,20 +433,20 @@ onUnmounted(() => {
             </button>
           </div>
 
-          <!-- Inner Scrollable Body (scrollbar stays inset inside frame) -->
+          <!-- Inner Scrollable Body -->
           <div class="modal-scroll flex-1 overflow-y-auto px-5 py-5 sm:px-8 sm:py-6">
             <!-- Metrics Strip -->
             <div class="grid grid-cols-3 gap-2 sm:gap-3">
               <div
                 v-for="m in expandedCase.metrics"
                 :key="m.label.en"
-                class="p-3 sm:p-3.5"
-                style="background-color: var(--bg-subtle); border: 1px solid var(--border)"
+                class="rounded-lg p-3 sm:p-3.5"
+                :style="{ backgroundColor: `${expandedCase.accentHex}10`, border: `1px solid ${expandedCase.accentHex}30` }"
               >
-                <div class="font-didone text-base font-medium sm:text-xl" style="color: var(--fg)">
+                <div class="font-didone text-base font-medium sm:text-xl" :style="{ color: expandedCase.accentHex }">
                   {{ m.value }}
                 </div>
-                <div class="editorial-label mt-0.5 text-[10px]" style="color: var(--fg-muted)">
+                <div class="mt-0.5 font-mono-tech text-[10px]" style="color: var(--fg-muted)">
                   {{ m.label[locale] }}
                 </div>
               </div>
@@ -367,7 +454,7 @@ onUnmounted(() => {
 
             <!-- Role & Overview -->
             <div class="mt-6">
-              <div class="editorial-label text-[11px]" style="color: var(--acc-bright)">
+              <div class="editorial-label text-[10.5px]" :style="{ color: expandedCase.accentHex }">
                 {{ copy.modalRole }}
               </div>
               <div class="font-editorial mt-1 text-lg font-medium italic" style="color: var(--fg)">
@@ -380,7 +467,7 @@ onUnmounted(() => {
 
             <!-- Contributions / Findings -->
             <div class="mt-6">
-              <div class="editorial-label text-[11px]" style="color: var(--acc-bright)">
+              <div class="editorial-label text-[10.5px]" :style="{ color: expandedCase.accentHex }">
                 {{ expandedCase.highlightsTitle[locale] }}
               </div>
               <ul class="mt-3 space-y-2.5">
@@ -398,7 +485,7 @@ onUnmounted(() => {
 
             <!-- Stack -->
             <div class="mt-6">
-              <div class="editorial-label flex items-center gap-1.5 text-[11px]" style="color: var(--fg-muted)">
+              <div class="editorial-label flex items-center gap-1.5 text-[10.5px]" style="color: var(--fg-muted)">
                 <Layers class="h-3.5 w-3.5" />
                 <span>{{ copy.modalStack }}</span>
               </div>
@@ -406,7 +493,7 @@ onUnmounted(() => {
                 <span
                   v-for="s in expandedCase.stack"
                   :key="s"
-                  class="px-3 py-1 font-mono-tech text-xs font-medium"
+                  class="rounded-md px-3 py-1 font-mono-tech text-xs font-medium"
                   style="background-color: var(--bg-subtle); border: 1px solid var(--border); color: var(--fg)"
                 >
                   {{ s }}
@@ -414,14 +501,14 @@ onUnmounted(() => {
               </div>
             </div>
 
-            <!-- External Project URL if present -->
+            <!-- External Project URL -->
             <div v-if="expandedCase.externalUrl" class="mt-7 flex justify-end border-t pt-5" style="border-color: var(--border)">
               <a
                 :href="expandedCase.externalUrl"
                 target="_blank"
                 rel="noopener"
-                class="editorial-label inline-flex items-center gap-2 px-5 py-2.5 transition-opacity hover:opacity-90"
-                style="background-color: var(--fg); color: var(--bg)"
+                class="wavy-link font-mono-tech text-xs font-semibold"
+                :style="{ color: expandedCase.accentHex }"
               >
                 <span>{{ copy.modalVisit }} ({{ expandedCase.externalLabel }})</span>
                 <ExternalLink class="h-3.5 w-3.5" />

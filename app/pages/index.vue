@@ -1,25 +1,33 @@
 <script setup lang="ts">
 import { usePortfolioState } from '~/composables/usePortfolioState'
 
-const { theme } = usePortfolioState()
+const { theme, modalReturning } = usePortfolioState()
 </script>
 
 <template>
   <div>
-    <!-- Upper Half: Deep Espresso Editorial Ground (#332119) -->
-    <div :class="theme === 'espresso' ? 'ground-dark' : 'ground-dark'" style="background-color: var(--bg); color: var(--fg)">
-      <HeroNadiaStage />
-      <SkillsReorderSection />
-    </div>
-
-    <!-- Lower Half: Warm Ivory Print Ground (#F4F0E7) unless toggled to Full Espresso -->
+    <!-- Sticky Hero Curtain (siman.li sticky paper-over-hero rhythm) -->
     <div
-      id="ivory-ground"
-      :class="theme === 'espresso' ? 'ground-dark' : 'ground-light'"
+      :class="theme === 'vibrant' ? 'surface-curtain' : 'surface-paper'"
+      class="lg:sticky lg:top-0 lg:z-0"
       style="background-color: var(--bg); color: var(--fg)"
     >
-      <WorkflowKanbanDemo />
+      <HeroNadiaStage />
+    </div>
+
+    <!-- Rising Colorful Paper Sheet Overlay (elevates cleanly during modal close animation) -->
+    <div
+      id="paper-sheet"
+      class="surface-paper relative shadow-[0_-24px_60px_rgba(14,36,49,0.22)]"
+      :style="{
+        backgroundColor: 'var(--bg)',
+        color: 'var(--fg)',
+        zIndex: modalReturning ? 90 : 10,
+      }"
+    >
       <AppStoreProjectsGrid />
+      <SkillsReorderSection />
+      <WorkflowKanbanDemo />
       <ContactAccordionHub />
     </div>
   </div>

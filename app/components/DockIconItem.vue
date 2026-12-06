@@ -6,6 +6,7 @@ const props = defineProps<{
   mouseX: MotionValue<number>
   label: string
   active: boolean
+  accentHex?: string
 }>()
 
 const emit = defineEmits<{
@@ -44,8 +45,8 @@ const sizePx = useTransform(size, (val: number) => `${val.toFixed(1)}px`)
         :animate="{ opacity: 1, y: 0, scale: 1 }"
         :exit="{ opacity: 0, y: 4, scale: 0.92 }"
         :transition="{ duration: 0.14 }"
-        class="editorial-label pointer-events-none absolute -top-9 whitespace-nowrap px-2.5 py-0.5 text-[10px]"
-        style="background-color: var(--fg); color: var(--bg)"
+        class="pointer-events-none absolute -top-9 whitespace-nowrap rounded px-2.5 py-0.5 font-mono-tech text-[10px] font-semibold text-white shadow-md"
+        :style="{ backgroundColor: accentHex || '#13222E' }"
       >
         {{ label }}
       </motion.span>
@@ -65,13 +66,13 @@ const sizePx = useTransform(size, (val: number) => `${val.toFixed(1)}px`)
       <span
         class="absolute inset-0 rounded-full transition-colors"
         :style="{
-          backgroundColor: active ? 'var(--acc)' : 'var(--bg-subtle)',
-          border: active ? '1px solid var(--acc)' : '1px solid var(--border)',
+          backgroundColor: active ? accentHex || '#2563EB' : 'rgba(19, 34, 46, 0.05)',
+          border: active ? `1px solid ${accentHex || '#2563EB'}` : '1px solid rgba(19, 34, 46, 0.12)',
         }"
       />
       <span
         class="relative z-10 flex items-center justify-center"
-        :style="{ color: active ? 'var(--acc-contrast)' : 'var(--fg)' }"
+        :style="{ color: active ? '#ffffff' : '#13222E' }"
       >
         <slot />
       </span>
@@ -80,7 +81,7 @@ const sizePx = useTransform(size, (val: number) => `${val.toFixed(1)}px`)
     <span
       class="mt-1 h-1 w-1 rounded-full transition-opacity"
       :style="{
-        backgroundColor: 'var(--acc)',
+        backgroundColor: accentHex || '#2563EB',
         opacity: active ? 1 : 0,
       }"
     />
