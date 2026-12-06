@@ -1,4 +1,6 @@
-import type { Locale } from '~/composables/usePortfolioState'
+export type Locale = 'en' | 'id'
+export type Theme = 'daylight' | 'vibrant'
+export type WorkViewMode = 'spotlight' | 'grid'
 
 export interface BilingualText {
   en: string
@@ -6,7 +8,85 @@ export interface BilingualText {
 }
 
 export type ProjectCategory = 'all' | 'pm-systems' | 'iot-mobile' | 'data-ml'
-export type ProjectPreviewKind = 'pugo' | 'aquasense' | 'beautybank' | 'aqi' | 'diabetes'
+export type ProjectPreviewKind = 'pugo' | 'aquasense' | 'beautybank' | 'aqi' | 'diabetes' | 'generic'
+
+export interface PortfolioSiteSettings {
+  defaultTheme: Theme
+  defaultLocale: Locale
+  defaultWorkView: WorkViewMode
+  motionDefault: boolean
+}
+
+export interface NadiaProfileData {
+  fullName: string
+  displayName: string
+  firstName: string
+  lastName: string
+  tagline: BilingualText
+  university: string
+  location: string
+  phoneDisplay: string
+  phoneHref: string
+  email: string
+  linkedinHandle: string
+  linkedinUrl: string
+  portraitUrl: string
+  rotatingRoles: {
+    en: string[]
+    id: string[]
+  }
+  introBio: BilingualText
+  technicalSkills: string[]
+}
+
+export interface UiCopyData {
+  navItems: { id: string; label: string }[]
+  topCta: string
+  heroExplore: string
+  heroContact: string
+  heroHint: string
+  manifestoLead: string
+  manifestoStats: { value: string; label: string }[]
+  aboutHeading: string
+  aboutSecondaryBio: string
+  skillsEyebrow: string
+  skillsTitle: string
+  skillsSubtitle: string
+  reorderLabel: string
+  reorderHint: string
+  toolsTitle: string
+  workflowEyebrow: string
+  workflowTitle: string
+  workflowSubtitle: string
+  scrubberLabel: string
+  projectsEyebrow: string
+  projectsTitle: string
+  projectsSubtitle: string
+  projectsHint: string
+  filterLabels: Record<ProjectCategory, string>
+  modalRole: string
+  modalOverview: string
+  modalHighlights: string
+  modalStack: string
+  modalVisit: string
+  modalClose: string
+  faqEyebrow: string
+  faqTitle: string
+  faqSubtitle: string
+  contactTitle: string
+  contactSubtitle: string
+  copyEmail: string
+  copyPhone: string
+  copied: string
+  formName: string
+  formCompany: string
+  formMessage: string
+  formSend: string
+  formSentTitle: string
+  formSentDesc: string
+  formReset: string
+  footerNote: string
+}
 
 export interface ReorderCompetency {
   id: string
@@ -68,7 +148,19 @@ export interface FaqItem {
   answer: BilingualText
 }
 
-export const nadiaProfile = {
+export interface PortfolioBundle {
+  settings: PortfolioSiteSettings
+  profile: NadiaProfileData
+  uiCopy: Record<Locale, UiCopyData>
+  priorities: ReorderCompetency[]
+  experienceLedger: LedgerEntry[]
+  toolCategories: ToolCategory[]
+  kanbanSteps: KanbanStep[]
+  projects: ProjectCase[]
+  faqItems: FaqItem[]
+}
+
+export const nadiaProfile: NadiaProfileData = {
   fullName: 'Nadia Putri Septiani',
   displayName: 'Nadia Septiani',
   firstName: 'Nadia',
@@ -105,55 +197,7 @@ export const nadiaProfile = {
   ],
 }
 
-export const uiCopy: Record<
-  Locale,
-  {
-    navItems: { id: string; label: string }[]
-    topCta: string
-    heroExplore: string
-    heroContact: string
-    heroHint: string
-    manifestoLead: string
-    manifestoStats: { value: string; label: string }[]
-    skillsEyebrow: string
-    skillsTitle: string
-    skillsSubtitle: string
-    reorderLabel: string
-    reorderHint: string
-    toolsTitle: string
-    workflowEyebrow: string
-    workflowTitle: string
-    workflowSubtitle: string
-    scrubberLabel: string
-    projectsEyebrow: string
-    projectsTitle: string
-    projectsSubtitle: string
-    projectsHint: string
-    filterLabels: Record<ProjectCategory, string>
-    modalRole: string
-    modalOverview: string
-    modalHighlights: string
-    modalStack: string
-    modalVisit: string
-    modalClose: string
-    faqEyebrow: string
-    faqTitle: string
-    faqSubtitle: string
-    contactTitle: string
-    contactSubtitle: string
-    copyEmail: string
-    copyPhone: string
-    copied: string
-    formName: string
-    formCompany: string
-    formMessage: string
-    formSend: string
-    formSentTitle: string
-    formSentDesc: string
-    formReset: string
-    footerNote: string
-  }
-> = {
+export const uiCopy: Record<Locale, UiCopyData> = {
   en: {
     navItems: [
       { id: 'overview', label: 'Overview' },
@@ -174,6 +218,9 @@ export const uiCopy: Record<
       { value: 'ERP · SPL', label: 'Enterprise Workflow Lead' },
       { value: 'PM · SA · UX', label: 'Cross-Functional Focus' },
     ],
+    aboutHeading: 'Where analytical structure meets real-world execution.',
+    aboutSecondaryBio:
+      'Hands-on with relational ERDs (Draw.io & MySQL), Agile sprint execution (Jira & Kanban), mobile/IoT prototyping (Kotlin, Arduino ESP8266), and machine learning research (Python, Random Forest, SVM).',
     skillsEyebrow: '03 · CAPABILITIES, TOOLING & DELIVERY',
     skillsTitle: 'Product, Systems & Analytics Matrix',
     skillsSubtitle:
@@ -189,10 +236,10 @@ export const uiCopy: Record<
     projectsEyebrow: '01 · SELECTED WORK',
     projectsTitle: 'Structured systems, measurable product outcomes.',
     projectsSubtitle:
-      'Browse flagship case studies via interactive Spotlight or scan all 5 side-by-side in Grid view — click any project to inspect full deliverables and tech stack.',
+      'Browse flagship case studies via interactive Spotlight or scan all projects side-by-side in Grid view — click any project to inspect full deliverables and tech stack.',
     projectsHint: 'View case study',
     filterLabels: {
-      all: 'All 5',
+      all: 'All Projects',
       'pm-systems': 'PM & Systems',
       'iot-mobile': 'IoT & Mobile',
       'data-ml': 'Data & ML',
@@ -242,6 +289,9 @@ export const uiCopy: Record<
       { value: 'ERP · SPL', label: 'Sistem Persetujuan Enterprise' },
       { value: 'PM · SA · UX', label: 'Kompetensi Lintas Peran' },
     ],
+    aboutHeading: 'Menyatukan analisis terstruktur dengan eksekusi produk nyata.',
+    aboutSecondaryBio:
+      'Berpengalaman langsung merancang ERD relasional (Draw.io & MySQL), mengelola sprint Agile (Jira & Kanban), membangun prototipe IoT/Mobile (Kotlin, Arduino ESP8266), serta riset machine learning (Python, Random Forest, SVM).',
     skillsEyebrow: '03 · KAPABILITAS, ALAT & PROSES KERJA',
     skillsTitle: 'Matriks Produk, Sistem & Data',
     skillsSubtitle:
@@ -257,10 +307,10 @@ export const uiCopy: Record<
     projectsEyebrow: '01 · STUDI KASUS TERPILIH',
     projectsTitle: 'Sistem terstruktur, dampak produk yang terukur.',
     projectsSubtitle:
-      'Telusuri proyek unggulan lewat tampilan Spotlight interaktif atau lihat seluruh 5 proyek sekaligus dalam Grid — klik untuk membuka detail lengkap.',
+      'Telusuri proyek unggulan lewat tampilan Spotlight interaktif atau lihat seluruh proyek sekaligus dalam Grid — klik untuk membuka detail lengkap.',
     projectsHint: 'Buka studi kasus',
     filterLabels: {
-      all: 'Semua 5',
+      all: 'Semua Proyek',
       'pm-systems': 'PM & Sistem',
       'iot-mobile': 'IoT & Mobile',
       'data-ml': 'Data & ML',
@@ -760,3 +810,130 @@ export const faqItems: FaqItem[] = [
     },
   },
 ]
+
+export const defaultPortfolioSettings: PortfolioSiteSettings = {
+  defaultTheme: 'daylight',
+  defaultLocale: 'en',
+  defaultWorkView: 'spotlight',
+  motionDefault: true,
+}
+
+export function deepClone<T>(val: T): T {
+  return JSON.parse(JSON.stringify(val)) as T
+}
+
+export function createDefaultPortfolioBundle(): PortfolioBundle {
+  return {
+    settings: deepClone(defaultPortfolioSettings),
+    profile: deepClone(nadiaProfile),
+    uiCopy: deepClone(uiCopy),
+    priorities: deepClone(initialPriorities),
+    experienceLedger: deepClone(experienceLedger),
+    toolCategories: deepClone(toolCategories),
+    kanbanSteps: deepClone(kanbanSteps),
+    projects: deepClone(projectsData),
+    faqItems: deepClone(faqItems),
+  }
+}
+
+export function normalizePortfolioBundle(input: unknown): PortfolioBundle {
+  const base = createDefaultPortfolioBundle()
+  if (!input || typeof input !== 'object') return base
+
+  const raw = input as Partial<PortfolioBundle>
+  const cleanBilingual = (v: unknown, fallback: BilingualText): BilingualText => {
+    if (!v || typeof v !== 'object') return fallback
+    const obj = v as Partial<BilingualText>
+    return {
+      en: typeof obj.en === 'string' ? obj.en : fallback.en,
+      id: typeof obj.id === 'string' ? obj.id : fallback.id,
+    }
+  }
+
+  if (raw.settings && typeof raw.settings === 'object') {
+    if (raw.settings.defaultTheme === 'daylight' || raw.settings.defaultTheme === 'vibrant') {
+      base.settings.defaultTheme = raw.settings.defaultTheme
+    }
+    if (raw.settings.defaultLocale === 'en' || raw.settings.defaultLocale === 'id') {
+      base.settings.defaultLocale = raw.settings.defaultLocale
+    }
+    if (raw.settings.defaultWorkView === 'spotlight' || raw.settings.defaultWorkView === 'grid') {
+      base.settings.defaultWorkView = raw.settings.defaultWorkView
+    }
+    if (typeof raw.settings.motionDefault === 'boolean') {
+      base.settings.motionDefault = raw.settings.motionDefault
+    }
+  }
+
+  if (raw.profile && typeof raw.profile === 'object') {
+    const p = raw.profile
+    base.profile.fullName = typeof p.fullName === 'string' && p.fullName.trim() ? p.fullName : base.profile.fullName
+    base.profile.displayName = typeof p.displayName === 'string' && p.displayName.trim() ? p.displayName : base.profile.displayName
+    base.profile.firstName = typeof p.firstName === 'string' ? p.firstName : base.profile.firstName
+    base.profile.lastName = typeof p.lastName === 'string' ? p.lastName : base.profile.lastName
+    base.profile.tagline = cleanBilingual(p.tagline, base.profile.tagline)
+    base.profile.university = typeof p.university === 'string' ? p.university : base.profile.university
+    base.profile.location = typeof p.location === 'string' ? p.location : base.profile.location
+    base.profile.phoneDisplay = typeof p.phoneDisplay === 'string' ? p.phoneDisplay : base.profile.phoneDisplay
+    base.profile.phoneHref = typeof p.phoneHref === 'string' ? p.phoneHref : base.profile.phoneHref
+    base.profile.email = typeof p.email === 'string' ? p.email : base.profile.email
+    base.profile.linkedinHandle = typeof p.linkedinHandle === 'string' ? p.linkedinHandle : base.profile.linkedinHandle
+    base.profile.linkedinUrl = typeof p.linkedinUrl === 'string' ? p.linkedinUrl : base.profile.linkedinUrl
+    base.profile.portraitUrl = typeof p.portraitUrl === 'string' && p.portraitUrl.trim() ? p.portraitUrl : base.profile.portraitUrl
+    base.profile.introBio = cleanBilingual(p.introBio, base.profile.introBio)
+    if (p.rotatingRoles && typeof p.rotatingRoles === 'object') {
+      if (Array.isArray(p.rotatingRoles.en) && p.rotatingRoles.en.length > 0) {
+        base.profile.rotatingRoles.en = p.rotatingRoles.en.filter((r): r is string => typeof r === 'string' && r.trim().length > 0)
+      }
+      if (Array.isArray(p.rotatingRoles.id) && p.rotatingRoles.id.length > 0) {
+        base.profile.rotatingRoles.id = p.rotatingRoles.id.filter((r): r is string => typeof r === 'string' && r.trim().length > 0)
+      }
+    }
+    if (Array.isArray(p.technicalSkills)) {
+      base.profile.technicalSkills = p.technicalSkills.filter((s): s is string => typeof s === 'string' && s.trim().length > 0)
+    }
+  }
+
+  if (raw.uiCopy && typeof raw.uiCopy === 'object') {
+    for (const loc of ['en', 'id'] as const) {
+      const incoming = raw.uiCopy[loc]
+      if (incoming && typeof incoming === 'object') {
+        base.uiCopy[loc] = {
+          ...base.uiCopy[loc],
+          ...incoming,
+          filterLabels: {
+            ...base.uiCopy[loc].filterLabels,
+            ...(incoming.filterLabels ?? {}),
+          },
+          navItems: Array.isArray(incoming.navItems) && incoming.navItems.length > 0
+            ? incoming.navItems
+            : base.uiCopy[loc].navItems,
+          manifestoStats: Array.isArray(incoming.manifestoStats) && incoming.manifestoStats.length > 0
+            ? incoming.manifestoStats
+            : base.uiCopy[loc].manifestoStats,
+        }
+      }
+    }
+  }
+
+  if (Array.isArray(raw.priorities)) {
+    base.priorities = raw.priorities
+  }
+  if (Array.isArray(raw.experienceLedger)) {
+    base.experienceLedger = raw.experienceLedger
+  }
+  if (Array.isArray(raw.toolCategories)) {
+    base.toolCategories = raw.toolCategories
+  }
+  if (Array.isArray(raw.kanbanSteps)) {
+    base.kanbanSteps = raw.kanbanSteps
+  }
+  if (Array.isArray(raw.projects)) {
+    base.projects = raw.projects
+  }
+  if (Array.isArray(raw.faqItems)) {
+    base.faqItems = raw.faqItems
+  }
+
+  return base
+}

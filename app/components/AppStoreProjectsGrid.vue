@@ -13,16 +13,15 @@ import {
   ChevronLeft,
   ChevronRight,
 } from 'lucide-vue-next'
-import {
-  projectsData,
-  uiCopy,
-  type ProjectCategory,
-  type ProjectCase,
+import type {
+  ProjectCategory,
+  ProjectCase,
 } from '~/data/portfolio'
 import { usePortfolioState } from '~/composables/usePortfolioState'
 
-const { locale, theme, workViewMode, expandedProjectId } = usePortfolioState()
-const copy = computed(() => uiCopy[locale.value])
+const { content, locale, theme, workViewMode, expandedProjectId } = usePortfolioState()
+const copy = computed(() => content.value.uiCopy[locale.value])
+const projectsList = computed(() => content.value.projects)
 
 const activeCategory = ref<ProjectCategory>('all')
 const spotlightIdx = ref(0)
@@ -30,17 +29,17 @@ const spotlightIdx = ref(0)
 const categories: ProjectCategory[] = ['all', 'pm-systems', 'iot-mobile', 'data-ml']
 
 const filteredCases = computed(() => {
-  if (activeCategory.value === 'all') return projectsData
-  return projectsData.filter((p) => p.category === activeCategory.value)
+  if (activeCategory.value === 'all') return projectsList.value
+  return projectsList.value.filter((p) => p.category === activeCategory.value)
 })
 
-const currentSpotlight = computed<ProjectCase>(
-  () => filteredCases.value[spotlightIdx.value] ?? filteredCases.value[0] ?? projectsData[0]!,
+const currentSpotlight = computed<ProjectCase | undefined>(
+  () => filteredCases.value[spotlightIdx.value] ?? filteredCases.value[0] ?? projectsList.value[0],
 )
 
 const expandedCase = computed<ProjectCase | null>(() => {
   if (!expandedProjectId.value) return null
-  return projectsData.find((p) => p.id === expandedProjectId.value) ?? null
+  return projectsList.value.find((p) => p.id === expandedProjectId.value) ?? null
 })
 
 const stepSpotlight = (delta: number) => {
@@ -169,14 +168,14 @@ const svmFeatures = ['Glucose', 'BMI', 'Age', 'Insulin', 'Blood Pressure', 'Pedi
               @click="workViewMode = 'grid'"
             >
               <LayoutGrid class="h-3.5 w-3.5" />
-              <span>{{ locale === 'en' ? 'Grid (5)' : 'Semua (5)' }}</span>
+              <span>{{ locale === 'en' ? `Grid (${projectsList.length})` : `Semua (${projectsList.length})` }}</span>
             </button>
           </div>
         </div>
       </div>
 
       <!-- DESKTOP MODE A (vandanar.design signature): Split Editorial Spotlight + 16:10 Live UI Mockup Stage -->
-      <div v-if="workViewMode === 'spotlight'" class="hidden lg:block">
+      <div v-if="workViewMode === 'spotlight' && currentSpotlight" class="hidden lg:block">
         <AnimatePresence mode="wait">
           <motion.div
             :key="`${currentSpotlight.id}-${locale}`"
@@ -403,7 +402,7 @@ const svmFeatures = ['Glucose', 'BMI', 'Age', 'Insulin', 'Blood Pressure', 'Pedi
                     </div>
 
                     <!-- 05 Predict Diabetes SVM -->
-                    <div v-else class="space-y-4">
+                    <div v-else-if="currentSpotlight.preview === 'diabetes'" class="space-y-4">
                       <div class="flex flex-wrap gap-2">
                         <span
                           v-for="feat in svmFeatures"
@@ -418,6 +417,36 @@ const svmFeatures = ['Glucose', 'BMI', 'Age', 'Insulin', 'Blood Pressure', 'Pedi
                         <div>
                           <div class="font-mono-tech text-[10px] uppercase" style="color: var(--fg-muted)">SVM Kernel Classification</div>
                           <div class="font-didone text-2xl italic" style="color: #D97706">8 Clinical Determinants → Live Streamlit App</div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Generic Custom Project Preview Plate (for Admin-created or custom projects) -->
+                    <div v-else class="space-y-4">
+                      <div class="grid grid-cols-3 gap-3">
+                        <div
+                          v-for="(m, mIdx) in currentSpotlight.metrics"
+                          :key="`gen-m-${mIdx}`"
+                          class="rounded-xl p-4"
+                          style="background-color: var(--bg-subtle); border: 1px solid var(--border)"
+                        >
+                          <div class="font-mono-tech text-[10px] uppercase" style="color: var(--fg-muted)">
+                            {{ m.label[locale] }}
+                          </div>
+                          <div class="font-didone mt-1.5 text-2xl italic" :style="{ color: currentSpotlight.accentHex }">
+                            {{ m.value }}
+                          </div>
+                        </div>
+                      </div>
+                      <div
+                        class="rounded-xl p-4"
+                        style="background-color: var(--bg-subtle); border: 1px solid var(--border)"
+                      >
+                        <div class="font-mono-tech text-[10px] uppercase" :style="{ color: currentSpotlight.accentHex }">
+                          {{ currentSpotlight.highlightsTitle[locale] }}
+                        </div>
+                        <div class="mt-1.5 text-sm font-medium leading-relaxed" style="color: var(--fg)">
+                          {{ currentSpotlight.highlights[locale][0] ?? currentSpotlight.overview[locale] }}
                         </div>
                       </div>
                     </div>
@@ -453,7 +482,11 @@ const svmFeatures = ['Glucose', 'BMI', 'Age', 'Insulin', 'Blood Pressure', 'Pedi
               ? 'grid-cols-1 max-w-xs'
               : filteredCases.length === 2
                 ? 'grid-cols-2 max-w-2xl'
-                : 'grid-cols-5'
+                : filteredCases.length === 3
+                  ? 'grid-cols-3'
+                  : filteredCases.length === 4
+                    ? 'grid-cols-4'
+                    : 'grid-cols-5'
           "
         >
           <button

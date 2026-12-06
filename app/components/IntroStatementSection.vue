@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
-import { uiCopy } from '~/data/portfolio'
 import { usePortfolioState } from '~/composables/usePortfolioState'
 
-const { locale, motionEnabled } = usePortfolioState()
-const copy = computed(() => uiCopy[locale.value])
+const { content, locale, motionEnabled } = usePortfolioState()
+const copy = computed(() => content.value.uiCopy[locale.value])
 
 const sectionRef = ref<HTMLElement | null>(null)
 const progress = ref(0)

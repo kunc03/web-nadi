@@ -2,14 +2,14 @@
 import { ref, computed } from 'vue'
 import { motion, AnimatePresence } from 'motion-v'
 import { ChevronDown } from 'lucide-vue-next'
-import { faqItems, uiCopy } from '~/data/portfolio'
 import { usePortfolioState } from '~/composables/usePortfolioState'
 
-const { locale } = usePortfolioState()
-const copy = computed(() => uiCopy[locale.value])
+const { content, locale } = usePortfolioState()
+const copy = computed(() => content.value.uiCopy[locale.value])
+const faqList = computed(() => content.value.faqItems)
 
 const faqDotColors = ['#2563EB', '#0891B2', '#E85A4F', '#059669']
-const openFaqId = ref<string | null>(faqItems[0]?.id ?? null)
+const openFaqId = ref<string | null>(faqList.value[0]?.id ?? null)
 
 const toggleFaq = (id: string) => {
   openFaqId.value = openFaqId.value === id ? null : id
@@ -39,7 +39,7 @@ const toggleFaq = (id: string) => {
         <!-- Right 7 cols: Clean 1px Hairline FAQ Accordion -->
         <div class="lg:col-span-7">
           <div class="hairline-t">
-            <div v-for="(item, fIdx) in faqItems" :key="item.id" class="hairline-b">
+            <div v-for="(item, fIdx) in faqList" :key="item.id" class="hairline-b">
               <button
                 type="button"
                 class="flex w-full cursor-pointer items-center justify-between gap-4 py-5 text-left transition-opacity hover:opacity-80"

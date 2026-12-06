@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { ArrowUpRight, Copy, Check, ArrowRight } from 'lucide-vue-next'
-import { experienceLedger, nadiaProfile } from '~/data/portfolio'
 import { usePortfolioState } from '~/composables/usePortfolioState'
 
-const { locale, motionEnabled, scrollToSection } = usePortfolioState()
+const { content, locale, motionEnabled, scrollToSection } = usePortfolioState()
+const profile = computed(() => content.value.profile)
+const copy = computed(() => content.value.uiCopy[locale.value])
+const experienceList = computed(() => content.value.experienceLedger)
 const emailCopied = ref(false)
 
 const marqueeDisciplines = computed(() =>
@@ -15,7 +17,7 @@ const marqueeDisciplines = computed(() =>
 
 const copyEmail = async () => {
   try {
-    await navigator.clipboard.writeText(nadiaProfile.email)
+    await navigator.clipboard.writeText(profile.value.email)
     emailCopied.value = true
     setTimeout(() => {
       emailCopied.value = false
@@ -63,7 +65,7 @@ const copyEmail = async () => {
             </span>
           </div>
           <span class="font-mono-tech text-[11px]" style="color: var(--fg-muted)">
-            {{ nadiaProfile.location }}
+            {{ profile.location }}
           </span>
         </div>
 
@@ -72,21 +74,13 @@ const copyEmail = async () => {
           <!-- Left 6 cols: Narrative & Pill CTAs -->
           <div class="space-y-6 lg:col-span-6">
             <h2 class="font-didone text-3xl font-normal italic leading-[1.12] sm:text-4xl" style="color: var(--fg)">
-              {{
-                locale === 'en'
-                  ? 'Where analytical structure meets real-world execution.'
-                  : 'Menyatukan analisis terstruktur dengan eksekusi produk nyata.'
-              }}
+              {{ copy.aboutHeading }}
             </h2>
             <p class="text-base leading-[1.7] sm:text-[1.06rem]" style="color: var(--fg-muted)">
-              {{ nadiaProfile.introBio[locale] }}
+              {{ profile.introBio[locale] }}
             </p>
             <p class="text-sm leading-[1.7]" style="color: var(--fg-muted)">
-              {{
-                locale === 'en'
-                  ? 'Hands-on with relational ERDs (Draw.io & MySQL), Agile sprint execution (Jira & Kanban), mobile/IoT prototyping (Kotlin, Arduino ESP8266), and machine learning research (Python, Random Forest, SVM).'
-                  : 'Berpengalaman langsung merancang ERD relasional (Draw.io & MySQL), mengelola sprint Agile (Jira & Kanban), membangun prototipe IoT/Mobile (Kotlin, Arduino ESP8266), serta riset machine learning (Python, Random Forest, SVM).'
-              }}
+              {{ copy.aboutSecondaryBio }}
             </p>
 
             <div class="flex flex-wrap items-center gap-3 pt-2">
@@ -101,7 +95,7 @@ const copyEmail = async () => {
               </button>
 
               <a
-                :href="nadiaProfile.linkedinUrl"
+                :href="profile.linkedinUrl"
                 target="_blank"
                 rel="noopener"
                 class="pill-outline h-10 px-5 font-mono-tech text-[11px] font-semibold uppercase tracking-wider"
@@ -129,7 +123,7 @@ const copyEmail = async () => {
 
             <div class="hairline-t">
               <div
-                v-for="entry in experienceLedger"
+                v-for="entry in experienceList"
                 :key="entry.id"
                 class="flex items-start justify-between gap-4 hairline-b py-4 transition-colors hover:bg-black/[0.015]"
               >

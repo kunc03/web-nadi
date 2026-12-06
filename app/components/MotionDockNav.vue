@@ -11,13 +11,10 @@ import {
   Moon,
   ArrowUpRight,
 } from 'lucide-vue-next'
-import { nadiaProfile, uiCopy } from '~/data/portfolio'
-import {
-  usePortfolioState,
-  type StorySectionId,
-} from '~/composables/usePortfolioState'
+import { usePortfolioState, type StorySectionId } from '~/composables/usePortfolioState'
 
 const {
+  content,
   locale,
   theme,
   motionEnabled,
@@ -28,7 +25,8 @@ const {
   setLocale,
   scrollToSection,
 } = usePortfolioState()
-const copy = computed(() => uiCopy[locale.value])
+const profile = computed(() => content.value.profile)
+const copy = computed(() => content.value.uiCopy[locale.value])
 
 const mouseX = useMotionValue(Infinity)
 
@@ -126,10 +124,10 @@ onUnmounted(() => {
           </span>
           <span class="flex min-w-0 flex-col leading-[1.06]">
             <span class="truncate text-xs font-semibold uppercase tracking-[0.14em]" style="color: var(--fg)">
-              Nadia Septiani
+              {{ profile.displayName }}
             </span>
             <span class="hidden truncate font-mono-tech text-[10px] sm:block" style="color: var(--fg-muted)">
-              PM · System &amp; Data Analyst
+              {{ profile.rotatingRoles[locale]?.slice(0, 2).join(' · ') || 'PM · System & Data Analyst' }}
             </span>
           </span>
         </a>

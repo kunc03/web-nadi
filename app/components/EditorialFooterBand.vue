@@ -2,11 +2,12 @@
 import { ref, computed } from 'vue'
 import { motion, AnimatePresence } from 'motion-v'
 import { ArrowUp, ArrowUpRight, Copy, Check, Send, RotateCcw } from 'lucide-vue-next'
-import { nadiaProfile, projectsData, uiCopy } from '~/data/portfolio'
 import { usePortfolioState } from '~/composables/usePortfolioState'
 
-const { locale, scrollToSection, expandedProjectId } = usePortfolioState()
-const copy = computed(() => uiCopy[locale.value])
+const { content, locale, scrollToSection, expandedProjectId } = usePortfolioState()
+const profile = computed(() => content.value.profile)
+const projectsList = computed(() => content.value.projects)
+const copy = computed(() => content.value.uiCopy[locale.value])
 
 const emailCopied = ref(false)
 const phoneCopied = ref(false)
@@ -41,7 +42,7 @@ const sendEmail = () => {
   const body = encodeURIComponent(
     `Hi Nadia,\n\nName: ${formName.value.trim() || '-'}\nCompany/Team: ${formCompany.value.trim() || '-'}\n\nMessage:\n${formMessage.value.trim()}`,
   )
-  window.location.href = `mailto:${nadiaProfile.email}?subject=${subject}&body=${body}`
+  window.location.href = `mailto:${profile.value.email}?subject=${subject}&body=${body}`
   sent.value = true
 }
 
@@ -66,10 +67,10 @@ const resetForm = () => {
     <div class="container-gallery relative z-10 flex items-center justify-between gap-4">
       <div class="flex flex-col leading-[1.06]">
         <span class="text-xs font-semibold uppercase tracking-[0.14em]" style="color: var(--fg)">
-          Nadia Septiani
+          {{ profile.displayName }}
         </span>
         <span class="font-mono-tech text-[10px]" style="color: var(--fg-muted)">
-          PM · System Analyst · UX &amp; Data
+          {{ profile.rotatingRoles[locale]?.slice(0, 3).join(' · ') || 'PM · System Analyst · UX & Data' }}
         </span>
       </div>
 
@@ -106,22 +107,22 @@ const resetForm = () => {
                 <div class="font-mono-tech text-[10px] uppercase tracking-widest" style="color: var(--fg-faint)">
                   Email
                 </div>
-                <a :href="`mailto:${nadiaProfile.email}`" class="mt-0.5 block break-all text-sm font-medium hover:underline sm:text-base" style="color: var(--fg)">
-                  {{ nadiaProfile.email }}
+                <a :href="`mailto:${profile.email}`" class="mt-0.5 block break-all text-sm font-medium hover:underline sm:text-base" style="color: var(--fg)">
+                  {{ profile.email }}
                 </a>
               </div>
               <div class="flex shrink-0 items-center gap-2">
                 <button
                   type="button"
                   class="pill-outline h-8 cursor-pointer px-3 font-mono-tech text-[10.5px] font-semibold leading-none uppercase"
-                  @click="copyValue(nadiaProfile.email, 'email')"
+                  @click="copyValue(profile.email, 'email')"
                 >
                   <Check v-if="emailCopied" class="h-3 w-3" style="color: var(--emerald)" />
                   <Copy v-else class="h-3 w-3" />
                   <span>{{ emailCopied ? copy.copied : copy.copyEmail }}</span>
                 </button>
                 <a
-                  :href="`mailto:${nadiaProfile.email}`"
+                  :href="`mailto:${profile.email}`"
                   class="pill-solid h-8 px-3 font-mono-tech text-[10.5px] font-semibold leading-none uppercase"
                 >
                   <span>Mail</span>
@@ -136,15 +137,15 @@ const resetForm = () => {
                 <div class="font-mono-tech text-[10px] uppercase tracking-widest" style="color: var(--fg-faint)">
                   Phone / WhatsApp
                 </div>
-                <a :href="nadiaProfile.phoneHref" class="mt-0.5 block text-sm font-medium hover:underline sm:text-base" style="color: var(--fg)">
-                  {{ nadiaProfile.phoneDisplay }}
+                <a :href="profile.phoneHref" class="mt-0.5 block text-sm font-medium hover:underline sm:text-base" style="color: var(--fg)">
+                  {{ profile.phoneDisplay }}
                 </a>
               </div>
               <div class="flex shrink-0 items-center gap-2">
                 <button
                   type="button"
                   class="pill-outline h-8 cursor-pointer px-3 font-mono-tech text-[10.5px] font-semibold leading-none uppercase"
-                  @click="copyValue(nadiaProfile.phoneDisplay, 'phone')"
+                  @click="copyValue(profile.phoneDisplay, 'phone')"
                 >
                   <Check v-if="phoneCopied" class="h-3 w-3" style="color: var(--emerald)" />
                   <Copy v-else class="h-3 w-3" />
@@ -160,17 +161,17 @@ const resetForm = () => {
                   LinkedIn
                 </div>
                 <a
-                  :href="nadiaProfile.linkedinUrl"
+                  :href="profile.linkedinUrl"
                   target="_blank"
                   rel="noopener"
                   class="mt-0.5 block truncate text-sm font-medium hover:underline sm:text-base"
                   style="color: var(--fg)"
                 >
-                  linkedin.com/in/{{ nadiaProfile.linkedinHandle }}
+                  linkedin.com/in/{{ profile.linkedinHandle }}
                 </a>
               </div>
               <a
-                :href="nadiaProfile.linkedinUrl"
+                :href="profile.linkedinUrl"
                 target="_blank"
                 rel="noopener"
                 class="pill-outline h-8 px-3 font-mono-tech text-[10.5px] font-semibold leading-none uppercase"
@@ -188,7 +189,7 @@ const resetForm = () => {
             </div>
             <div class="flex flex-wrap gap-2">
               <button
-                v-for="p in projectsData"
+                v-for="p in projectsList"
                 :key="`ft-link-${p.id}`"
                 type="button"
                 class="pill-outline h-8 cursor-pointer px-3 font-mono-tech text-[10.5px]"
@@ -283,9 +284,18 @@ const resetForm = () => {
     <!-- Bottom Colophon (vandanar.design footer colophon) -->
     <div class="container-gallery relative z-10 hairline-t pt-5">
       <div class="flex flex-wrap items-center justify-between gap-3 font-mono-tech text-[10.5px] uppercase tracking-wider" style="color: var(--fg-muted)">
-        <span>{{ nadiaProfile.location }} · {{ nadiaProfile.university }}</span>
+        <span>{{ profile.location }} · {{ profile.university }}</span>
         <span class="hidden sm:inline">{{ copy.heroHint }}</span>
-        <span>&copy; 2026 Nadia Putri Septiani</span>
+        <div class="flex items-center gap-3">
+          <span>&copy; 2026 {{ profile.fullName }}</span>
+          <NuxtLink
+            to="/admin"
+            class="rounded-full px-2.5 py-0.5 text-[10px] font-semibold transition-opacity hover:opacity-80"
+            style="border: 1px solid var(--border); background-color: var(--bg-subtle); color: var(--fg)"
+          >
+            Admin CMS
+          </NuxtLink>
+        </div>
       </div>
     </div>
   </footer>

@@ -2,15 +2,16 @@
 import { ref, computed } from 'vue'
 import { motion, AnimatePresence } from 'motion-v'
 import { CheckCircle2, Kanban, ArrowRight } from 'lucide-vue-next'
-import { kanbanSteps, uiCopy, type KanbanStep } from '~/data/portfolio'
+import type { KanbanStep } from '~/data/portfolio'
 import { usePortfolioState } from '~/composables/usePortfolioState'
 
-const { locale } = usePortfolioState()
-const copy = computed(() => uiCopy[locale.value])
+const { content, locale } = usePortfolioState()
+const copy = computed(() => content.value.uiCopy[locale.value])
+const kanbanList = computed(() => content.value.kanbanSteps)
 
 const stageColors = ['#D97706', '#2563EB', '#E85A4F', '#059669']
 const activeStepIdx = ref(0)
-const currentStep = computed<KanbanStep>(() => kanbanSteps[activeStepIdx.value] ?? kanbanSteps[0]!)
+const currentStep = computed<KanbanStep>(() => kanbanList.value[activeStepIdx.value] ?? kanbanList.value[0]!)
 const currentStageColor = computed(() => stageColors[activeStepIdx.value] ?? stageColors[0]!)
 
 const sliderBarRef = ref<HTMLElement | null>(null)
@@ -25,7 +26,7 @@ const updateFromPointer = (clientX: number) => {
   if (!el) return
   const rect = el.getBoundingClientRect()
   const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width))
-  const idx = Math.min(kanbanSteps.length - 1, Math.floor(ratio * kanbanSteps.length))
+  const idx = Math.min(kanbanList.value.length - 1, Math.floor(ratio * kanbanList.value.length))
   selectStep(idx)
 }
 
@@ -99,7 +100,7 @@ const onPointerUp = () => {
         />
         <div class="pointer-events-none absolute inset-0 grid grid-cols-4 items-center px-2 sm:px-4">
           <span
-            v-for="(s, idx) in kanbanSteps"
+            v-for="(s, idx) in kanbanList"
             :key="s.id"
             class="truncate text-center font-mono-tech text-[10.5px] font-semibold transition-colors sm:text-xs"
             :style="{ color: idx <= activeStepIdx ? '#ffffff' : 'var(--fg-muted)' }"
@@ -113,7 +114,7 @@ const onPointerUp = () => {
       <!-- 4-Column Interactive Kanban Board -->
       <div class="mt-5 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
         <div
-          v-for="(col, colIdx) in kanbanSteps"
+          v-for="(col, colIdx) in kanbanList"
           :key="col.id"
           role="button"
           tabindex="0"

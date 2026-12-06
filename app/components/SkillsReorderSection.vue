@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onUnmounted } from 'vue'
+import { ref, computed, watch, onUnmounted } from 'vue'
 import { motion, AnimatePresence } from 'motion-v'
 import {
   Layers,
@@ -9,35 +9,40 @@ import {
   RotateCcw,
   Sparkles,
 } from 'lucide-vue-next'
-import {
-  initialPriorities,
-  toolCategories,
-  nadiaProfile,
-  uiCopy,
-  type ReorderCompetency,
-} from '~/data/portfolio'
+import type { ReorderCompetency } from '~/data/portfolio'
 import { usePortfolioState } from '~/composables/usePortfolioState'
 
-const { locale } = usePortfolioState()
-const copy = computed(() => uiCopy[locale.value])
+const { content, locale } = usePortfolioState()
+const copy = computed(() => content.value.uiCopy[locale.value])
+const profile = computed(() => content.value.profile)
+const defaultPrioritiesSource = computed(() => content.value.priorities)
+const toolGroups = computed(() => content.value.toolCategories)
 
 const skillTagPalette = ['#2563EB', '#0891B2', '#059669', '#E85A4F', '#D97706', '#7C3AED', '#0D9488', '#4F46E5']
 
-// Priority State
-const priorities = ref<ReorderCompetency[]>([...initialPriorities])
+// Priority State synced reactively with CMS
+const priorities = ref<ReorderCompetency[]>([...defaultPrioritiesSource.value])
+watch(
+  defaultPrioritiesSource,
+  (next) => {
+    priorities.value = [...next]
+  },
+  { deep: true },
+)
+
 const playgroundTab = ref<'reorder' | 'tools'>('reorder')
-const activeToolCat = ref(toolCategories[0]!.id)
+const activeToolCat = ref(toolGroups.value[0]?.id ?? 'pm')
 
 const currentToolGroup = computed(
-  () => toolCategories.find((c) => c.id === activeToolCat.value) ?? toolCategories[0]!,
+  () => toolGroups.value.find((c) => c.id === activeToolCat.value) ?? toolGroups.value[0],
 )
 
 const isCustomOrder = computed(() =>
-  priorities.value.some((item, idx) => item.id !== initialPriorities[idx]?.id),
+  priorities.value.some((item, idx) => item.id !== defaultPrioritiesSource.value[idx]?.id),
 )
 
 const resetOrder = () => {
-  priorities.value = [...initialPriorities]
+  priorities.value = [...defaultPrioritiesSource.value]
 }
 
 // =========================================================================
@@ -425,13 +430,13 @@ onUnmounted(() => {
             </ul>
 
             <!-- Tools Explorer Tabbed Grid -->
-            <div v-else>
+            <div v-else-if="currentToolGroup">
               <div
                 class="grid grid-cols-3 gap-1 rounded-full p-1"
                 style="background-color: var(--bg-subtle); border: 1px solid var(--border)"
               >
                 <button
-                  v-for="cat in toolCategories"
+                  v-for="cat in toolGroups"
                   :key="cat.id"
                   type="button"
                   class="relative inline-flex h-8 min-w-0 cursor-pointer items-center justify-center rounded-full px-2 font-mono-tech text-[10.5px] font-semibold leading-none whitespace-nowrap transition-colors"
@@ -551,7 +556,7 @@ onUnmounted(() => {
             </div>
             <div class="flex flex-wrap gap-2">
               <span
-                v-for="(skill, sIdx) in nadiaProfile.technicalSkills"
+                v-for="(skill, sIdx) in profile.technicalSkills"
                 :key="skill"
                 class="rounded-full px-3.5 py-1.5 font-mono-tech text-[11px] font-semibold"
                 :style="{

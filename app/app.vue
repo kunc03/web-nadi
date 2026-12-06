@@ -1,11 +1,29 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { MotionConfig } from 'motion-v'
-import { usePortfolioState } from '~/composables/usePortfolioState'
+import { useAsyncData, useRoute } from '#imports'
+import { usePortfolioState, type CmsMetaState } from '~/composables/usePortfolioState'
+import type { PortfolioBundle } from '~/data/portfolio'
 
-const { theme, motionEnabled, initPreferences } = usePortfolioState()
+const route = useRoute()
+const {
+  theme,
+  motionEnabled,
+  applyPortfolioResponse,
+  initPreferences,
+} = usePortfolioState()
+
+const { data: cmsData } = await useAsyncData('portfolio-cms', () =>
+  $fetch<{ content: PortfolioBundle; meta: CmsMetaState }>('/api/portfolio'),
+)
+
+if (cmsData.value) {
+  applyPortfolioResponse(cmsData.value)
+}
+
 initPreferences()
 
+const isAdminRoute = computed(() => route.path.startsWith('/admin'))
 const rootSurfaceClass = computed(() =>
   theme.value === 'daylight' ? 'surface-paper' : 'surface-obsidian',
 )
@@ -18,8 +36,8 @@ const rootSurfaceClass = computed(() =>
       class="relative min-h-screen w-full transition-colors duration-300"
       style="background-color: var(--bg); color: var(--fg)"
     >
-      <!-- Dual-State Architectural Nav (Hero bar at top / Frosted Pill on scroll) & Mobile Bottom Dock -->
-      <MotionDockNav />
+      <!-- Dual-State Architectural Nav (hidden on /admin workspace) -->
+      <MotionDockNav v-if="!isAdminRoute" />
 
       <main class="relative w-full">
         <NuxtPage />

@@ -1,19 +1,66 @@
-import { useState, onMounted } from '#imports'
+import { useState, onMounted, refreshNuxtData } from '#imports'
+import {
+  createDefaultPortfolioBundle,
+  normalizePortfolioBundle,
+  type Locale,
+  type Theme,
+  type WorkViewMode,
+  type PortfolioBundle,
+} from '~/data/portfolio'
 
-export type Locale = 'en' | 'id'
-export type Theme = 'daylight' | 'vibrant'
-export type WorkViewMode = 'spotlight' | 'grid'
+export type { Locale, Theme, WorkViewMode }
 export type StorySectionId = 'overview' | 'intro' | 'work' | 'about' | 'playground' | 'contact'
 
+export interface CmsMetaState {
+  provider: string
+  persistent: boolean
+  vercel: boolean
+  updatedAt: string | null
+  hasCustomOverride: boolean
+}
+
 export function usePortfolioState() {
-  const locale = useState<Locale>('nadia-locale', () => 'en')
-  const theme = useState<Theme>('nadia-gallery-theme', () => 'daylight')
-  const motionEnabled = useState<boolean>('nadia-motion-enabled', () => true)
+  const content = useState<PortfolioBundle>('nadia-cms-bundle', createDefaultPortfolioBundle)
+  const cmsMeta = useState<CmsMetaState>('nadia-cms-meta', () => ({
+    provider: 'local-file',
+    persistent: true,
+    vercel: false,
+    updatedAt: null,
+    hasCustomOverride: false,
+  }))
+
+  const locale = useState<Locale>('nadia-locale', () => content.value.settings.defaultLocale)
+  const theme = useState<Theme>('nadia-gallery-theme', () => content.value.settings.defaultTheme)
+  const motionEnabled = useState<boolean>('nadia-motion-enabled', () => content.value.settings.motionDefault)
   const activeSection = useState<StorySectionId>('nadia-active-section', () => 'overview')
   const isScrolledPastHero = useState<boolean>('nadia-scrolled-past-hero', () => false)
   const storyProgress = useState<number>('nadia-story-progress', () => 0)
-  const workViewMode = useState<WorkViewMode>('nadia-work-view', () => 'spotlight')
+  const workViewMode = useState<WorkViewMode>('nadia-work-view', () => content.value.settings.defaultWorkView)
   const expandedProjectId = useState<string | null>('nadia-expanded-project-id', () => null)
+
+  const applyPortfolioResponse = (payload: { content?: unknown; meta?: Partial<CmsMetaState> } | null | undefined) => {
+    if (!payload) return
+    if (payload.content) {
+      content.value = normalizePortfolioBundle(payload.content)
+      if (!import.meta.client || !localStorage.getItem('nadia-gallery-theme')) {
+        theme.value = content.value.settings.defaultTheme
+      }
+      if (!import.meta.client || !localStorage.getItem('nadia-portfolio-locale')) {
+        locale.value = content.value.settings.defaultLocale
+      }
+      workViewMode.value = content.value.settings.defaultWorkView
+    }
+    if (payload.meta) {
+      cmsMeta.value = {
+        ...cmsMeta.value,
+        ...payload.meta,
+      }
+    }
+  }
+
+  const refreshPortfolio = async () => {
+    await refreshNuxtData('portfolio-cms')
+  }
 
   const toggleTheme = () => {
     theme.value = theme.value === 'daylight' ? 'vibrant' : 'daylight'
@@ -66,7 +113,7 @@ export function usePortfolioState() {
       const savedMotion = localStorage.getItem('nadia-motion-enabled')
       if (savedMotion === 'off') {
         motionEnabled.value = false
-      } else if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      } else if (savedMotion === null && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         motionEnabled.value = false
       }
 
@@ -79,6 +126,10 @@ export function usePortfolioState() {
   }
 
   return {
+    content,
+    cmsMeta,
+    applyPortfolioResponse,
+    refreshPortfolio,
     locale,
     theme,
     motionEnabled,
@@ -91,7 +142,6 @@ export function usePortfolioState() {
     toggleMotion,
     setLocale,
     scrollToSection,
-    // Keep alias for any subcomponent compatibility
     scrollToChapter: scrollToSection,
     initPreferences,
   }

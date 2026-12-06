@@ -1,17 +1,18 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { motion } from 'motion-v'
 import { ArrowDown, ArrowRight, CheckSquare, MapPin } from 'lucide-vue-next'
-import { nadiaProfile, uiCopy } from '~/data/portfolio'
 import { usePortfolioState } from '~/composables/usePortfolioState'
 
 const {
+  content,
   locale,
   theme,
   motionEnabled,
   scrollToSection,
 } = usePortfolioState()
-const copy = computed(() => uiCopy[locale.value])
+const profile = computed(() => content.value.profile)
+const copy = computed(() => content.value.uiCopy[locale.value])
 
 const rolePaletteDaylight = ['#2563EB', '#0891B2', '#E85A4F', '#059669']
 const rolePaletteObsidian = ['#60A5FA', '#2DD4BF', '#FF8364', '#34D399']
@@ -20,7 +21,7 @@ const hoveredPortrait = ref(false)
 
 // Character-by-Character Kinetic Typewriter
 const roleIdx = ref(0)
-const typedText = ref(nadiaProfile.rotatingRoles.en[0] ?? 'Project Manager')
+const typedText = ref(profile.value.rotatingRoles.en[0] ?? 'Project Manager')
 const wibClock = ref('Semarang · WIB')
 let typeTimer: ReturnType<typeof setTimeout> | null = null
 let clockTimer: ReturnType<typeof setInterval> | null = null
@@ -34,7 +35,8 @@ const currentRoleColor = computed(() => {
 const scheduleTypewriter = (delayMs: number) => {
   if (typeTimer) clearTimeout(typeTimer)
   typeTimer = setTimeout(() => {
-    const roles = nadiaProfile.rotatingRoles[locale.value]
+    const rawRoles = profile.value.rotatingRoles[locale.value]
+    const roles = rawRoles.length > 0 ? rawRoles : ['Project Manager']
     const fullWord = roles[roleIdx.value % roles.length] ?? 'Project Manager'
 
     if (!motionEnabled.value) {
@@ -76,6 +78,15 @@ const updateClock = () => {
     wibClock.value = 'WIB'
   }
 }
+
+watch(
+  () => profile.value.rotatingRoles[locale.value],
+  (roles) => {
+    if (!motionEnabled.value && roles.length > 0) {
+      typedText.value = roles[0] ?? ''
+    }
+  },
+)
 
 onMounted(() => {
   updateClock()
@@ -126,7 +137,7 @@ onUnmounted(() => {
               />
               <span class="relative inline-flex h-2 w-2 rounded-full" style="background-color: var(--emerald)" />
             </span>
-            <span>{{ nadiaProfile.tagline[locale] }}</span>
+            <span>{{ profile.tagline[locale] }}</span>
           </motion.div>
 
           <!-- Staggered Giant Editorial Typography + Live Typewriter Role + Mobile Portrait Right of Name -->
@@ -143,7 +154,7 @@ onUnmounted(() => {
                   class="text-[2.1rem] font-normal uppercase sm:text-[3.75rem] lg:text-[4.85rem]"
                   style="color: var(--fg)"
                 >
-                  Nadia Septiani
+                  {{ profile.displayName }}
                 </span>
 
                 <!-- Mobile / Tablet Profile Picture Positioned Right of Name (drag-locked) -->
@@ -156,8 +167,8 @@ onUnmounted(() => {
                     style="background: radial-gradient(circle at 30% 20%, #f5efe6 0%, #e5eef5 58%, #e4f3eb 100%)"
                   >
                     <img
-                      :src="nadiaProfile.portraitUrl"
-                      :alt="nadiaProfile.fullName"
+                      :src="profile.portraitUrl"
+                      :alt="profile.fullName"
                       draggable="false"
                       class="pointer-events-none h-full w-full origin-[56%_32%] scale-[1.82] select-none object-contain"
                       style="-webkit-user-drag: none; user-select: none; -webkit-touch-callout: none"
@@ -204,7 +215,7 @@ onUnmounted(() => {
             class="mt-6 max-w-2xl text-base leading-[1.65] sm:text-[1.06rem]"
             style="color: var(--fg-muted)"
           >
-            {{ nadiaProfile.introBio[locale] }}
+            {{ profile.introBio[locale] }}
           </motion.p>
 
           <!-- Action Pills (Uniform h-11) -->
@@ -257,8 +268,8 @@ onUnmounted(() => {
                   style="background-image: radial-gradient(rgba(17,19,21,0.38) 1px, transparent 1px); background-size: 6px 6px"
                 />
                 <img
-                  :src="nadiaProfile.portraitUrl"
-                  :alt="nadiaProfile.fullName"
+                  :src="profile.portraitUrl"
+                  :alt="profile.fullName"
                   draggable="false"
                   class="pointer-events-none relative z-10 h-full w-full origin-[56%_34%] scale-[1.82] select-none object-contain transition-all duration-500"
                   :style="{
@@ -276,7 +287,7 @@ onUnmounted(() => {
                 />
               </div>
               <div class="mt-2.5 flex items-center justify-between px-1 font-mono-tech text-[10px] uppercase tracking-wider" style="color: var(--fg-muted)">
-                <span>{{ nadiaProfile.displayName }}</span>
+                <span>{{ profile.displayName }}</span>
                 <span style="color: var(--emerald)">BINUS CS</span>
               </div>
             </div>
@@ -289,10 +300,10 @@ onUnmounted(() => {
     <div class="container-gallery relative z-10 mt-8 hairline-t pt-5">
       <div class="flex flex-wrap items-center justify-between gap-4 font-mono-tech text-[10.5px] uppercase tracking-[0.09em]">
         <div class="flex flex-wrap items-center gap-x-4 gap-y-1" style="color: var(--fg-muted)">
-          <span class="font-semibold" style="color: var(--fg)">{{ nadiaProfile.university }}</span>
+          <span class="font-semibold" style="color: var(--fg)">{{ profile.university }}</span>
           <span class="inline-flex items-center gap-1">
             <MapPin class="h-3 w-3" style="color: #E85A4F" />
-            <span>Semarang · {{ wibClock }}</span>
+            <span>{{ profile.location.split(',')[0] }} · {{ wibClock }}</span>
           </span>
           <span class="inline-flex items-center gap-1" style="color: var(--emerald)">
             <CheckSquare class="h-3 w-3" />
