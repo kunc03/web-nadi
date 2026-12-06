@@ -156,10 +156,11 @@ export const uiCopy: Record<
   en: {
     navItems: [
       { id: 'overview', label: 'Overview' },
-      { id: 'projects', label: 'I. Works' },
-      { id: 'skills', label: 'II. Skills' },
-      { id: 'workflow', label: 'III. Workflow' },
-      { id: 'contact', label: 'IV. About & Contact' },
+      { id: 'about', label: 'About' },
+      { id: 'projects', label: 'Works [5]' },
+      { id: 'skills', label: 'Skills [5]' },
+      { id: 'workflow', label: 'Workflow [4]' },
+      { id: 'contact', label: 'Contact' },
     ],
     topCta: 'Hire / Connect',
     heroExplore: 'Explore Case Studies',
@@ -218,10 +219,11 @@ export const uiCopy: Record<
   id: {
     navItems: [
       { id: 'overview', label: 'Beranda' },
-      { id: 'projects', label: 'I. Karya' },
-      { id: 'skills', label: 'II. Keahlian' },
-      { id: 'workflow', label: 'III. Alur' },
-      { id: 'contact', label: 'IV. Profil & Kontak' },
+      { id: 'about', label: 'Tentang' },
+      { id: 'projects', label: 'Karya [5]' },
+      { id: 'skills', label: 'Keahlian [5]' },
+      { id: 'workflow', label: 'Alur [4]' },
+      { id: 'contact', label: 'Kontak' },
     ],
     topCta: 'Hubungi',
     heroExplore: 'Lihat Studi Kasus',

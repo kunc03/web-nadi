@@ -1,41 +1,53 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted } from 'vue'
-import { motion, AnimatePresence, useMotionValue, useScroll, useSpring } from 'motion-v'
+import { motion, AnimatePresence, useMotionValue } from 'motion-v'
 import {
   Home,
+  User,
   FolderKanban,
   SlidersHorizontal,
-  Kanban,
   Mail,
   Sun,
   Moon,
   ArrowUpRight,
 } from 'lucide-vue-next'
 import { nadiaProfile, uiCopy } from '~/data/portfolio'
-import { usePortfolioState } from '~/composables/usePortfolioState'
+import {
+  usePortfolioState,
+  type StoryChapterId,
+} from '~/composables/usePortfolioState'
 
-const { locale, theme, headerTone, activeSection, toggleTheme, setLocale } = usePortfolioState()
+const {
+  locale,
+  theme,
+  headerTone,
+  activeSection,
+  storyProgress,
+  toggleTheme,
+  setLocale,
+  scrollToChapter,
+} = usePortfolioState()
 const copy = computed(() => uiCopy[locale.value])
-
-const { scrollYProgress } = useScroll()
-const progressScale = useSpring(scrollYProgress, { stiffness: 220, damping: 30 })
 
 const mouseX = useMotionValue(Infinity)
 
-const dockIcons = [
+const dockIcons: { id: StoryChapterId; icon: unknown; colorHex: string }[] = [
   { id: 'overview', icon: Home, colorHex: '#FF775C' },
+  { id: 'about', icon: User, colorHex: '#0891B2' },
   { id: 'projects', icon: FolderKanban, colorHex: '#2563EB' },
-  { id: 'skills', icon: SlidersHorizontal, colorHex: '#0891B2' },
-  { id: 'workflow', icon: Kanban, colorHex: '#059669' },
+  { id: 'skills', icon: SlidersHorizontal, colorHex: '#059669' },
   { id: 'contact', icon: Mail, colorHex: '#E11D48' },
 ]
 
-const headerLinks = [
+const headerLinks: { id: StoryChapterId; dotColor: string }[] = [
+  { id: 'about', dotColor: '#0891B2' },
   { id: 'projects', dotColor: '#2563EB' },
-  { id: 'skills', dotColor: '#0891B2' },
-  { id: 'workflow', dotColor: '#059669' },
+  { id: 'skills', dotColor: '#059669' },
+  { id: 'workflow', dotColor: '#D97706' },
   { id: 'contact', dotColor: '#E11D48' },
 ]
+
+const chapterOrder: StoryChapterId[] = ['overview', 'about', 'projects', 'skills', 'workflow', 'contact']
 
 const handleDockMove = (e: MouseEvent) => {
   if (import.meta.client && !window.matchMedia('(pointer: fine)').matches) return
@@ -46,45 +58,57 @@ const handleDockLeave = () => {
   mouseX.set(Infinity)
 }
 
-const handleScroll = () => {
-  const paperEl = document.getElementById('paper-sheet')
-  const paperTop = paperEl ? paperEl.getBoundingClientRect().top : window.innerHeight
+const syncScrollState = () => {
+  if (!import.meta.client) return
 
-  // Header adapts tone smoothly as the sunlit #paper-sheet curtain reaches the top rail
-  if (paperEl) {
-    headerTone.value = theme.value === 'daylight' ? 'paper' : paperTop <= 36 ? 'paper' : 'curtain'
+  if (window.innerWidth >= 1024) {
+    const trackEl = document.getElementById('story-track')
+    if (trackEl) {
+      const rect = trackEl.getBoundingClientRect()
+      const maxScroll = Math.max(1, trackEl.offsetHeight - window.innerHeight)
+      const p = Math.max(0, Math.min(1, -rect.top / maxScroll))
+      storyProgress.value = p
+
+      // Map scroll progress cleanly to active chapter (matches CHAPTER_PROGRESS_TARGETS)
+      let current: StoryChapterId = 'overview'
+      if (p >= 0.85) current = 'contact'
+      else if (p >= 0.72) current = 'workflow'
+      else if (p >= 0.56) current = 'skills'
+      else if (p >= 0.37) current = 'projects'
+      else if (p >= 0.21) current = 'about'
+      else current = 'overview'
+
+      activeSection.value = current
+      headerTone.value = theme.value === 'daylight' ? 'paper' : p >= 0.20 ? 'paper' : 'curtain'
+      return
+    }
   }
 
-  // Hero stays Overview active until #paper-sheet rises well into viewport
-  if (window.scrollY < 120 || paperTop > window.innerHeight * 0.48) {
+  // Mobile flowing sections detection
+  const scrollPos = window.scrollY + window.innerHeight * 0.35
+  const isTop = window.scrollY < 100
+  if (isTop) {
     activeSection.value = 'overview'
+    headerTone.value = theme.value === 'daylight' ? 'paper' : 'curtain'
     return
   }
 
-  const sectionIds = ['projects', 'skills', 'workflow', 'contact']
-  const threshold = window.innerHeight * 0.38
-  let current = 'projects'
-  for (const id of sectionIds) {
+  let current: StoryChapterId = 'overview'
+  for (const id of chapterOrder) {
     const el = document.getElementById(id)
-    if (el && el.getBoundingClientRect().top <= threshold) {
+    if (el && el.getBoundingClientRect().top + window.scrollY <= scrollPos) {
       current = id
     }
   }
   activeSection.value = current
+  const aboutEl = document.getElementById('about')
+  const aboutTop = aboutEl ? aboutEl.getBoundingClientRect().top : 999
+  headerTone.value = theme.value === 'daylight' ? 'paper' : aboutTop <= 80 ? 'paper' : 'curtain'
 }
 
-const scrollTo = (id: string) => {
+const goTo = (id: StoryChapterId) => {
   mouseX.set(Infinity)
-  activeSection.value = id
-  if (id === 'overview') {
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-    return
-  }
-  const el = document.getElementById(id)
-  if (el) {
-    const targetY = el.getBoundingClientRect().top + window.scrollY
-    window.scrollTo({ top: Math.max(0, targetY), behavior: 'smooth' })
-  }
+  scrollToChapter(id)
 }
 
 const labelFor = (id: string) => {
@@ -96,74 +120,56 @@ const headerSurfaceClass = computed(() => {
   return headerTone.value === 'paper' ? 'surface-paper' : 'surface-curtain'
 })
 
+// Story track progress indicator ratio
+const desktopProgressWidth = computed(() => `${Math.round(storyProgress.value * 100)}%`)
+
 onMounted(() => {
-  handleScroll()
-  window.addEventListener('scroll', handleScroll, { passive: true })
-  window.addEventListener('resize', handleScroll, { passive: true })
+  syncScrollState()
+  window.addEventListener('scroll', syncScrollState, { passive: true })
+  window.addEventListener('resize', syncScrollState, { passive: true })
 })
 
 onUnmounted(() => {
-  window.removeEventListener('scroll', handleScroll)
-  window.removeEventListener('resize', handleScroll)
+  window.removeEventListener('scroll', syncScrollState)
+  window.removeEventListener('resize', syncScrollState)
 })
 </script>
 
 <template>
-  <div class="relative z-40">
-    <!-- Multi-Hue Scroll Progress Hairline -->
-    <div class="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2.5px]">
-      <motion.div
-        class="h-full origin-left"
-        :style="{
-          scaleX: progressScale,
-          background: 'linear-gradient(90deg, #FF775C, #2563EB, #059669, #D97706)',
-        }"
-      />
-    </div>
-
-    <!-- Adaptive Navigation Bar: static top utility on Mobile, sticky fixed Header on Desktop -->
+  <div class="relative z-[70]">
+    <!-- Top Bezel Navigation Header: static utility strip on Mobile, fixed inner bezel bar on Desktop -->
     <header
       :class="headerSurfaceClass"
-      class="relative inset-x-0 top-0 z-40 transition-colors duration-300 lg:fixed"
-      style="background-color: var(--bg-glass); border-bottom: 1px solid var(--border); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px)"
+      class="relative inset-x-0 top-0 z-50 rounded-t-[var(--frame-radius)] transition-colors duration-300 lg:fixed lg:inset-x-[var(--frame-inset)] lg:top-[var(--frame-inset)]"
+      style="background-color: var(--bg-glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px)"
     >
-      <div class="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-8">
-        <!-- NS Monogram + Live Availability Indicator -->
+      <div class="mx-auto flex h-14 max-w-[1340px] items-center justify-between gap-3 px-4 sm:px-7">
+        <!-- Hexagonal NS Monogram Badge (thelonelypixel hex nod) + Availability -->
         <a
           href="#overview"
           class="group flex min-w-0 items-center gap-2.5"
-          @click.prevent="scrollTo('overview')"
+          @click.prevent="goTo('overview')"
         >
-          <span class="font-didone inline-flex items-baseline text-[24px] leading-none tracking-tight select-none">
-            <span style="color: var(--fg)">N</span>
-            <span
-              class="italic transition-transform duration-300 group-hover:translate-x-[2px]"
-              style="color: var(--acc); margin-left: -0.14em"
-            >
-              S
-            </span>
+          <span
+            class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg font-didone text-base leading-none tracking-tight transition-transform duration-300 group-hover:scale-105"
+            style="background-color: var(--fg); color: var(--bg)"
+          >
+            <span>N</span><span class="italic" style="color: #FF8364">S</span>
           </span>
           <span class="editorial-label hidden truncate sm:inline-block" style="color: var(--fg)">
             {{ nadiaProfile.displayName }}
           </span>
-          <span
-            class="hidden items-center gap-1 rounded-full px-2 py-0.5 font-mono-tech text-[9.5px] font-semibold md:inline-flex"
-            style="background-color: rgba(16, 185, 129, 0.14); color: var(--emerald)"
-          >
-            <span class="h-1.5 w-1.5 rounded-full" style="background-color: var(--emerald)" />
-            <span>Open to Roles</span>
-          </span>
         </a>
 
-        <!-- Desktop Roman Numeral Navigation Links -->
-        <nav aria-label="Editorial Navigation" class="hidden items-center gap-5 lg:flex">
+        <!-- Desktop Pinned Chapter Links with Bracket Counts -->
+        <nav aria-label="Chapter Navigation" class="hidden items-center gap-5 lg:flex">
           <button
             v-for="link in headerLinks"
             :key="link.id"
             type="button"
             class="editorial-label relative flex cursor-pointer items-center gap-1.5 py-1 transition-colors"
             :style="{ color: activeSection === link.id ? 'var(--fg)' : 'var(--fg-muted)' }"
-            @click="scrollTo(link.id)"
+            @click="goTo(link.id)"
           >
             <motion.span
               v-if="activeSection === link.id"
@@ -176,8 +182,19 @@ onUnmounted(() => {
           </button>
         </nav>
 
-        <!-- Locale + Ground Theme Toggle + HRD CTA (Uniform 32px h-8 Height) -->
+        <!-- Uniform 32px Right Controls: Email hint (desktop) + EN/ID + Theme + CTA -->
         <div class="flex shrink-0 items-center gap-2">
+          <a
+            :href="`mailto:${nadiaProfile.email}`"
+            class="hidden items-center gap-1.5 pr-2 font-mono-tech text-[10.5px] transition-opacity hover:opacity-80 xl:inline-flex"
+            style="color: var(--fg-muted)"
+          >
+            <span style="color: var(--fg-faint)">Enquiries:</span>
+            <span class="underline decoration-dotted underline-offset-4" style="color: var(--fg)">
+              {{ nadiaProfile.email }}
+            </span>
+          </a>
+
           <!-- EN / ID Toggle -->
           <div
             class="inline-flex h-8 items-center rounded-md p-0.5 font-mono-tech text-[10.5px] font-semibold"
@@ -202,7 +219,7 @@ onUnmounted(() => {
             </button>
           </div>
 
-          <!-- Midnight Hero vs Full Bright Paper Switch -->
+          <!-- Midnight Curtain vs Bright Paper Switch -->
           <motion.button
             type="button"
             :aria-label="theme === 'vibrant' ? 'Switch to Bright Daylight Hero' : 'Switch to Midnight Petrol Hero'"
@@ -227,26 +244,67 @@ onUnmounted(() => {
             </AnimatePresence>
           </motion.button>
 
-          <!-- Colorful CTA Pill -->
+          <!-- Uniform 32px CTA -->
           <button
             type="button"
             class="hidden h-8 cursor-pointer items-center justify-center gap-1.5 rounded-md px-3.5 font-mono-tech text-[10.5px] font-semibold leading-none uppercase tracking-wider text-white transition-opacity hover:opacity-90 sm:inline-flex"
             style="background: linear-gradient(135deg, #e85a4f, #2563eb)"
-            @click="scrollTo('contact')"
+            @click="goTo('contact')"
           >
             <span>{{ copy.topCta }}</span>
             <ArrowUpRight class="h-3.5 w-3.5" />
           </button>
         </div>
       </div>
+
+      <!-- Subtle Pixel-Dotted Bottom Rule + Live Desktop Story Progress Bar -->
+      <div class="relative px-4 sm:px-7">
+        <div class="dot-rule-h" />
+        <div
+          class="hidden h-[2px] transition-all duration-150 lg:block"
+          :style="{
+            width: desktopProgressWidth,
+            background: 'linear-gradient(90deg, #FF775C, #2563EB, #059669)',
+          }"
+        />
+      </div>
     </header>
 
-    <!-- Floating Bottom Navbar (Mobile & Tablet only; hidden on Desktop where sticky header serves nav) -->
-    <div class="surface-paper pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-3 sm:px-4 lg:hidden">
+    <!-- Desktop Right-Side Chapter Indicator Dots (interactive quick-scrub matching pinned story chapters) -->
+    <div
+      class="fixed right-8 top-1/2 z-[75] hidden -translate-y-1/2 flex-col items-center gap-2.5 lg:flex"
+      aria-label="Scroll chapter progress"
+    >
+      <button
+        v-for="(chId, idx) in chapterOrder"
+        :key="`rail-${chId}`"
+        type="button"
+        :title="labelFor(chId)"
+        :aria-label="`Jump to ${labelFor(chId)}`"
+        class="group relative flex h-5 w-5 cursor-pointer items-center justify-center"
+        @click="goTo(chId)"
+      >
+        <span
+          class="rounded-full transition-all duration-200"
+          :class="activeSection === chId ? 'h-2.5 w-2.5 scale-110' : 'h-1.5 w-1.5 opacity-45 group-hover:opacity-90'"
+          :style="{
+            backgroundColor:
+              activeSection === chId
+                ? ['#FF775C', '#0891B2', '#2563EB', '#059669', '#D97706', '#E11D48'][idx]
+                : headerTone === 'curtain' && theme === 'vibrant'
+                  ? '#FDFAF3'
+                  : '#13222E',
+          }"
+        />
+      </button>
+    </div>
+
+    <!-- Mobile & Tablet Floating Bottom Dock Navbar (hidden on Desktop >= 1024px) -->
+    <div class="surface-paper pointer-events-none fixed inset-x-0 bottom-5 z-[75] flex justify-center px-3 lg:hidden">
       <nav
         aria-label="Dock navigation"
-        class="glass-panel pointer-events-auto flex max-w-full items-end gap-2 rounded-full px-3.5 pt-2 pb-1.5 shadow-[0_14px_38px_rgba(19,34,46,0.16)] sm:gap-3 sm:px-4"
-        style="background-color: rgba(255, 255, 255, 0.9); border-color: rgba(19, 34, 46, 0.14)"
+        class="glass-panel pointer-events-auto flex max-w-full items-end gap-2 rounded-full px-3.5 pt-2 pb-1.5 shadow-[0_14px_38px_rgba(19,34,46,0.18)] sm:gap-3 sm:px-4"
+        style="background-color: rgba(255, 255, 255, 0.92); border-color: rgba(19, 34, 46, 0.14)"
         @mousemove="handleDockMove"
         @mouseleave="handleDockLeave"
       >
@@ -257,7 +315,7 @@ onUnmounted(() => {
           :label="labelFor(item.id)"
           :active="activeSection === item.id"
           :accent-hex="item.colorHex"
-          @select="scrollTo(item.id)"
+          @select="goTo(item.id)"
         >
           <component :is="item.icon" class="h-4 w-4 sm:h-[18px] sm:w-[18px]" />
         </DockIconItem>

@@ -27,30 +27,30 @@ const startDrag = (event: PointerEvent) => {
   >
     <template #default="{ isDragging }">
       <div
-        class="card-surface flex items-center justify-between gap-3 rounded-xl p-4 transition-shadow sm:p-5"
+        class="card-surface flex items-center justify-between gap-2.5 rounded-xl px-3.5 py-2.5 transition-shadow"
         :style="{
-          boxShadow: isDragging ? `0 16px 36px ${item.colorHex}26` : undefined,
+          boxShadow: isDragging ? `0 14px 30px ${item.colorHex}26` : undefined,
           borderColor: isDragging ? item.colorHex : undefined,
         }"
       >
-        <div class="flex min-w-0 items-start gap-3">
-          <div class="mt-0.5 flex items-center gap-1.5">
+        <div class="flex min-w-0 items-center gap-2.5">
+          <div class="flex items-center gap-1.5">
             <span
-              class="h-6 w-1 shrink-0 rounded-full"
+              class="h-5 w-1 shrink-0 rounded-full"
               :style="{ backgroundColor: item.colorHex }"
               aria-hidden="true"
             />
             <button
               type="button"
               aria-label="Drag to reorder"
-              class="touch-none cursor-grab rounded p-1 active:cursor-grabbing"
+              class="touch-none cursor-grab rounded p-0.5 active:cursor-grabbing"
               style="color: var(--fg-faint)"
               @pointerdown="startDrag"
             >
               <GripVertical class="h-4 w-4 shrink-0" />
             </button>
             <span
-              class="flex h-7 w-7 shrink-0 items-center justify-center rounded-md font-mono-tech text-xs font-bold"
+              class="flex h-6 w-6 shrink-0 items-center justify-center rounded font-mono-tech text-[11px] font-bold"
               :style="{
                 backgroundColor: `${item.colorHex}1a`,
                 color: item.colorHex,
@@ -61,18 +61,18 @@ const startDrag = (event: PointerEvent) => {
           </div>
 
           <div class="min-w-0">
-            <div class="flex flex-wrap items-center gap-2">
-              <h3 class="font-editorial text-lg font-semibold leading-snug sm:text-xl" style="color: var(--fg)">
+            <div class="flex items-center gap-2">
+              <h3 class="truncate font-editorial text-base font-semibold leading-tight sm:text-lg" style="color: var(--fg)">
                 {{ item.title[locale] }}
               </h3>
               <span
-                class="rounded px-1.5 py-0.5 font-mono-tech text-[10px] font-bold"
+                class="shrink-0 rounded px-1.5 py-0.5 font-mono-tech text-[9.5px] font-bold"
                 :style="{ backgroundColor: `${item.colorHex}18`, color: item.colorHex }"
               >
                 {{ item.rankTag }}
               </span>
             </div>
-            <p class="mt-1 text-xs leading-relaxed sm:text-sm" style="color: var(--fg-muted)">
+            <p class="mt-0.5 line-clamp-1 text-[11.5px] leading-snug" style="color: var(--fg-muted)">
               {{ item.detail[locale] }}
             </p>
           </div>

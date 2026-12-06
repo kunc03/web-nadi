@@ -8,11 +8,17 @@ initPreferences()
 
 <template>
   <MotionConfig reduced-motion="user">
-    <div class="surface-paper relative min-h-screen w-full" style="background-color: var(--bg); color: var(--fg)">
-      <!-- Floating Sticky Editorial Bar + Bottom Cursor Magnification Dock -->
+    <div
+      class="surface-paper relative min-h-screen w-full"
+      style="background-color: var(--surround); padding: var(--frame-inset); color: var(--fg)"
+    >
+      <!-- Outer Fixed Viewport Bezel Frame Mask (thelonelypixel .framemask pattern) -->
+      <div class="tlp-framemask" aria-hidden="true" />
+
+      <!-- Top Header (Desktop Only) & Floating Dock (Mobile Only) -->
       <MotionDockNav />
 
-      <main class="relative">
+      <main class="relative rounded-[var(--frame-radius)]">
         <NuxtPage />
       </main>
     </div>

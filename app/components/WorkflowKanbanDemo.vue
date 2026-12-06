@@ -1,20 +1,37 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { motion, AnimatePresence } from 'motion-v'
 import { CheckCircle2, Kanban, ArrowRight } from 'lucide-vue-next'
 import { kanbanSteps, uiCopy, type KanbanStep } from '~/data/portfolio'
 import { usePortfolioState } from '~/composables/usePortfolioState'
 
-const { locale } = usePortfolioState()
+const { locale, storyProgress } = usePortfolioState()
 const copy = computed(() => uiCopy[locale.value])
 
 const stageColors = ['#D97706', '#2563EB', '#E11D48', '#059669']
 
 const activeStepIdx = ref(0)
+const manualLock = ref(false)
+
+// Scroll-driven advance through Kanban columns when scrolling through Chapter 4 (0.72..0.86)
+watch(storyProgress, (p) => {
+  if (manualLock.value) return
+  if (p >= 0.72 && p <= 0.87) {
+    const local = (p - 0.72) / 0.13
+    const idx = Math.min(kanbanSteps.length - 1, Math.max(0, Math.floor(local * kanbanSteps.length)))
+    activeStepIdx.value = idx
+  }
+})
+
 const currentStep = computed<KanbanStep>(() => kanbanSteps[activeStepIdx.value] ?? kanbanSteps[0]!)
 const currentStageColor = computed(() => stageColors[activeStepIdx.value] ?? stageColors[0]!)
 const sliderBarRef = ref<HTMLElement | null>(null)
 const isScrubbing = ref(false)
+
+const selectStep = (idx: number) => {
+  manualLock.value = true
+  activeStepIdx.value = idx
+}
 
 const updateFromPointer = (clientX: number) => {
   const el = sliderBarRef.value
@@ -22,7 +39,7 @@ const updateFromPointer = (clientX: number) => {
   const rect = el.getBoundingClientRect()
   const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width))
   const idx = Math.min(kanbanSteps.length - 1, Math.floor(ratio * kanbanSteps.length))
-  activeStepIdx.value = idx
+  selectStep(idx)
 }
 
 const onPointerDown = (e: PointerEvent) => {
@@ -41,31 +58,29 @@ const onPointerUp = () => {
 </script>
 
 <template>
-  <section id="workflow" class="relative border-t py-16 sm:py-24" style="border-color: var(--border)">
-    <div class="mx-auto max-w-6xl px-4 sm:px-8">
-      <!-- Section Top Rail -->
-      <div class="border-b pb-4" style="border-color: var(--border)">
-        <span class="editorial-label font-semibold" style="color: #059669">
-          {{ copy.workflowEyebrow }}
+  <section id="workflow" class="relative border-t py-14 lg:border-t-0 lg:pt-20 lg:pb-6" style="border-color: var(--border)">
+    <div class="mx-auto w-full max-w-[1340px] px-4 sm:px-7">
+      <!-- Top Header Rail (safe below 56px fixed header without justify-center clip) -->
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3" style="border-color: var(--border)">
+        <span class="editorial-label font-semibold" style="color: #D97706">
+          04 · {{ copy.workflowEyebrow }}
+        </span>
+        <span class="font-mono-tech text-[10.5px]" style="color: var(--fg-muted)">
+          PT. Pura Barutama · SPL System
         </span>
       </div>
 
-      <motion.div
-        :initial="{ opacity: 0, y: 16 }"
-        :while-in-view="{ opacity: 1, y: 0 }"
-        :in-view-options="{ once: true, amount: 0.25 }"
-        class="mt-8 max-w-2xl"
-      >
-        <h2 class="font-didone text-3xl font-normal tracking-tight sm:text-[2.65rem]" style="color: var(--fg)">
+      <div class="mt-4 flex flex-col justify-between gap-2 lg:flex-row lg:items-end">
+        <h2 class="font-didone text-2xl font-normal tracking-tight sm:text-3xl lg:text-[2.15rem]" style="color: var(--fg)">
           <span class="italic">{{ copy.workflowTitle }}</span>
         </h2>
-        <p class="font-editorial mt-3 text-base leading-relaxed sm:text-lg" style="color: var(--fg-muted)">
+        <p class="font-editorial max-w-xl text-sm leading-relaxed" style="color: var(--fg-muted)">
           {{ copy.workflowSubtitle }}
         </p>
-      </motion.div>
+      </div>
 
-      <!-- Multi-Hue Kanban Delivery Simulator (Motion Demo #4) -->
-      <div class="card-surface mt-10 rounded-2xl p-5 shadow-sm sm:p-7">
+      <!-- Compact Multi-Hue Kanban Simulator (Fits 700px stage comfortably) -->
+      <div class="card-surface mt-4 rounded-2xl p-4 shadow-sm sm:p-5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span class="font-mono-tech text-[11px] font-semibold uppercase tracking-wider" style="color: var(--fg-muted)">
             {{ copy.scrubberLabel }}
@@ -78,10 +93,10 @@ const onPointerUp = () => {
           </span>
         </div>
 
-        <!-- Elastic Interactive Slider Track -->
+        <!-- Elastic Scrubber Track -->
         <div
           ref="sliderBarRef"
-          class="relative mt-4 h-10 w-full cursor-pointer overflow-hidden rounded-xl select-none"
+          class="relative mt-3 h-9 w-full cursor-pointer overflow-hidden rounded-xl select-none"
           style="background-color: var(--bg-subtle); border: 1px solid var(--border)"
           @pointerdown="onPointerDown"
           @pointermove="onPointerMove"
@@ -101,7 +116,7 @@ const onPointerUp = () => {
             <span
               v-for="(s, idx) in kanbanSteps"
               :key="s.id"
-              class="truncate text-center font-mono-tech text-[11px] font-semibold transition-colors sm:text-xs"
+              class="truncate text-center font-mono-tech text-[10.5px] font-semibold transition-colors sm:text-xs"
               :style="{ color: idx <= activeStepIdx ? '#ffffff' : 'var(--fg-muted)' }"
             >
               <span class="sm:hidden">0{{ idx + 1 }}</span>
@@ -110,20 +125,20 @@ const onPointerUp = () => {
           </div>
         </div>
 
-        <!-- 4-Column Live Kanban Board with layoutId Card Jumper -->
-        <div class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <!-- 4-Column Live Kanban Board with layoutId Ticket -->
+        <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div
             v-for="(col, colIdx) in kanbanSteps"
             :key="col.id"
             role="button"
             tabindex="0"
-            class="relative flex min-h-[112px] cursor-pointer flex-col justify-between rounded-xl p-3.5 transition-colors sm:min-h-[172px]"
+            class="relative flex min-h-[108px] cursor-pointer flex-col justify-between rounded-xl p-3 transition-colors sm:min-h-[148px]"
             :style="{
               backgroundColor: activeStepIdx === colIdx ? `${stageColors[colIdx]}12` : 'var(--bg-subtle)',
               border: `1px solid ${activeStepIdx === colIdx ? stageColors[colIdx] : 'var(--border)'}`,
             }"
-            @click="activeStepIdx = colIdx"
-            @keydown.enter="activeStepIdx = colIdx"
+            @click="selectStep(colIdx)"
+            @keydown.enter="selectStep(colIdx)"
           >
             <div class="flex items-center justify-between">
               <span class="inline-flex items-center gap-1.5 font-mono-tech text-[10px] font-bold uppercase" :style="{ color: stageColors[colIdx] }">
@@ -133,13 +148,12 @@ const onPointerUp = () => {
               <Kanban class="h-3.5 w-3.5" style="color: var(--fg-faint)" />
             </div>
 
-            <!-- Active Deliverable Card Jumping Across Columns via layoutId -->
-            <div class="my-2 flex-1">
+            <div class="my-1.5 flex-1">
               <motion.div
                 v-if="activeStepIdx === colIdx"
                 layout-id="pugo-kanban-card"
                 :transition="{ type: 'spring', stiffness: 340, damping: 28 }"
-                class="card-surface rounded-lg p-3 shadow-md"
+                class="card-surface rounded-lg p-2.5 shadow-md"
                 :style="{ borderColor: stageColors[colIdx] }"
               >
                 <div class="flex items-center justify-between">
@@ -151,57 +165,57 @@ const onPointerUp = () => {
                   </span>
                   <span class="font-mono-tech text-[9px] font-semibold" style="color: var(--emerald)">ACTIVE</span>
                 </div>
-                <div class="font-editorial mt-2 text-base font-semibold leading-snug" style="color: var(--fg)">
+                <div class="font-editorial mt-1.5 text-sm font-semibold leading-snug sm:text-base" style="color: var(--fg)">
                   {{ col.taskName[locale] }}
                 </div>
-                <div class="mt-1 font-mono-tech text-[10px]" style="color: var(--fg-muted)">
+                <div class="mt-0.5 font-mono-tech text-[9.5px]" style="color: var(--fg-muted)">
                   {{ col.ownerRole[locale] }}
                 </div>
               </motion.div>
 
               <div
                 v-else
-                class="flex h-full min-h-[54px] items-center justify-center rounded-lg border border-dashed text-[11px] sm:min-h-[96px]"
+                class="flex h-full min-h-[48px] items-center justify-center rounded-lg border border-dashed text-[10.5px] sm:min-h-[84px]"
                 style="border-color: var(--border); color: var(--fg-faint)"
               >
-                {{ locale === 'en' ? 'Click to move ticket' : 'Klik untuk geser tiket' }}
+                {{ locale === 'en' ? 'Click stage' : 'Klik tahap' }}
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Stage Narrative + Deliverables Strip -->
+        <!-- Stage Summary + Deliverables -->
         <div
-          class="mt-6 rounded-xl p-5"
+          class="mt-4 rounded-xl p-4"
           :style="{ backgroundColor: `${currentStageColor}0d`, border: `1px solid ${currentStageColor}30` }"
         >
           <AnimatePresence mode="wait">
             <motion.div
               :key="`${currentStep.id}-${locale}`"
-              :initial="{ opacity: 0, y: 6 }"
+              :initial="{ opacity: 0, y: 4 }"
               :animate="{ opacity: 1, y: 0 }"
-              :exit="{ opacity: 0, y: -6 }"
-              :transition="{ duration: 0.2 }"
-              class="grid gap-5 lg:grid-cols-12 lg:items-center"
+              :exit="{ opacity: 0, y: -4 }"
+              :transition="{ duration: 0.18 }"
+              class="grid gap-4 lg:grid-cols-12 lg:items-center"
             >
               <div class="min-w-0 lg:col-span-7">
-                <div class="flex items-center gap-2 font-editorial text-xl italic" style="color: var(--fg)">
+                <div class="flex items-center gap-2 font-editorial text-lg italic" style="color: var(--fg)">
                   <span>{{ currentStep.title[locale] }}</span>
                   <ArrowRight class="h-4 w-4" :style="{ color: currentStageColor }" />
                 </div>
-                <p class="mt-1.5 text-sm leading-relaxed" style="color: var(--fg-muted)">
+                <p class="mt-1 text-xs leading-relaxed sm:text-sm" style="color: var(--fg-muted)">
                   {{ currentStep.summary[locale] }}
                 </p>
               </div>
 
-              <div class="flex min-w-0 flex-wrap gap-2 lg:col-span-5 lg:justify-end">
+              <div class="flex min-w-0 flex-wrap gap-1.5 lg:col-span-5 lg:justify-end">
                 <span
                   v-for="deliv in currentStep.deliverables[locale]"
                   :key="deliv"
-                  class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium"
+                  class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium"
                   style="background-color: var(--bg-card); border: 1px solid var(--border); color: var(--fg)"
                 >
-                  <CheckCircle2 class="h-3.5 w-3.5" style="color: var(--emerald)" />
+                  <CheckCircle2 class="h-3 w-3 shrink-0" style="color: var(--emerald)" />
                   {{ deliv }}
                 </span>
               </div>

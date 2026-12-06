@@ -8,14 +8,14 @@
 }
 
 :root {
-  /* Atelier Bright Paper Base (HRD-Readable Crisp Ivory Linen) */
+  /* Preserved Current Portfolio Color Palette */
   --paper: #faf8f4;
   --paper-card: #ffffff;
   --ink: #13222e;
   --ink-muted: #526370;
   --ink-faint: #7c8c99;
 
-  /* Vibrant Executive Multi-Hue Spectrum */
+  /* Preserved Vibrant Multi-Hue Accents */
   --coral: #e85a4f;
   --cobalt: #2563eb;
   --teal: #0891b2;
@@ -23,12 +23,13 @@
   --amber: #d97706;
   --plum: #7c3aed;
 
-  /* Midnight Petrol Curtain Tokens (siman.li sticky hero surface) */
+  /* Preserved Midnight Petrol Curtain Colors */
   --curtain-bg: #0e2431;
   --curtain-card: #153142;
   --curtain-fg: #fdfaf3;
   --curtain-muted: #9ec0cf;
   --curtain-border: rgba(158, 192, 207, 0.24);
+  --surround: #081821;
 
   /* Active Default Semantic Tokens */
   --bg: var(--paper);
@@ -44,13 +45,26 @@
   --acc-bright: #d9463b;
   --acc-contrast: #ffffff;
   --acc-soft: rgba(232, 90, 79, 0.11);
+
+  /* Signature Pixel-Dot Rules & Bezel Metrics (thelonelypixel structure) */
+  --dots: repeating-linear-gradient(90deg, rgba(19, 34, 46, 0.28) 0 1px, transparent 1px 4px);
+  --dots-bright: repeating-linear-gradient(90deg, rgba(158, 192, 207, 0.36) 0 1px, transparent 1px 4px);
+  --vdots: repeating-linear-gradient(0deg, rgba(19, 34, 46, 0.26) 0 1px, transparent 1px 4px);
+  --frame-inset: 10px;
+  --frame-radius: 16px;
 }
 
-/* Midnight Petrol Dark Token Scope (Hero Curtain & Dark Accent Mode) */
+@media (min-width: 1024px) {
+  :root {
+    --frame-inset: 20px;
+    --frame-radius: 22px;
+  }
+}
+
 .surface-curtain {
   --bg: #0e2431;
   --bg-card: #153142;
-  --bg-glass: rgba(14, 36, 49, 0.90);
+  --bg-glass: rgba(14, 36, 49, 0.92);
   --bg-subtle: rgba(253, 250, 243, 0.07);
   --fg: #fdfaf3;
   --fg-muted: #a6c4d1;
@@ -62,9 +76,9 @@
   --acc-contrast: #0e2431;
   --acc-soft: rgba(255, 119, 92, 0.16);
   --emerald: #34d399;
+  --dots: var(--dots-bright);
 }
 
-/* Sunlit Colorful Paper Scope */
 .surface-paper {
   --bg: #faf8f4;
   --bg-card: #ffffff;
@@ -80,11 +94,12 @@
   --acc-contrast: #ffffff;
   --acc-soft: rgba(37, 99, 235, 0.09);
   --emerald: #059669;
+  --dots: repeating-linear-gradient(90deg, rgba(19, 34, 46, 0.28) 0 1px, transparent 1px 4px);
 }
 
 html {
   scroll-behavior: smooth;
-  background-color: var(--curtain-bg);
+  background-color: var(--surround);
   color: var(--ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -95,7 +110,7 @@ html {
 
 body {
   margin: 0;
-  background-color: var(--paper);
+  background-color: var(--bg);
   color: var(--ink);
   max-width: 100%;
   overflow-x: clip;
@@ -134,7 +149,17 @@ body {
   border: 1px solid var(--border);
 }
 
-/* Signature Dotted Leader Row (inspired by siman.li CV/bio rows) */
+.dot-rule-h {
+  height: 1px;
+  width: 100%;
+  background: var(--dots);
+}
+
+.dot-rule-v {
+  width: 1px;
+  background: var(--vdots);
+}
+
 .dotted-leader {
   flex: 1 1 auto;
   min-width: 18px;
@@ -142,7 +167,18 @@ body {
   margin: 0 10px 4px;
 }
 
-/* Animated Wavy Sine-Wave Underline Links (signature siman.li tactile underline) */
+/* Outer Framed Bezel Mask (thelonelypixel rounded framemask motif) */
+.tlp-framemask {
+  position: fixed;
+  inset: var(--frame-inset);
+  border-radius: var(--frame-radius);
+  box-shadow: 0 0 0 200vmax var(--surround);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+  z-index: 60;
+}
+
+/* Wavy Sine-Wave Underline Links */
 .wavy-link {
   position: relative;
   display: inline-flex;
@@ -199,17 +235,61 @@ body {
   animation: blink-cursor 0.95s steps(1) infinite;
 }
 
+@keyframes marquee-left {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes marquee-right {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-marquee-left {
+  animation: marquee-left 28s linear infinite;
+}
+
+.animate-marquee-right {
+  animation: marquee-right 30s linear infinite;
+}
+
+.animate-marquee-left-fast {
+  animation: marquee-left 22s linear infinite;
+}
+
+@keyframes spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin-slow {
+  animation: spin-slow 18s linear infinite;
+}
+
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--paper);
+  background: var(--surround);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(19, 34, 46, 0.25);
+  background: rgba(158, 192, 207, 0.32);
+  border-radius: 9999px;
 }
 
 .modal-scroll::-webkit-scrollbar {
@@ -239,7 +319,11 @@ body {
     scroll-behavior: auto;
   }
   .wavy-link:hover::after,
-  .cursor-blink {
+  .cursor-blink,
+  .animate-marquee-left,
+  .animate-marquee-right,
+  .animate-marquee-left-fast,
+  .animate-spin-slow {
     animation: none;
   }
 }
