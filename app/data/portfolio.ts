@@ -52,6 +52,7 @@ export interface ProjectCase {
   subtitle: BilingualText
   role: BilingualText
   contextTag: BilingualText
+  impactBadge: BilingualText
   overview: BilingualText
   highlightsTitle: BilingualText
   highlights: { en: string[]; id: string[] }
@@ -111,9 +112,9 @@ export const uiCopy: Record<
     topCta: string
     heroExplore: string
     heroContact: string
-    heroFloatA: string
-    heroFloatB: string
-    heroFloatC: string
+    heroHint: string
+    manifestoLead: string
+    manifestoStats: { value: string; label: string }[]
     skillsEyebrow: string
     skillsTitle: string
     skillsSubtitle: string
@@ -156,37 +157,42 @@ export const uiCopy: Record<
   en: {
     navItems: [
       { id: 'overview', label: 'Overview' },
+      { id: 'work', label: 'Work' },
       { id: 'about', label: 'About' },
-      { id: 'projects', label: 'Works [5]' },
-      { id: 'skills', label: 'Skills [5]' },
-      { id: 'workflow', label: 'Workflow [4]' },
+      { id: 'playground', label: 'Skills & Process' },
       { id: 'contact', label: 'Contact' },
     ],
     topCta: 'Hire / Connect',
-    heroExplore: 'Explore Case Studies',
+    heroExplore: 'Explore Selected Work',
     heroContact: 'Contact Nadia',
-    heroFloatA: 'PUGO · Kanban & Jira',
-    heroFloatB: 'AQI ML · 98% Accuracy',
-    heroFloatC: 'BINUS CS · Semarang',
-    skillsEyebrow: 'II. CAPABILITIES, PRIORITIES & TOOLING',
+    heroHint: 'Move cursor to stir ink · Click to drop a ripple',
+    manifestoLead:
+      'I bridge business goals, system ERDs, Agile Jira boards, and Python data analysis so cross-functional teams ship clear, reliable digital products.',
+    manifestoStats: [
+      { value: '05', label: 'End-to-End Case Studies' },
+      { value: '98%', label: 'ML Classification Accuracy' },
+      { value: 'ERP · SPL', label: 'Enterprise Workflow Lead' },
+      { value: 'PM · SA · UX', label: 'Cross-Functional Focus' },
+    ],
+    skillsEyebrow: '03 · CAPABILITIES, TOOLING & DELIVERY',
     skillsTitle: 'Product, Systems & Analytics Matrix',
     skillsSubtitle:
-      'Blending Project Management, System Analysis, UX Research, and Data Science — drag pillars vertically to match your team priority or explore dotted-leader competencies.',
+      'Blending Project Management, System Analysis, UX Research, and Data Science — drag pillars vertically to match your team priority or inspect tool fluency.',
     reorderLabel: 'Interactive Priority Stack (Drag to Reorder)',
     reorderHint: 'Drag grip vertically',
     toolsTitle: 'Production Stack & Daily Tools',
-    workflowEyebrow: 'III. LIVE DELIVERY SIMULATION · PUGO SPL CASE',
+    workflowEyebrow: 'LIVE DELIVERY SIMULATION · PUGO SPL CASE',
     workflowTitle: 'From Manual Bottleneck to Stakeholder Sign-Off',
     workflowSubtitle:
-      'Slide the stage scrubber or move the ticket across columns to inspect how I orchestrated requirements, relational ERDs, Jira Kanban boards, and UAT at PT. Pura Barutama.',
+      'Slide the stage scrubber or click each Kanban column to inspect how I orchestrated requirements, relational ERDs, Jira Kanban boards, and UAT at PT. Pura Barutama.',
     scrubberLabel: 'Delivery Stage Scrubber',
-    projectsEyebrow: 'I. SELECTED CASE STUDIES & RESEARCH',
-    projectsTitle: 'Building systems cleanly, shipping measurably.',
+    projectsEyebrow: '01 · SELECTED WORK',
+    projectsTitle: 'Structured systems, measurable product outcomes.',
     projectsSubtitle:
-      'Switch between colorful Visual Gallery cards and the crisp Index ledger below — click any project to expand full PM, IoT, Mobile, or ML outcomes.',
-    projectsHint: 'Open case study',
+      'Browse flagship case studies via interactive Spotlight or scan all 5 side-by-side in Grid view — click any project to inspect full deliverables and tech stack.',
+    projectsHint: 'View case study',
     filterLabels: {
-      all: 'All Projects (5)',
+      all: 'All 5',
       'pm-systems': 'PM & Systems',
       'iot-mobile': 'IoT & Mobile',
       'data-ml': 'Data & ML',
@@ -197,59 +203,64 @@ export const uiCopy: Record<
     modalStack: 'Tools & Stack',
     modalVisit: 'Open Live Project Link',
     modalClose: 'Close',
-    faqEyebrow: 'Collaboration & Working Style',
-    faqTitle: 'Questions teams ask before working together.',
+    faqEyebrow: 'RECRUITER & HIRING FAQ',
+    faqTitle: 'How I partner with engineering, product & stakeholders.',
     faqSubtitle:
-      'Clear communication, structured Jira boards, and analytical problem-solving from kickoff to deployment.',
-    contactTitle: 'Ready to collaborate on your next digital initiative?',
+      'Clear documentation, structured Jira tracking, and hands-on analytical problem-solving from kickoff to deployment.',
+    contactTitle: "LET'S CONNECT!",
     contactSubtitle:
-      'Open to Project Manager, Account / Product Analyst, System Analyst, and Data-driven internships or roles in Indonesia & remote teams.',
-    copyEmail: 'Copy Email',
-    copyPhone: 'Copy Phone',
-    copied: 'Copied!',
+      'Open to Project Manager, System / Business Analyst, Product Owner, and Data-driven internships or full-time roles across Indonesia and remote teams.',
+    copyEmail: 'Copy',
+    copyPhone: 'Copy',
+    copied: 'Copied',
     formName: 'Your name',
     formCompany: 'Company or team',
-    formMessage: 'Tell me about the role, project scope, or timeline...',
+    formMessage: 'Tell me about the role, team needs, or interview schedule...',
     formSend: 'Prepare Email Brief',
     formSentTitle: 'Email brief ready!',
     formSentDesc: 'Your mail app opened with your message pre-filled, or copy nadiaaseptiani27@gmail.com directly.',
     formReset: 'Write another brief',
-    footerNote: 'Nadia Putri Septiani · Crafted with Nuxt 4 & Motion Interactive Demos.',
+    footerNote: 'Nadia Putri Septiani · Portfolio Showcase',
   },
   id: {
     navItems: [
       { id: 'overview', label: 'Beranda' },
+      { id: 'work', label: 'Proyek' },
       { id: 'about', label: 'Tentang' },
-      { id: 'projects', label: 'Karya [5]' },
-      { id: 'skills', label: 'Keahlian [5]' },
-      { id: 'workflow', label: 'Alur [4]' },
+      { id: 'playground', label: 'Keahlian & Alur' },
       { id: 'contact', label: 'Kontak' },
     ],
     topCta: 'Hubungi',
     heroExplore: 'Lihat Studi Kasus',
     heroContact: 'Kontak Nadia',
-    heroFloatA: 'PUGO · Kanban & Jira',
-    heroFloatB: 'AQI ML · Akurasi 98%',
-    heroFloatC: 'BINUS CS · Semarang',
-    skillsEyebrow: 'II. KAPABILITAS, PRIORITAS & EKOSISTEM ALAT',
+    heroHint: 'Gerakkan kursor untuk mengaduk tinta · Klik untuk efek riak',
+    manifestoLead:
+      'Saya menjembatani kebutuhan bisnis, rancangan ERD sistem, papan Jira Agile, dan analisis data Python agar tim lintas fungsi merilis produk yang tepat sasaran.',
+    manifestoStats: [
+      { value: '05', label: 'Studi Kasus Lengkap' },
+      { value: '98%', label: 'Akurasi Klasifikasi ML' },
+      { value: 'ERP · SPL', label: 'Sistem Persetujuan Enterprise' },
+      { value: 'PM · SA · UX', label: 'Kompetensi Lintas Peran' },
+    ],
+    skillsEyebrow: '03 · KAPABILITAS, ALAT & PROSES KERJA',
     skillsTitle: 'Matriks Produk, Sistem & Data',
     skillsSubtitle:
-      'Memadukan Project Management, System Analysis, UX Research, dan Data Science — seret prioritas di kiri sesuai kebutuhan tim atau telusuri ringkasan keahlian di kanan.',
+      'Memadukan Project Management, System Analysis, UX Research, dan Data Science — seret prioritas di kiri sesuai kebutuhan tim atau cek daftar keahlian.',
     reorderLabel: 'Urutan Prioritas Interaktif (Drag untuk Mengubah)',
     reorderHint: 'Seret handle vertikal',
     toolsTitle: 'Ekosistem & Alat Harian',
-    workflowEyebrow: 'III. SIMULASI PENGIRIMAN · KASUS PUGO SPL',
+    workflowEyebrow: 'SIMULASI PENGIRIMAN · KASUS PUGO SPL',
     workflowTitle: 'Dari Hambatan Manual Menuju Rilis Sistem',
     workflowSubtitle:
       'Geser pengukur tahap atau klik kolom Kanban untuk melihat bagaimana saya mengelola analisis kebutuhan, ERD relasional, papan Jira, dan UAT di PT. Pura Barutama.',
     scrubberLabel: 'Kontrol Tahap Pengiriman',
-    projectsEyebrow: 'I. STUDI KASUS & RISET TERPILIH',
-    projectsTitle: 'Merancang sistem rapi, memberi dampak terukur.',
+    projectsEyebrow: '01 · STUDI KASUS TERPILIH',
+    projectsTitle: 'Sistem terstruktur, dampak produk yang terukur.',
     projectsSubtitle:
-      'Beralih antara tampilan Galeri berwarna atau daftar Indeks ringkas — klik proyek mana pun untuk membuka detail PM, IoT, Mobile, atau ML.',
+      'Telusuri proyek unggulan lewat tampilan Spotlight interaktif atau lihat seluruh 5 proyek sekaligus dalam Grid — klik untuk membuka detail lengkap.',
     projectsHint: 'Buka studi kasus',
     filterLabels: {
-      all: 'Semua Proyek (5)',
+      all: 'Semua 5',
       'pm-systems': 'PM & Sistem',
       'iot-mobile': 'IoT & Mobile',
       'data-ml': 'Data & ML',
@@ -260,24 +271,24 @@ export const uiCopy: Record<
     modalStack: 'Teknologi & Alat',
     modalVisit: 'Buka Tautan Proyek',
     modalClose: 'Tutup',
-    faqEyebrow: 'Gaya Kerja & Kolaborasi',
-    faqTitle: 'Hal yang sering ditanyakan sebelum berkolaborasi.',
+    faqEyebrow: 'PERTANYAAN REKRUTER & HRD',
+    faqTitle: 'Cara saya berkolaborasi bersama tim teknik & stakeholder.',
     faqSubtitle:
-      'Komunikasi terstruktur, papan Jira/Kanban yang rapi, dan pendekatan analitis dari kickoff hingga rilis.',
-    contactTitle: 'Siap berkolaborasi untuk proyek atau peran berikutnya?',
+      'Komunikasi terstruktur, pelacakan Jira yang rapi, dan pendekatan analitis dari analisis kebutuhan hingga rilis.',
+    contactTitle: "LET'S CONNECT!",
     contactSubtitle:
-      'Terbuka untuk posisi Project Manager, System/Business Analyst, Product Owner, dan kolaborasi berbasis data di Indonesia maupun tim remote.',
-    copyEmail: 'Salin Email',
-    copyPhone: 'Salin Telepon',
-    copied: 'Tersalin!',
+      'Terbuka untuk posisi Project Manager, System/Business Analyst, Product Owner, maupun kolaborasi berbasis data di Indonesia dan remote.',
+    copyEmail: 'Salin',
+    copyPhone: 'Salin',
+    copied: 'Tersalin',
     formName: 'Nama Anda',
     formCompany: 'Perusahaan / Tim',
-    formMessage: 'Ceritakan kebutuhan posisi, ruang lingkup proyek, atau target waktu...',
+    formMessage: 'Ceritakan kebutuhan posisi, peran tim, atau jadwal wawancara...',
     formSend: 'Siapkan Draf Email',
     formSentTitle: 'Draf email siap dikirim!',
     formSentDesc: 'Aplikasi email Anda telah terbuka dengan pesan otomatis, atau salin nadiaaseptiani27@gmail.com langsung.',
     formReset: 'Tulis pesan lagi',
-    footerNote: 'Nadia Putri Septiani · Dibangun dengan Nuxt 4 & Komponen Interaktif Motion.',
+    footerNote: 'Nadia Putri Septiani · Portofolio Profesional',
   },
 }
 
@@ -494,6 +505,7 @@ export const projectsData: ProjectCase[] = [
       en: 'Project Management · Kanban & Jira',
       id: 'Project Management · Kanban & Jira',
     },
+    impactBadge: { en: 'Enterprise SPL System', id: 'Sistem SPL Perusahaan' },
     overview: {
       en: 'PUGO is a web-based digital solution replacing manual overtime paperwork ("Surat Perintah Lembur") at security paper manufacturer PT. Pura Barutama Paper Mill 3 — accelerating hierarchical approvals, improving wage/overtime transparency, and eliminating manual data-entry errors.',
       id: 'PUGO adalah solusi web digital yang menggantikan pengajuan lembur manual di PT. Pura Barutama Paper Mill 3 — mempercepat persetujuan berjenjang secara real-time, meningkatkan transparansi jam dan upah lembur, serta menekan risiko kesalahan input.',
@@ -537,6 +549,7 @@ export const projectsData: ProjectCase[] = [
       en: 'IoT Hardware · Android + Cloud',
       id: 'Perangkat IoT · Android + Cloud',
     },
+    impactBadge: { en: 'Hardware + Cloud Telemetry', id: 'Telemetri IoT + Cloud' },
     overview: {
       en: 'An end-to-end IoT water quality monitoring prototype combining Arduino Uno sensors, LCD readouts, and an ESP8266 WiFi module connected to an Android mobile app and cloud storage for real-time alerts and contaminant detection.',
       id: 'Prototipe pemantauan kualitas air berbasis IoT yang menggabungkan sensor Arduino Uno, layar LCD, dan modul WiFi ESP8266 yang terhubung ke aplikasi Android serta penyimpanan cloud untuk notifikasi real-time.',
@@ -582,6 +595,7 @@ export const projectsData: ProjectCase[] = [
       en: 'Android Studio · Kotlin + Firebase',
       id: 'Android Studio · Kotlin + Firebase',
     },
+    impactBadge: { en: 'Realtime Mobile Sync', id: 'Sinkronisasi Real-Time' },
     overview: {
       en: 'Built for the Mobile Embedded Systems course using Kotlin in Android Studio, BeautyBank lets users browse detailed beauty products and adjust product quantities with immediate real-time database updates.',
       id: 'Dibangun untuk mata kuliah Mobile Embedded Systems menggunakan Kotlin di Android Studio, memungkinkan pengguna menelusuri detail produk kecantikan dan mengubah jumlah produk secara real-time ke database.',
@@ -627,6 +641,7 @@ export const projectsData: ProjectCase[] = [
       en: 'Research Paper · Random Forest',
       id: 'Jurnal Ilmiah · Random Forest',
     },
+    impactBadge: { en: '0.98 Weighted F1 Score', id: 'Akurasi & F1 Score 0.98' },
     overview: {
       en: 'Scientific journal evaluating Jakarta Air Quality Index (AQI) across Bunderan HI, Kelapa Gading, Jagakarsa, Lubang Buaya, and Kebon Jeruk — applying Random Forest classification to identify critical pollutants (O3, NO2, PM10) and enable early detection.',
       id: 'Jurnal ilmiah yang mengevaluasi Indeks Kualitas Udara (AQI) di Bunderan HI, Kelapa Gading, Jagakarsa, Lubang Buaya, dan Kebon Jeruk menggunakan algoritma Random Forest untuk mendeteksi polutan utama O3, NO2, dan PM10.',
@@ -670,6 +685,7 @@ export const projectsData: ProjectCase[] = [
       en: 'Machine Learning · SVM + Streamlit',
       id: 'Machine Learning · SVM + Streamlit',
     },
+    impactBadge: { en: 'Public Web ML App', id: 'Aplikasi Web ML Publik' },
     overview: {
       en: 'End-to-end Software Engineering ML project classifying Kaggle clinical diabetes records via Support Vector Machine (SVM) — covering preprocessing, standardization, correlation analysis, and deployment as an interactive Streamlit prediction calculator.',
       id: 'Proyek rekayasa perangkat lunak berbasis machine learning untuk mengklasifikasikan risiko diabetes dari dataset Kaggle menggunakan SVM — mulai dari pra-pemrosesan, standardisasi, hingga aplikasi prediksi interaktif Streamlit.',

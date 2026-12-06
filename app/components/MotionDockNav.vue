@@ -3,8 +3,8 @@ import { computed, onMounted, onUnmounted } from 'vue'
 import { motion, AnimatePresence, useMotionValue } from 'motion-v'
 import {
   Home,
-  User,
   FolderKanban,
+  User,
   SlidersHorizontal,
   Mail,
   Sun,
@@ -14,40 +14,40 @@ import {
 import { nadiaProfile, uiCopy } from '~/data/portfolio'
 import {
   usePortfolioState,
-  type StoryChapterId,
+  type StorySectionId,
 } from '~/composables/usePortfolioState'
 
 const {
   locale,
   theme,
-  headerTone,
+  motionEnabled,
   activeSection,
-  storyProgress,
+  isScrolledPastHero,
   toggleTheme,
+  toggleMotion,
   setLocale,
-  scrollToChapter,
+  scrollToSection,
 } = usePortfolioState()
 const copy = computed(() => uiCopy[locale.value])
 
 const mouseX = useMotionValue(Infinity)
 
-const dockIcons: { id: StoryChapterId; icon: unknown; colorHex: string }[] = [
-  { id: 'overview', icon: Home, colorHex: '#FF775C' },
-  { id: 'about', icon: User, colorHex: '#0891B2' },
-  { id: 'projects', icon: FolderKanban, colorHex: '#2563EB' },
-  { id: 'skills', icon: SlidersHorizontal, colorHex: '#059669' },
-  { id: 'contact', icon: Mail, colorHex: '#E11D48' },
+const dockIcons: { id: StorySectionId; icon: unknown; colorHex: string }[] = [
+  { id: 'overview', icon: Home, colorHex: '#2563EB' },
+  { id: 'work', icon: FolderKanban, colorHex: '#0891B2' },
+  { id: 'about', icon: User, colorHex: '#059669' },
+  { id: 'playground', icon: SlidersHorizontal, colorHex: '#D97706' },
+  { id: 'contact', icon: Mail, colorHex: '#E85A4F' },
 ]
 
-const headerLinks: { id: StoryChapterId; dotColor: string }[] = [
+const navSections: { id: StorySectionId; dotColor: string }[] = [
+  { id: 'work', dotColor: '#2563EB' },
   { id: 'about', dotColor: '#0891B2' },
-  { id: 'projects', dotColor: '#2563EB' },
-  { id: 'skills', dotColor: '#059669' },
-  { id: 'workflow', dotColor: '#D97706' },
-  { id: 'contact', dotColor: '#E11D48' },
+  { id: 'playground', dotColor: '#059669' },
+  { id: 'contact', dotColor: '#E85A4F' },
 ]
 
-const chapterOrder: StoryChapterId[] = ['overview', 'about', 'projects', 'skills', 'workflow', 'contact']
+const sectionOrder: StorySectionId[] = ['overview', 'intro', 'work', 'about', 'playground', 'contact']
 
 const handleDockMove = (e: MouseEvent) => {
   if (import.meta.client && !window.matchMedia('(pointer: fine)').matches) return
@@ -61,67 +61,32 @@ const handleDockLeave = () => {
 const syncScrollState = () => {
   if (!import.meta.client) return
 
-  if (window.innerWidth >= 1024) {
-    const trackEl = document.getElementById('story-track')
-    if (trackEl) {
-      const rect = trackEl.getBoundingClientRect()
-      const maxScroll = Math.max(1, trackEl.offsetHeight - window.innerHeight)
-      const p = Math.max(0, Math.min(1, -rect.top / maxScroll))
-      storyProgress.value = p
+  isScrolledPastHero.value = window.scrollY > 140
 
-      // Map scroll progress cleanly to active chapter (matches CHAPTER_PROGRESS_TARGETS)
-      let current: StoryChapterId = 'overview'
-      if (p >= 0.85) current = 'contact'
-      else if (p >= 0.72) current = 'workflow'
-      else if (p >= 0.56) current = 'skills'
-      else if (p >= 0.37) current = 'projects'
-      else if (p >= 0.21) current = 'about'
-      else current = 'overview'
-
-      activeSection.value = current
-      headerTone.value = theme.value === 'daylight' ? 'paper' : p >= 0.20 ? 'paper' : 'curtain'
-      return
-    }
-  }
-
-  // Mobile flowing sections detection
-  const scrollPos = window.scrollY + window.innerHeight * 0.35
-  const isTop = window.scrollY < 100
-  if (isTop) {
+  const scrollPos = window.scrollY + window.innerHeight * 0.34
+  if (window.scrollY < 100) {
     activeSection.value = 'overview'
-    headerTone.value = theme.value === 'daylight' ? 'paper' : 'curtain'
     return
   }
 
-  let current: StoryChapterId = 'overview'
-  for (const id of chapterOrder) {
+  let current: StorySectionId = 'overview'
+  for (const id of sectionOrder) {
     const el = document.getElementById(id)
     if (el && el.getBoundingClientRect().top + window.scrollY <= scrollPos) {
       current = id
     }
   }
   activeSection.value = current
-  const aboutEl = document.getElementById('about')
-  const aboutTop = aboutEl ? aboutEl.getBoundingClientRect().top : 999
-  headerTone.value = theme.value === 'daylight' ? 'paper' : aboutTop <= 80 ? 'paper' : 'curtain'
 }
 
-const goTo = (id: StoryChapterId) => {
+const goTo = (id: StorySectionId) => {
   mouseX.set(Infinity)
-  scrollToChapter(id)
+  scrollToSection(id)
 }
 
 const labelFor = (id: string) => {
   return copy.value.navItems.find((n) => n.id === id)?.label ?? id
 }
-
-const headerSurfaceClass = computed(() => {
-  if (theme.value === 'daylight') return 'surface-paper'
-  return headerTone.value === 'paper' ? 'surface-paper' : 'surface-curtain'
-})
-
-// Story track progress indicator ratio
-const desktopProgressWidth = computed(() => `${Math.round(storyProgress.value * 100)}%`)
 
 onMounted(() => {
   syncScrollState()
@@ -137,95 +102,109 @@ onUnmounted(() => {
 
 <template>
   <div class="relative z-[70]">
-    <!-- Top Bezel Navigation Header: static utility strip on Mobile, fixed inner bezel bar on Desktop -->
+    <!-- Top Hero Navigation Bar (Visible at top of page; fades out on Desktop when scrolled so only the frosted pill shows; scrolls away on Mobile) -->
     <header
-      :class="headerSurfaceClass"
-      class="relative inset-x-0 top-0 z-50 rounded-t-[var(--frame-radius)] transition-colors duration-300 lg:fixed lg:inset-x-[var(--frame-inset)] lg:top-[var(--frame-inset)]"
-      style="background-color: var(--bg-glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px)"
+      :class="
+        isScrolledPastHero
+          ? 'lg:pointer-events-none lg:-translate-y-3 lg:opacity-0'
+          : 'lg:pointer-events-auto lg:translate-y-0 lg:opacity-100'
+      "
+      class="relative inset-x-0 top-0 z-40 transition-all duration-300 lg:absolute"
     >
-      <div class="mx-auto flex h-14 max-w-[1340px] items-center justify-between gap-3 px-4 sm:px-7">
-        <!-- Hexagonal NS Monogram Badge (thelonelypixel hex nod) + Availability -->
+      <div class="container-gallery flex h-16 items-center justify-between gap-4 sm:h-20">
+        <!-- Architectural Wordmark (vandanar.design stacked name motif) -->
         <a
           href="#overview"
-          class="group flex min-w-0 items-center gap-2.5"
+          class="group flex min-w-0 items-center gap-3"
           @click.prevent="goTo('overview')"
         >
           <span
-            class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg font-didone text-base leading-none tracking-tight transition-transform duration-300 group-hover:scale-105"
+            class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md font-didone text-sm leading-none transition-transform duration-300 group-hover:scale-105"
             style="background-color: var(--fg); color: var(--bg)"
           >
-            <span>N</span><span class="italic" style="color: #FF8364">S</span>
+            <span>N</span><span class="italic" style="color: #E85A4F">S</span>
           </span>
-          <span class="editorial-label hidden truncate sm:inline-block" style="color: var(--fg)">
-            {{ nadiaProfile.displayName }}
+          <span class="flex min-w-0 flex-col leading-[1.06]">
+            <span class="truncate text-xs font-semibold uppercase tracking-[0.14em]" style="color: var(--fg)">
+              Nadia Septiani
+            </span>
+            <span class="hidden truncate font-mono-tech text-[10px] sm:block" style="color: var(--fg-muted)">
+              PM · System &amp; Data Analyst
+            </span>
           </span>
         </a>
 
-        <!-- Desktop Pinned Chapter Links with Bracket Counts -->
-        <nav aria-label="Chapter Navigation" class="hidden items-center gap-5 lg:flex">
+        <!-- Desktop Top Links -->
+        <nav aria-label="Primary Navigation" class="hidden items-center gap-6 lg:flex">
           <button
-            v-for="link in headerLinks"
+            v-for="link in navSections"
             :key="link.id"
             type="button"
-            class="editorial-label relative flex cursor-pointer items-center gap-1.5 py-1 transition-colors"
+            class="editorial-label relative flex h-8 cursor-pointer items-center gap-1.5 transition-opacity hover:opacity-75"
             :style="{ color: activeSection === link.id ? 'var(--fg)' : 'var(--fg-muted)' }"
             @click="goTo(link.id)"
           >
-            <motion.span
-              v-if="activeSection === link.id"
-              layout-id="nadia-header-dot"
-              :transition="{ type: 'spring', stiffness: 420, damping: 32 }"
-              class="h-1.5 w-1.5 rounded-full"
+            <span
+              class="h-1.5 w-1.5 rounded-full transition-transform duration-200"
+              :class="activeSection === link.id ? 'scale-100' : 'scale-0'"
               :style="{ backgroundColor: link.dotColor }"
             />
             <span>{{ labelFor(link.id) }}</span>
           </button>
         </nav>
 
-        <!-- Uniform 32px Right Controls: Email hint (desktop) + EN/ID + Theme + CTA -->
+        <!-- Uniform 32px Controls -->
         <div class="flex shrink-0 items-center gap-2">
-          <a
-            :href="`mailto:${nadiaProfile.email}`"
-            class="hidden items-center gap-1.5 pr-2 font-mono-tech text-[10.5px] transition-opacity hover:opacity-80 xl:inline-flex"
-            style="color: var(--fg-muted)"
+          <!-- Motion Toggle Switch (vandanar.design .motion-sw motif) -->
+          <button
+            type="button"
+            :aria-pressed="motionEnabled"
+            :aria-label="motionEnabled ? 'Disable animations' : 'Enable animations'"
+            class="hidden h-8 cursor-pointer items-center gap-2 rounded-full px-2.5 font-mono-tech text-[10px] font-medium uppercase tracking-wider transition-colors sm:inline-flex"
+            style="border: 1px solid var(--border); background-color: var(--bg-subtle); color: var(--fg-muted)"
+            @click="toggleMotion"
           >
-            <span style="color: var(--fg-faint)">Enquiries:</span>
-            <span class="underline decoration-dotted underline-offset-4" style="color: var(--fg)">
-              {{ nadiaProfile.email }}
+            <span>Motion</span>
+            <span
+              class="relative inline-flex h-3.5 w-6 items-center rounded-full transition-colors"
+              :style="{ backgroundColor: motionEnabled ? 'var(--acc)' : 'var(--border-strong)' }"
+            >
+              <span
+                class="inline-block h-2.5 w-2.5 rounded-full bg-white transition-transform duration-200"
+                :class="motionEnabled ? 'translate-x-3' : 'translate-x-0.5'"
+              />
             </span>
-          </a>
+          </button>
 
-          <!-- EN / ID Toggle -->
+          <!-- EN / ID Segmented Switch (h-8) -->
           <div
-            class="inline-flex h-8 items-center rounded-md p-0.5 font-mono-tech text-[10.5px] font-semibold"
+            class="inline-flex h-8 items-center rounded-full p-0.5 font-mono-tech text-[10.5px] font-semibold"
             style="border: 1px solid var(--border); background-color: var(--bg-subtle)"
           >
             <button
               v-for="lang in (['en', 'id'] as const)"
               :key="lang"
               type="button"
-              class="relative inline-flex h-full cursor-pointer items-center justify-center rounded px-2.5 uppercase leading-none transition-colors"
-              :style="{ color: locale === lang ? 'var(--acc-contrast)' : 'var(--fg-muted)' }"
+              class="relative inline-flex h-full cursor-pointer items-center justify-center rounded-full px-2.5 uppercase leading-none transition-colors"
+              :style="{ color: locale === lang ? 'var(--bg)' : 'var(--fg-muted)' }"
               @click="setLocale(lang)"
             >
               <motion.span
                 v-if="locale === lang"
                 layout-id="nadia-locale-pill"
                 :transition="{ type: 'spring', stiffness: 420, damping: 32 }"
-                class="absolute inset-0 z-0 rounded"
-                style="background-color: var(--acc)"
+                class="absolute inset-0 z-0 rounded-full"
+                style="background-color: var(--fg)"
               />
               <span class="relative z-10">{{ lang }}</span>
             </button>
           </div>
 
-          <!-- Midnight Curtain vs Bright Paper Switch -->
-          <motion.button
+          <!-- Theme Switch (h-8) -->
+          <button
             type="button"
-            :aria-label="theme === 'vibrant' ? 'Switch to Bright Daylight Hero' : 'Switch to Midnight Petrol Hero'"
-            :while-hover="{ scale: 1.05 }"
-            :while-press="{ scale: 0.92 }"
-            class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md transition-colors"
+            :aria-label="theme === 'daylight' ? 'Switch to Obsidian Dark mode' : 'Switch to Gallery Light mode'"
+            class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full transition-colors hover:opacity-80"
             style="border: 1px solid var(--border); background-color: var(--bg-subtle); color: var(--fg)"
             @click="toggleTheme"
           >
@@ -238,17 +217,16 @@ onUnmounted(() => {
                 :transition="{ duration: 0.16 }"
                 class="flex items-center justify-center"
               >
-                <Sun v-if="theme === 'vibrant'" class="h-3.5 w-3.5" style="color: var(--acc)" />
-                <Moon v-else class="h-3.5 w-3.5" style="color: var(--acc)" />
+                <Moon v-if="theme === 'daylight'" class="h-3.5 w-3.5" />
+                <Sun v-else class="h-3.5 w-3.5" style="color: #FBBF24" />
               </motion.span>
             </AnimatePresence>
-          </motion.button>
+          </button>
 
-          <!-- Uniform 32px CTA -->
+          <!-- Hire CTA (h-8) -->
           <button
             type="button"
-            class="hidden h-8 cursor-pointer items-center justify-center gap-1.5 rounded-md px-3.5 font-mono-tech text-[10.5px] font-semibold leading-none uppercase tracking-wider text-white transition-opacity hover:opacity-90 sm:inline-flex"
-            style="background: linear-gradient(135deg, #e85a4f, #2563eb)"
+            class="pill-solid hidden h-8 cursor-pointer px-3.5 font-mono-tech text-[10.5px] font-semibold uppercase tracking-wider sm:inline-flex"
             @click="goTo('contact')"
           >
             <span>{{ copy.topCta }}</span>
@@ -256,55 +234,77 @@ onUnmounted(() => {
           </button>
         </div>
       </div>
-
-      <!-- Subtle Pixel-Dotted Bottom Rule + Live Desktop Story Progress Bar -->
-      <div class="relative px-4 sm:px-7">
-        <div class="dot-rule-h" />
-        <div
-          class="hidden h-[2px] transition-all duration-150 lg:block"
-          :style="{
-            width: desktopProgressWidth,
-            background: 'linear-gradient(90deg, #FF775C, #2563EB, #059669)',
-          }"
-        />
-      </div>
     </header>
 
-    <!-- Desktop Right-Side Chapter Indicator Dots (interactive quick-scrub matching pinned story chapters) -->
-    <div
-      class="fixed right-8 top-1/2 z-[75] hidden -translate-y-1/2 flex-col items-center gap-2.5 lg:flex"
-      aria-label="Scroll chapter progress"
+    <!-- Desktop Scrolled Frosted-Glass Pill Dock (vandanar.design .dock motif; Desktop >= 1024px ONLY) -->
+    <Transition
+      enter-active-class="transition duration-300 ease-out"
+      enter-from-class="opacity-0 -translate-y-2 scale-95"
+      enter-to-class="opacity-100 translate-y-0 scale-100"
+      leave-active-class="transition duration-200 ease-in"
+      leave-from-class="opacity-100 translate-y-0 scale-100"
+      leave-to-class="opacity-0 -translate-y-2 scale-95"
     >
-      <button
-        v-for="(chId, idx) in chapterOrder"
-        :key="`rail-${chId}`"
-        type="button"
-        :title="labelFor(chId)"
-        :aria-label="`Jump to ${labelFor(chId)}`"
-        class="group relative flex h-5 w-5 cursor-pointer items-center justify-center"
-        @click="goTo(chId)"
+      <nav
+        v-if="isScrolledPastHero"
+        aria-label="Scrolled Floating Header"
+        class="glass-dock fixed right-6 top-5 z-50 hidden h-11 items-center gap-1.5 rounded-full pl-4 pr-1.5 lg:flex"
       >
-        <span
-          class="rounded-full transition-all duration-200"
-          :class="activeSection === chId ? 'h-2.5 w-2.5 scale-110' : 'h-1.5 w-1.5 opacity-45 group-hover:opacity-90'"
-          :style="{
-            backgroundColor:
-              activeSection === chId
-                ? ['#FF775C', '#0891B2', '#2563EB', '#059669', '#D97706', '#E11D48'][idx]
-                : headerTone === 'curtain' && theme === 'vibrant'
-                  ? '#FDFAF3'
-                  : '#13222E',
-          }"
-        />
-      </button>
-    </div>
+        <button
+          type="button"
+          class="mr-1 cursor-pointer font-didone text-sm font-medium tracking-tight transition-opacity hover:opacity-75"
+          style="color: var(--fg)"
+          @click="goTo('overview')"
+        >
+          NS<span class="italic" style="color: #E85A4F">.</span>
+        </button>
 
-    <!-- Mobile & Tablet Floating Bottom Dock Navbar (hidden on Desktop >= 1024px) -->
-    <div class="surface-paper pointer-events-none fixed inset-x-0 bottom-5 z-[75] flex justify-center px-3 lg:hidden">
+        <span class="h-3.5 w-px" style="background-color: var(--border)" />
+
+        <button
+          v-for="link in navSections"
+          :key="`pill-${link.id}`"
+          type="button"
+          class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 font-mono-tech text-[10.5px] font-medium uppercase tracking-wider transition-colors"
+          :style="{
+            backgroundColor: activeSection === link.id ? 'var(--fg)' : 'transparent',
+            color: activeSection === link.id ? 'var(--bg)' : 'var(--fg-muted)',
+          }"
+          @click="goTo(link.id)"
+        >
+          <span>{{ labelFor(link.id) }}</span>
+        </button>
+
+        <span class="h-3.5 w-px" style="background-color: var(--border)" />
+
+        <!-- Compact Locale + Theme controls (uniform h-8) -->
+        <button
+          type="button"
+          class="inline-flex h-8 cursor-pointer items-center justify-center rounded-full px-2.5 font-mono-tech text-[10.5px] font-semibold uppercase transition-colors hover:opacity-80"
+          style="color: var(--fg)"
+          @click="setLocale(locale === 'en' ? 'id' : 'en')"
+        >
+          {{ locale.toUpperCase() }}
+        </button>
+
+        <button
+          type="button"
+          :aria-label="theme === 'daylight' ? 'Switch to Obsidian Dark mode' : 'Switch to Gallery Light mode'"
+          class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full transition-colors hover:opacity-80"
+          style="background-color: var(--bg-subtle); color: var(--fg)"
+          @click="toggleTheme"
+        >
+          <Moon v-if="theme === 'daylight'" class="h-3.5 w-3.5" />
+          <Sun v-else class="h-3.5 w-3.5" style="color: #FBBF24" />
+        </button>
+      </nav>
+    </Transition>
+
+    <!-- Mobile & Tablet Floating Bottom Dock Navbar (hidden cleanly on Desktop >= 1024px) -->
+    <div class="pointer-events-none fixed inset-x-0 bottom-5 z-50 flex justify-center px-3 lg:hidden">
       <nav
         aria-label="Dock navigation"
-        class="glass-panel pointer-events-auto flex max-w-full items-end gap-2 rounded-full px-3.5 pt-2 pb-1.5 shadow-[0_14px_38px_rgba(19,34,46,0.18)] sm:gap-3 sm:px-4"
-        style="background-color: rgba(255, 255, 255, 0.92); border-color: rgba(19, 34, 46, 0.14)"
+        class="glass-dock pointer-events-auto flex max-w-full items-end gap-2 rounded-full px-3.5 pt-2 pb-1.5 sm:gap-3 sm:px-4"
         @mousemove="handleDockMove"
         @mouseleave="handleDockLeave"
       >
@@ -313,7 +313,7 @@ onUnmounted(() => {
           :key="item.id"
           :mouse-x="mouseX"
           :label="labelFor(item.id)"
-          :active="activeSection === item.id"
+          :active="activeSection === item.id || (item.id === 'overview' && activeSection === 'intro')"
           :accent-hex="item.colorHex"
           @select="goTo(item.id)"
         >

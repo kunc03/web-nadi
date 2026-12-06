@@ -66,13 +66,13 @@ const sizePx = useTransform(size, (val: number) => `${val.toFixed(1)}px`)
       <span
         class="absolute inset-0 rounded-full transition-colors"
         :style="{
-          backgroundColor: active ? accentHex || '#2563EB' : 'rgba(19, 34, 46, 0.05)',
-          border: active ? `1px solid ${accentHex || '#2563EB'}` : '1px solid rgba(19, 34, 46, 0.12)',
+          backgroundColor: active ? accentHex || '#2563EB' : 'var(--bg-subtle)',
+          border: active ? `1px solid ${accentHex || '#2563EB'}` : '1px solid var(--border)',
         }"
       />
       <span
         class="relative z-10 flex items-center justify-center"
-        :style="{ color: active ? '#ffffff' : '#13222E' }"
+        :style="{ color: active ? '#ffffff' : 'var(--fg)' }"
       >
         <slot />
       </span>

@@ -1,131 +1,291 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { ref, computed } from 'vue'
+import { motion, AnimatePresence } from 'motion-v'
+import { ArrowUp, ArrowUpRight, Copy, Check, Send, RotateCcw } from 'lucide-vue-next'
 import { nadiaProfile, projectsData, uiCopy } from '~/data/portfolio'
 import { usePortfolioState } from '~/composables/usePortfolioState'
 
-const { locale, scrollToChapter, expandedProjectId } = usePortfolioState()
+const { locale, scrollToSection, expandedProjectId } = usePortfolioState()
 const copy = computed(() => uiCopy[locale.value])
+
+const emailCopied = ref(false)
+const phoneCopied = ref(false)
+const formName = ref('')
+const formCompany = ref('')
+const formMessage = ref('')
+const sent = ref(false)
+
+const copyValue = async (val: string, kind: 'email' | 'phone') => {
+  try {
+    await navigator.clipboard.writeText(val)
+    if (kind === 'email') {
+      emailCopied.value = true
+      setTimeout(() => {
+        emailCopied.value = false
+      }, 2200)
+    } else {
+      phoneCopied.value = true
+      setTimeout(() => {
+        phoneCopied.value = false
+      }, 2200)
+    }
+  } catch {
+    // Ignore clipboard fallback
+  }
+}
+
+const sendEmail = () => {
+  const subject = encodeURIComponent(
+    `Portfolio Inquiry from ${formName.value.trim() || 'Recruiter'} (${formCompany.value.trim() || 'Team'})`,
+  )
+  const body = encodeURIComponent(
+    `Hi Nadia,\n\nName: ${formName.value.trim() || '-'}\nCompany/Team: ${formCompany.value.trim() || '-'}\n\nMessage:\n${formMessage.value.trim()}`,
+  )
+  window.location.href = `mailto:${nadiaProfile.email}?subject=${subject}&body=${body}`
+  sent.value = true
+}
+
+const resetForm = () => {
+  formName.value = ''
+  formCompany.value = ''
+  formMessage.value = ''
+  sent.value = false
+}
 </script>
 
 <template>
-  <!-- Static Bottom Footer (releases cleanly below pinned #story-track, matching thelonelypixel .ft) -->
-  <footer class="surface-paper relative border-t pt-8 pb-28 lg:pb-10" style="background-color: var(--bg); color: var(--fg); border-color: var(--border)">
-    <!-- Pixel-Dotted Mountain Horizon SVG Ridge (rendered strictly in preserved palette colors) -->
-    <div class="mx-auto max-w-[1340px] px-4 sm:px-7">
-      <div class="mb-8 overflow-hidden rounded-xl p-4" style="background-color: var(--bg-subtle); border: 1px solid var(--border)">
-        <svg viewBox="0 0 1200 130" fill="none" class="h-24 w-full sm:h-28" preserveAspectRatio="none" aria-hidden="true">
-          <path
-            d="M0 115 L140 72 L240 94 L410 38 L560 88 L730 28 L890 84 L1030 48 L1200 105"
-            stroke="#0891B2"
-            stroke-width="1.6"
-            stroke-dasharray="2 5"
-          />
-          <path
-            d="M0 122 L210 88 L350 104 L520 62 L690 98 L850 56 L1010 92 L1200 116"
-            stroke="#13222E"
-            stroke-opacity="0.35"
-            stroke-width="1.2"
-            stroke-dasharray="2 4"
-          />
-          <circle cx="410" cy="38" r="4" fill="#2563EB" />
-          <circle cx="730" cy="28" r="5" fill="#E85A4F" />
-          <circle cx="1030" cy="48" r="4" fill="#059669" />
-        </svg>
+  <!-- Full-Screen Architectural Ink-Wash Contact & Footer Finale (vandanar.design #contact pattern) -->
+  <footer
+    id="contact"
+    class="relative flex min-h-[85svh] w-full flex-col justify-between overflow-hidden hairline-t pt-12 pb-28 lg:pb-12"
+    style="background-color: var(--bg); color: var(--fg)"
+  >
+    <InkCanvasStage variant="footer" />
+
+    <!-- Top Strip: Wordmark & Back to Top Pill -->
+    <div class="container-gallery relative z-10 flex items-center justify-between gap-4">
+      <div class="flex flex-col leading-[1.06]">
+        <span class="text-xs font-semibold uppercase tracking-[0.14em]" style="color: var(--fg)">
+          Nadia Septiani
+        </span>
+        <span class="font-mono-tech text-[10px]" style="color: var(--fg-muted)">
+          PM · System Analyst · UX &amp; Data
+        </span>
       </div>
 
-      <!-- 4-Column Structured Sitemap (thelonelypixel .ft-mid grid) -->
-      <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-        <div>
-          <div class="editorial-label font-semibold" style="color: #0891B2">
-            {{ locale === 'en' ? 'Role Focus' : 'Fokus Peran' }}
-          </div>
-          <p class="font-editorial mt-2 text-base italic" style="color: var(--fg)">
-            Project Manager · System Analyst · UX Researcher · Data Analyst
-          </p>
-          <p class="mt-2 font-mono-tech text-[11px]" style="color: var(--fg-muted)">
-            {{ nadiaProfile.location }} · {{ nadiaProfile.university }}
-          </p>
-        </div>
+      <button
+        type="button"
+        class="pill-outline h-9 cursor-pointer px-4 font-mono-tech text-[10.5px] font-semibold uppercase tracking-wider"
+        @click="scrollToSection('overview')"
+      >
+        <span>Back to top</span>
+        <ArrowUp class="h-3.5 w-3.5" />
+      </button>
+    </div>
 
-        <div>
-          <div class="editorial-label font-semibold" style="color: #2563EB">
-            {{ locale === 'en' ? 'Chapters' : 'Navigasi' }}
-          </div>
-          <ul class="mt-2.5 space-y-1.5 text-sm">
-            <li>
-              <button type="button" class="cursor-pointer hover:underline" style="color: var(--fg-muted)" @click="scrollToChapter('overview')">
-                {{ copy.navItems[0]?.label }}
-              </button>
-            </li>
-            <li>
-              <button type="button" class="cursor-pointer hover:underline" style="color: var(--fg-muted)" @click="scrollToChapter('about')">
-                {{ copy.navItems[1]?.label }}
-              </button>
-            </li>
-            <li>
-              <button type="button" class="cursor-pointer hover:underline" style="color: var(--fg-muted)" @click="scrollToChapter('projects')">
-                {{ copy.navItems[2]?.label }}
-              </button>
-            </li>
-            <li>
-              <button type="button" class="cursor-pointer hover:underline" style="color: var(--fg-muted)" @click="scrollToChapter('skills')">
-                {{ copy.navItems[3]?.label }}
-              </button>
-            </li>
-            <li>
-              <button type="button" class="cursor-pointer hover:underline" style="color: var(--fg-muted)" @click="scrollToChapter('workflow')">
-                {{ copy.navItems[4]?.label }}
-              </button>
-            </li>
-          </ul>
-        </div>
+    <!-- Main Center Display & Dual Reach + Quick HRD Brief -->
+    <div class="container-gallery relative z-10 my-12">
+      <h2 class="text-[2.65rem] font-normal leading-[0.9] tracking-[-0.03em] sm:text-[5rem] lg:text-[6.8rem]">
+        <span class="block">{{ locale === 'en' ? 'LET’S' : 'MARI' }}</span>
+        <span class="font-didone block italic sm:ml-[14%]" style="color: var(--acc)">
+          {{ locale === 'en' ? 'CONNECT!' : 'TERHUBUNG!' }}
+        </span>
+      </h2>
 
-        <div>
-          <div class="editorial-label font-semibold" style="color: #059669">
-            {{ locale === 'en' ? 'Case Studies' : 'Studi Kasus' }}
+      <p class="mt-5 max-w-2xl text-sm leading-relaxed sm:text-base" style="color: var(--fg-muted)">
+        {{ copy.contactSubtitle }}
+      </p>
+
+      <div class="mt-10 grid items-start gap-10 lg:grid-cols-12">
+        <!-- Left (6 cols): vandanar.design Hairline Reach Rows (Uniform 32px h-8 Action Pills) -->
+        <div class="min-w-0 lg:col-span-6">
+          <div class="hairline-t">
+            <!-- Email Row -->
+            <div class="flex flex-wrap items-center justify-between gap-3 hairline-b py-4">
+              <div class="min-w-0">
+                <div class="font-mono-tech text-[10px] uppercase tracking-widest" style="color: var(--fg-faint)">
+                  Email
+                </div>
+                <a :href="`mailto:${nadiaProfile.email}`" class="mt-0.5 block break-all text-sm font-medium hover:underline sm:text-base" style="color: var(--fg)">
+                  {{ nadiaProfile.email }}
+                </a>
+              </div>
+              <div class="flex shrink-0 items-center gap-2">
+                <button
+                  type="button"
+                  class="pill-outline h-8 cursor-pointer px-3 font-mono-tech text-[10.5px] font-semibold leading-none uppercase"
+                  @click="copyValue(nadiaProfile.email, 'email')"
+                >
+                  <Check v-if="emailCopied" class="h-3 w-3" style="color: var(--emerald)" />
+                  <Copy v-else class="h-3 w-3" />
+                  <span>{{ emailCopied ? copy.copied : copy.copyEmail }}</span>
+                </button>
+                <a
+                  :href="`mailto:${nadiaProfile.email}`"
+                  class="pill-solid h-8 px-3 font-mono-tech text-[10.5px] font-semibold leading-none uppercase"
+                >
+                  <span>Mail</span>
+                  <ArrowUpRight class="h-3 w-3" />
+                </a>
+              </div>
+            </div>
+
+            <!-- Phone / WhatsApp Row -->
+            <div class="flex flex-wrap items-center justify-between gap-3 hairline-b py-4">
+              <div class="min-w-0">
+                <div class="font-mono-tech text-[10px] uppercase tracking-widest" style="color: var(--fg-faint)">
+                  Phone / WhatsApp
+                </div>
+                <a :href="nadiaProfile.phoneHref" class="mt-0.5 block text-sm font-medium hover:underline sm:text-base" style="color: var(--fg)">
+                  {{ nadiaProfile.phoneDisplay }}
+                </a>
+              </div>
+              <div class="flex shrink-0 items-center gap-2">
+                <button
+                  type="button"
+                  class="pill-outline h-8 cursor-pointer px-3 font-mono-tech text-[10.5px] font-semibold leading-none uppercase"
+                  @click="copyValue(nadiaProfile.phoneDisplay, 'phone')"
+                >
+                  <Check v-if="phoneCopied" class="h-3 w-3" style="color: var(--emerald)" />
+                  <Copy v-else class="h-3 w-3" />
+                  <span>{{ phoneCopied ? copy.copied : copy.copyPhone }}</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- LinkedIn Row -->
+            <div class="flex flex-wrap items-center justify-between gap-3 hairline-b py-4">
+              <div class="min-w-0">
+                <div class="font-mono-tech text-[10px] uppercase tracking-widest" style="color: var(--fg-faint)">
+                  LinkedIn
+                </div>
+                <a
+                  :href="nadiaProfile.linkedinUrl"
+                  target="_blank"
+                  rel="noopener"
+                  class="mt-0.5 block truncate text-sm font-medium hover:underline sm:text-base"
+                  style="color: var(--fg)"
+                >
+                  linkedin.com/in/{{ nadiaProfile.linkedinHandle }}
+                </a>
+              </div>
+              <a
+                :href="nadiaProfile.linkedinUrl"
+                target="_blank"
+                rel="noopener"
+                class="pill-outline h-8 px-3 font-mono-tech text-[10.5px] font-semibold leading-none uppercase"
+              >
+                <span>Open</span>
+                <ArrowUpRight class="h-3 w-3" />
+              </a>
+            </div>
           </div>
-          <ul class="mt-2.5 space-y-1.5 text-sm">
-            <li v-for="p in projectsData" :key="`ft-${p.id}`">
+
+          <!-- Quick Case Studies Links Row -->
+          <div class="mt-6">
+            <div class="mb-2.5 font-mono-tech text-[10px] uppercase tracking-widest" style="color: var(--fg-faint)">
+              {{ locale === 'en' ? 'Quick Jump to Case Studies' : 'Akses Cepat Studi Kasus' }}
+            </div>
+            <div class="flex flex-wrap gap-2">
               <button
+                v-for="p in projectsData"
+                :key="`ft-link-${p.id}`"
                 type="button"
-                class="cursor-pointer text-left hover:underline"
-                style="color: var(--fg-muted)"
+                class="pill-outline h-8 cursor-pointer px-3 font-mono-tech text-[10.5px]"
                 @click="expandedProjectId = p.id"
               >
-                {{ p.number }} · {{ p.title }}
+                <span :style="{ color: p.accentHex }">{{ p.number }}</span>
+                <span>{{ p.title }}</span>
               </button>
-            </li>
-          </ul>
+            </div>
+          </div>
         </div>
 
-        <div>
-          <div class="editorial-label font-semibold" style="color: #E11D48">
-            {{ locale === 'en' ? 'Direct Connect' : 'Kontak Langsung' }}
+        <!-- Right (6 cols): Direct Hiring / Interview Brief Form -->
+        <div class="min-w-0 lg:col-span-6">
+          <div class="card-surface rounded-2xl p-5 sm:p-6">
+            <div class="mb-4 flex items-center justify-between">
+              <span class="editorial-label font-semibold" style="color: var(--fg)">
+                {{ locale === 'en' ? 'Direct Hiring / Interview Brief' : 'Kirim Pesan Rekrutmen / Kolaborasi' }}
+              </span>
+              <span class="font-mono-tech text-[10px]" style="color: var(--emerald)">● Fast Reply</span>
+            </div>
+
+            <AnimatePresence mode="wait">
+              <motion.form
+                v-if="!sent"
+                key="nadia-brief-form"
+                :initial="{ opacity: 0, y: 4 }"
+                :animate="{ opacity: 1, y: 0 }"
+                :exit="{ opacity: 0, y: -4 }"
+                class="space-y-3"
+                @submit.prevent="sendEmail"
+              >
+                <div class="grid gap-3 sm:grid-cols-2">
+                  <input
+                    v-model="formName"
+                    type="text"
+                    required
+                    :placeholder="copy.formName"
+                    class="h-10 w-full rounded-xl px-3.5 text-sm focus:outline-none"
+                    style="background-color: var(--bg-subtle); border: 1px solid var(--border); color: var(--fg)"
+                  />
+                  <input
+                    v-model="formCompany"
+                    type="text"
+                    :placeholder="copy.formCompany"
+                    class="h-10 w-full rounded-xl px-3.5 text-sm focus:outline-none"
+                    style="background-color: var(--bg-subtle); border: 1px solid var(--border); color: var(--fg)"
+                  />
+                </div>
+                <textarea
+                  v-model="formMessage"
+                  rows="3"
+                  required
+                  :placeholder="copy.formMessage"
+                  class="w-full resize-none rounded-xl p-3.5 text-sm focus:outline-none"
+                  style="background-color: var(--bg-subtle); border: 1px solid var(--border); color: var(--fg)"
+                />
+                <button
+                  type="submit"
+                  class="pill-solid h-11 w-full cursor-pointer font-mono-tech text-xs font-semibold uppercase tracking-wider"
+                >
+                  <Send class="h-3.5 w-3.5" />
+                  <span>{{ copy.formSend }}</span>
+                </button>
+              </motion.form>
+
+              <motion.div
+                v-else
+                key="nadia-brief-sent"
+                :initial="{ opacity: 0, scale: 0.96 }"
+                :animate="{ opacity: 1, scale: 1 }"
+                class="rounded-xl p-5"
+                style="background-color: rgba(5, 150, 105, 0.1); border: 1px solid rgba(5, 150, 105, 0.35)"
+              >
+                <h3 class="font-editorial text-xl italic" style="color: var(--fg)">{{ copy.formSentTitle }}</h3>
+                <p class="mt-1.5 text-sm" style="color: var(--fg-muted)">{{ copy.formSentDesc }}</p>
+                <button
+                  type="button"
+                  class="pill-solid mt-4 h-9 cursor-pointer px-4 font-mono-tech text-[11px] font-semibold"
+                  @click="resetForm"
+                >
+                  <RotateCcw class="h-3.5 w-3.5" />
+                  <span>{{ copy.formReset }}</span>
+                </button>
+              </motion.div>
+            </AnimatePresence>
           </div>
-          <ul class="mt-2.5 space-y-2 text-xs font-mono-tech">
-            <li>
-              <a :href="`mailto:${nadiaProfile.email}`" class="wavy-link" style="color: #2563EB">
-                {{ nadiaProfile.email }}
-              </a>
-            </li>
-            <li>
-              <a :href="nadiaProfile.linkedinUrl" target="_blank" rel="noopener" class="wavy-link" style="color: #0891B2">
-                linkedin.com/in/{{ nadiaProfile.linkedinHandle }}
-              </a>
-            </li>
-            <li>
-              <a :href="nadiaProfile.phoneHref" class="wavy-link" style="color: #059669">
-                {{ nadiaProfile.phoneDisplay }}
-              </a>
-            </li>
-          </ul>
         </div>
       </div>
+    </div>
 
-      <div class="dot-rule-h mt-8" />
-      <div class="mt-4 flex flex-col items-center justify-between gap-2 text-xs sm:flex-row" style="color: var(--fg-muted)">
-        <span class="font-editorial italic">{{ copy.footerNote }}</span>
-        <span class="font-mono-tech text-[10.5px]">Semarang · ID</span>
+    <!-- Bottom Colophon (vandanar.design footer colophon) -->
+    <div class="container-gallery relative z-10 hairline-t pt-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 font-mono-tech text-[10.5px] uppercase tracking-wider" style="color: var(--fg-muted)">
+        <span>{{ nadiaProfile.location }} · {{ nadiaProfile.university }}</span>
+        <span class="hidden sm:inline">{{ copy.heroHint }}</span>
+        <span>&copy; 2026 Nadia Putri Septiani</span>
       </div>
     </div>
   </footer>

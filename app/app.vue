@@ -1,24 +1,27 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { MotionConfig } from 'motion-v'
 import { usePortfolioState } from '~/composables/usePortfolioState'
 
-const { initPreferences } = usePortfolioState()
+const { theme, motionEnabled, initPreferences } = usePortfolioState()
 initPreferences()
+
+const rootSurfaceClass = computed(() =>
+  theme.value === 'daylight' ? 'surface-paper' : 'surface-obsidian',
+)
 </script>
 
 <template>
-  <MotionConfig reduced-motion="user">
+  <MotionConfig :reduced-motion="motionEnabled ? 'user' : 'always'">
     <div
-      class="surface-paper relative min-h-screen w-full"
-      style="background-color: var(--surround); padding: var(--frame-inset); color: var(--fg)"
+      :class="rootSurfaceClass"
+      class="relative min-h-screen w-full transition-colors duration-300"
+      style="background-color: var(--bg); color: var(--fg)"
     >
-      <!-- Outer Fixed Viewport Bezel Frame Mask (thelonelypixel .framemask pattern) -->
-      <div class="tlp-framemask" aria-hidden="true" />
-
-      <!-- Top Header (Desktop Only) & Floating Dock (Mobile Only) -->
+      <!-- Dual-State Architectural Nav (Hero bar at top / Frosted Pill on scroll) & Mobile Bottom Dock -->
       <MotionDockNav />
 
-      <main class="relative rounded-[var(--frame-radius)]">
+      <main class="relative w-full">
         <NuxtPage />
       </main>
     </div>

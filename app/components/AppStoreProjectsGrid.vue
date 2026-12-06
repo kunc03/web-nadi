@@ -1,7 +1,18 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { motion, AnimatePresence } from 'motion-v'
-import { X, ArrowUpRight, CheckCircle2, ExternalLink, Layers, LayoutGrid, List, Orbit } from 'lucide-vue-next'
+import {
+  X,
+  ArrowUpRight,
+  ArrowRight,
+  CheckCircle2,
+  ExternalLink,
+  Layers,
+  LayoutGrid,
+  MonitorPlay,
+  ChevronLeft,
+  ChevronRight,
+} from 'lucide-vue-next'
 import {
   projectsData,
   uiCopy,
@@ -10,13 +21,11 @@ import {
 } from '~/data/portfolio'
 import { usePortfolioState } from '~/composables/usePortfolioState'
 
-const { locale, storyProgress, expandedProjectId } = usePortfolioState()
+const { locale, theme, workViewMode, expandedProjectId } = usePortfolioState()
 const copy = computed(() => uiCopy[locale.value])
 
 const activeCategory = ref<ProjectCategory>('all')
-// Desktop supports 3D Helical Sweep ('helix'), Gallery Grid ('cards'), and Index Ledger ('index')
-const localMode = ref<'helix' | 'cards' | 'index'>('helix')
-const manualHelixOffset = ref<number | null>(null)
+const spotlightIdx = ref(0)
 
 const categories: ProjectCategory[] = ['all', 'pm-systems', 'iot-mobile', 'data-ml']
 
@@ -25,42 +34,19 @@ const filteredCases = computed(() => {
   return projectsData.filter((p) => p.category === activeCategory.value)
 })
 
+const currentSpotlight = computed<ProjectCase>(
+  () => filteredCases.value[spotlightIdx.value] ?? filteredCases.value[0] ?? projectsData[0]!,
+)
+
 const expandedCase = computed<ProjectCase | null>(() => {
   if (!expandedProjectId.value) return null
   return projectsData.find((p) => p.id === expandedProjectId.value) ?? null
 })
 
-// Scroll-driven focal index inside Chapter 2 (0.37 -> 0.56)
-const helixFocus = computed(() => {
-  if (manualHelixOffset.value !== null) return manualHelixOffset.value
-  const normalized = (storyProgress.value - 0.37) / 0.17
-  const clamped = Math.max(0, Math.min(1, normalized))
-  return clamped * Math.max(0, filteredCases.value.length - 1)
-})
-
-const helixCardStyle = (idx: number) => {
-  const delta = idx - helixFocus.value
-  const absDelta = Math.abs(delta)
-  const x = delta * 230
-  const y = delta * -46
-  const rotY = Math.max(-42, Math.min(42, delta * -18))
-  const scale = Math.max(0.76, 1 - absDelta * 0.13)
-  const opacity = Math.max(0.2, 1 - absDelta * 0.34)
-  const blur = absDelta > 0.25 ? Math.min(2.5, absDelta * 1.4) : 0
-  return {
-    zIndex: Math.round(60 - absDelta * 15),
-    opacity,
-    filter: blur > 0 ? `blur(${blur.toFixed(1)}px) brightness(${Math.max(0.84, 1 - absDelta * 0.08).toFixed(2)})` : 'none',
-    transform: `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) perspective(1100px) rotateY(${rotY.toFixed(1)}deg) scale(${scale.toFixed(3)})`,
-  }
-}
-
-const handleHelixClick = (project: ProjectCase, idx: number) => {
-  if (Math.abs(idx - helixFocus.value) > 0.4) {
-    manualHelixOffset.value = idx
-    return
-  }
-  openCase(project)
+const stepSpotlight = (delta: number) => {
+  const len = filteredCases.value.length
+  if (len <= 1) return
+  spotlightIdx.value = (spotlightIdx.value + delta + len) % len
 }
 
 const openCase = (project: ProjectCase) => {
@@ -71,13 +57,8 @@ const closeModal = () => {
   expandedProjectId.value = null
 }
 
-const selectMode = (mode: 'helix' | 'cards' | 'index') => {
-  manualHelixOffset.value = null
-  localMode.value = mode
-}
-
 watch(activeCategory, () => {
-  manualHelixOffset.value = 0
+  spotlightIdx.value = 0
 })
 
 watch(expandedCase, (val) => {
@@ -98,304 +79,493 @@ onUnmounted(() => {
   window.removeEventListener('keydown', onKeyDown)
   if (import.meta.client) document.body.style.overflow = ''
 })
+
+// Data for Bespoke Live Preview Plates inside Spotlight & Cards
+const aqiRegions = [
+  { name: 'Kelapa Gading', pct: 98 },
+  { name: 'Bunderan HI', pct: 95 },
+  { name: 'Jagakarsa', pct: 92 },
+  { name: 'Lubang Buaya', pct: 90 },
+  { name: 'Kebon Jeruk', pct: 89 },
+]
+
+const pugoStages = ['SPL Submit', 'Supervisor Sign', 'HR Verification', 'Payroll Export']
+const svmFeatures = ['Glucose', 'BMI', 'Age', 'Insulin', 'Blood Pressure', 'Pedigree', 'Skin', 'Pregnancies']
 </script>
 
 <template>
-  <section id="projects" class="relative border-t py-14 lg:border-t-0 lg:pt-[74px] lg:pb-4" style="border-color: var(--border)">
-    <div class="mx-auto w-full max-w-[1340px] px-4 sm:px-7">
-      <!-- Top Rail: Section Marker + 3-Way Switcher (3D Sweep / Gallery / Index) -->
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2.5" style="border-color: var(--border)">
-        <span class="editorial-label font-semibold" style="color: #2563EB">
-          02 · {{ copy.projectsEyebrow }}
-        </span>
+  <section id="work" class="relative hairline-t py-20 sm:py-28" style="background-color: var(--bg)">
+    <div class="container-gallery">
+      <!-- Top Architectural Rail (vandanar.design SELECTED WORK 01 / 05 + Filters) -->
+      <div class="flex flex-col justify-between gap-5 hairline-b pb-6 lg:flex-row lg:items-end">
+        <div>
+          <div class="flex items-center gap-3">
+            <span class="h-px w-8" style="background-color: var(--border-strong)" />
+            <span class="editorial-label font-semibold" style="color: #2563EB">
+              {{ copy.projectsEyebrow }}
+            </span>
+            <span
+              class="rounded-full px-2.5 py-0.5 font-mono-tech text-[10px] font-semibold"
+              style="background-color: var(--bg-subtle); border: 1px solid var(--border); color: var(--fg)"
+            >
+              0{{ spotlightIdx + 1 }} / 0{{ filteredCases.length }}
+            </span>
+          </div>
+          <h2 class="mt-3 text-3xl font-normal tracking-tight sm:text-4xl lg:text-[2.75rem]" style="color: var(--fg)">
+            <span class="font-didone italic">{{ copy.projectsTitle }}</span>
+          </h2>
+          <p class="mt-2 max-w-2xl text-sm leading-relaxed sm:text-base" style="color: var(--fg-muted)">
+            {{ copy.projectsSubtitle }}
+          </p>
+        </div>
 
-        <div class="flex flex-wrap items-center gap-2">
-          <!-- Mode Toggle (Uniform 36px h-9) -->
+        <!-- Uniform 36px Category Filters + View Mode Switch -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button
+              v-for="cat in categories"
+              :key="cat"
+              type="button"
+              class="inline-flex h-9 cursor-pointer items-center gap-2 rounded-full px-3.5 font-mono-tech text-[11px] font-medium leading-none transition-colors"
+              :style="{
+                backgroundColor: activeCategory === cat ? 'var(--fg)' : 'transparent',
+                color: activeCategory === cat ? 'var(--bg)' : 'var(--fg-muted)',
+                border: `1px solid ${activeCategory === cat ? 'var(--fg)' : 'var(--border)'}`,
+              }"
+              @click="activeCategory = cat"
+            >
+              <span
+                v-if="activeCategory === cat"
+                class="h-1.5 w-1.5 rounded-full"
+                style="background-color: #2563EB"
+              />
+              <span>{{ copy.filterLabels[cat] }}</span>
+            </button>
+          </div>
+
           <div
-            class="inline-flex h-9 items-center rounded-lg p-1 font-mono-tech text-[11px] font-semibold"
+            class="hidden h-9 items-center rounded-full p-1 font-mono-tech text-[10.5px] font-semibold lg:inline-flex"
             style="background-color: var(--bg-subtle); border: 1px solid var(--border)"
           >
             <button
               type="button"
-              class="hidden h-full cursor-pointer items-center gap-1.5 rounded-md px-2.5 leading-none transition-colors lg:inline-flex"
+              class="inline-flex h-full cursor-pointer items-center gap-1.5 rounded-full px-3 leading-none transition-colors"
               :style="{
-                backgroundColor: localMode === 'helix' ? '#0891B2' : 'transparent',
-                color: localMode === 'helix' ? '#ffffff' : 'var(--fg-muted)',
+                backgroundColor: workViewMode === 'spotlight' ? 'var(--fg)' : 'transparent',
+                color: workViewMode === 'spotlight' ? 'var(--bg)' : 'var(--fg-muted)',
               }"
-              @click="selectMode('helix')"
+              @click="workViewMode = 'spotlight'"
             >
-              <Orbit class="h-3.5 w-3.5" />
-              <span>3D Helix</span>
+              <MonitorPlay class="h-3.5 w-3.5" />
+              <span>Spotlight</span>
             </button>
             <button
               type="button"
-              class="inline-flex h-full cursor-pointer items-center gap-1.5 rounded-md px-2.5 leading-none transition-colors"
+              class="inline-flex h-full cursor-pointer items-center gap-1.5 rounded-full px-3 leading-none transition-colors"
               :style="{
-                backgroundColor: localMode === 'cards' ? '#2563EB' : 'transparent',
-                color: localMode === 'cards' ? '#ffffff' : 'var(--fg-muted)',
+                backgroundColor: workViewMode === 'grid' ? 'var(--fg)' : 'transparent',
+                color: workViewMode === 'grid' ? 'var(--bg)' : 'var(--fg-muted)',
               }"
-              @click="selectMode('cards')"
+              @click="workViewMode = 'grid'"
             >
               <LayoutGrid class="h-3.5 w-3.5" />
-              <span>{{ locale === 'en' ? 'Gallery' : 'Galeri' }}</span>
-            </button>
-            <button
-              type="button"
-              class="inline-flex h-full cursor-pointer items-center gap-1.5 rounded-md px-2.5 leading-none transition-colors"
-              :style="{
-                backgroundColor: localMode === 'index' ? '#13222E' : 'transparent',
-                color: localMode === 'index' ? '#ffffff' : 'var(--fg-muted)',
-              }"
-              @click="selectMode('index')"
-            >
-              <List class="h-3.5 w-3.5" />
-              <span>{{ locale === 'en' ? 'Index' : 'Indeks' }}</span>
+              <span>{{ locale === 'en' ? 'Grid (5)' : 'Semua (5)' }}</span>
             </button>
           </div>
         </div>
       </div>
 
-      <!-- Heading & Category Filters (compact vertical cadence for Desktop Stage fit) -->
-      <div class="mt-3 flex flex-col justify-between gap-3 lg:flex-row lg:items-center">
-        <div class="max-w-xl">
-          <h2 class="font-didone text-2xl font-normal tracking-tight lg:text-[1.85rem]" style="color: var(--fg)">
-            <span class="italic">{{ copy.projectsTitle }}</span>
-          </h2>
-        </div>
+      <!-- DESKTOP MODE A (vandanar.design signature): Split Editorial Spotlight + 16:10 Live UI Mockup Stage -->
+      <div v-if="workViewMode === 'spotlight'" class="hidden lg:block">
+        <AnimatePresence mode="wait">
+          <motion.div
+            :key="`${currentSpotlight.id}-${locale}`"
+            :initial="{ opacity: 0, y: 10 }"
+            :animate="{ opacity: 1, y: 0 }"
+            :exit="{ opacity: 0, y: -10 }"
+            :transition="{ duration: 0.24 }"
+            class="grid items-center gap-10 py-10 lg:grid-cols-12"
+          >
+            <!-- Left Column (5 cols): Editorial Narrative, HRD KPIs & Outcomes -->
+            <div class="min-w-0 space-y-5 lg:col-span-5">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <span
+                  class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono-tech text-[10.5px] font-semibold text-white"
+                  :style="{ backgroundColor: currentSpotlight.accentHex }"
+                >
+                  <span>{{ currentSpotlight.number }}</span>
+                  <span>·</span>
+                  <span>{{ currentSpotlight.contextTag[locale] }}</span>
+                </span>
 
+                <span
+                  class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-mono-tech text-[10.5px] font-medium"
+                  style="background-color: var(--bg-subtle); border: 1px solid var(--border); color: var(--fg)"
+                >
+                  <span class="h-1.5 w-1.5 rounded-full" :style="{ backgroundColor: currentSpotlight.accentHex }" />
+                  <span>{{ currentSpotlight.impactBadge[locale] }}</span>
+                </span>
+              </div>
+
+              <div>
+                <h3 class="text-4xl font-normal leading-[0.98] tracking-[-0.025em]" style="color: var(--fg)">
+                  {{ currentSpotlight.title }}
+                </h3>
+                <p class="mt-2 font-mono-tech text-[11px] font-semibold" :style="{ color: currentSpotlight.accentHex }">
+                  {{ currentSpotlight.role[locale] }}
+                </p>
+              </div>
+
+              <p class="text-sm leading-[1.65]" style="color: var(--fg-muted)">
+                {{ currentSpotlight.overview[locale] }}
+              </p>
+
+              <!-- 2 Top HRD Highlights Preview -->
+              <ul class="space-y-1.5 hairline-t pt-3.5">
+                <li
+                  v-for="(item, hIdx) in currentSpotlight.highlights[locale].slice(0, 2)"
+                  :key="hIdx"
+                  class="flex items-start gap-2 text-xs leading-relaxed"
+                  style="color: var(--fg)"
+                >
+                  <CheckCircle2 class="mt-0.5 h-3.5 w-3.5 shrink-0" :style="{ color: currentSpotlight.accentHex }" />
+                  <span>{{ item }}</span>
+                </li>
+              </ul>
+
+              <!-- 3-Column Metrics Strip -->
+              <div class="grid grid-cols-3 gap-2.5">
+                <div
+                  v-for="m in currentSpotlight.metrics"
+                  :key="m.label.en"
+                  class="card-surface rounded-xl p-2.5"
+                >
+                  <div class="font-didone text-base font-medium leading-tight" :style="{ color: currentSpotlight.accentHex }">
+                    {{ m.value }}
+                  </div>
+                  <div class="mt-0.5 font-mono-tech text-[9.5px]" style="color: var(--fg-muted)">
+                    {{ m.label[locale] }}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Uniform 40px Actions -->
+              <div class="flex flex-wrap items-center gap-3 pt-1">
+                <button
+                  type="button"
+                  class="pill-solid h-10 cursor-pointer px-5 font-mono-tech text-[11px] font-semibold uppercase tracking-wider"
+                  @click="openCase(currentSpotlight)"
+                >
+                  <span>{{ copy.projectsHint }}</span>
+                  <ArrowRight class="h-3.5 w-3.5" />
+                </button>
+
+                <a
+                  v-if="currentSpotlight.externalUrl"
+                  :href="currentSpotlight.externalUrl"
+                  target="_blank"
+                  rel="noopener"
+                  class="pill-outline h-10 px-4 font-mono-tech text-[10.5px] font-semibold uppercase tracking-wider"
+                >
+                  <span>{{ currentSpotlight.externalLabel }}</span>
+                  <ExternalLink class="h-3.5 w-3.5" />
+                </a>
+
+                <div class="ml-auto flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    aria-label="Previous project"
+                    class="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full transition-colors hover:opacity-75"
+                    style="border: 1px solid var(--border); color: var(--fg)"
+                    @click="stepSpotlight(-1)"
+                  >
+                    <ChevronLeft class="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Next project"
+                    class="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full transition-colors hover:opacity-75"
+                    style="border: 1px solid var(--border); color: var(--fg)"
+                    @click="stepSpotlight(1)"
+                  >
+                    <ChevronRight class="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Column (7 cols): 16:10 Interactive Bespoke Preview Frame (vandanar.design media panel) -->
+            <div class="min-w-0 lg:col-span-7">
+              <div
+                role="button"
+                tabindex="0"
+                class="card-surface group relative aspect-[16/10] w-full cursor-pointer overflow-hidden rounded-2xl p-6 transition-all duration-300 hover:shadow-xl"
+                :style="{
+                  background: `radial-gradient(circle at 85% 15%, ${currentSpotlight.accentHex}1c, var(--bg-card) 68%)`,
+                }"
+                @click="openCase(currentSpotlight)"
+                @keydown.enter="openCase(currentSpotlight)"
+              >
+                <div class="flex h-full flex-col justify-between">
+                  <!-- Mockup Top Bar -->
+                  <div class="flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-2">
+                      <span class="h-2.5 w-2.5 rounded-full" style="background-color: #E85A4F" />
+                      <span class="h-2.5 w-2.5 rounded-full" style="background-color: #FBBF24" />
+                      <span class="h-2.5 w-2.5 rounded-full" style="background-color: #059669" />
+                      <span class="ml-2 font-mono-tech text-[11px] font-semibold" style="color: var(--fg-muted)">
+                        {{ currentSpotlight.subtitle[locale] }}
+                      </span>
+                    </div>
+                    <ArrowUpRight
+                      class="h-5 w-5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      :style="{ color: currentSpotlight.accentHex }"
+                    />
+                  </div>
+
+                  <!-- Bespoke Visual Artifact Per Project -->
+                  <div class="my-auto py-4">
+                    <!-- 01 PUGO SPL UI Flow -->
+                    <div v-if="currentSpotlight.preview === 'pugo'" class="space-y-4">
+                      <div class="grid grid-cols-4 gap-3">
+                        <div
+                          v-for="(st, sIdx) in pugoStages"
+                          :key="st"
+                          class="rounded-xl p-3.5"
+                          style="background-color: var(--bg-subtle); border: 1px solid var(--border)"
+                        >
+                          <div class="font-mono-tech text-[10px] font-bold" style="color: #2563EB">
+                            STAGE 0{{ sIdx + 1 }}
+                          </div>
+                          <div class="mt-1 text-sm font-semibold" style="color: var(--fg)">{{ st }}</div>
+                          <div class="mt-3 h-1.5 w-full overflow-hidden rounded-full" style="background-color: var(--border)">
+                            <div class="h-full rounded-full" :style="{ width: `${25 * (sIdx + 1)}%`, backgroundColor: '#2563EB' }" />
+                          </div>
+                        </div>
+                      </div>
+                      <div class="flex items-center justify-between rounded-xl px-4 py-3" style="background-color: var(--bg-subtle); border: 1px solid var(--border)">
+                        <span class="font-mono-tech text-xs" style="color: var(--fg)">PT. Pura Barutama Paper Mill 3 · Relational ERD + MySQL + Jira Kanban</span>
+                        <span class="rounded-full px-2.5 py-0.5 font-mono-tech text-[10px] font-semibold text-white" style="background-color: #059669">Zero Manual SPL Errors</span>
+                      </div>
+                    </div>
+
+                    <!-- 02 AquaSense IoT Telemetry -->
+                    <div v-else-if="currentSpotlight.preview === 'aquasense'" class="grid grid-cols-2 gap-4">
+                      <div class="rounded-xl p-4" style="background-color: var(--bg-subtle); border: 1px solid var(--border)">
+                        <div class="font-mono-tech text-[10px] uppercase" style="color: var(--fg-muted)">pH Sensor Readout</div>
+                        <div class="font-didone mt-1 text-4xl italic" style="color: #0891B2">7.2 <span class="text-lg not-italic">Normal</span></div>
+                        <div class="mt-3 h-2 w-full rounded-full" style="background-color: var(--border)">
+                          <div class="h-full w-3/4 rounded-full" style="background-color: #0891B2" />
+                        </div>
+                      </div>
+                      <div class="rounded-xl p-4" style="background-color: var(--bg-subtle); border: 1px solid var(--border)">
+                        <div class="font-mono-tech text-[10px] uppercase" style="color: var(--fg-muted)">Turbidity &amp; Level</div>
+                        <div class="font-didone mt-1 text-4xl italic" style="color: #059669">5 NTU · 75%</div>
+                        <div class="mt-3 font-mono-tech text-[11px]" style="color: var(--fg-muted)">
+                          Arduino Uno + ESP8266 WiFi → Cloud Sync
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- 03 BeautyBank Kotlin + Firebase -->
+                    <div v-else-if="currentSpotlight.preview === 'beautybank'" class="grid grid-cols-2 gap-4">
+                      <div class="rounded-xl p-4" style="background-color: var(--bg-subtle); border: 1px solid var(--border)">
+                        <div class="flex items-center justify-between">
+                          <span class="rounded px-2 py-0.5 font-mono-tech text-[10px] font-bold text-white" style="background-color: #E11D48">OUR PRODUCT</span>
+                          <span class="font-mono-tech text-[10px]" style="color: var(--emerald)">● Firebase Sync</span>
+                        </div>
+                        <div class="mt-3 text-lg font-semibold" style="color: var(--fg)">Serum &amp; Lip Tint Catalog</div>
+                        <div class="mt-2 flex items-center justify-between font-mono-tech text-xs" style="color: var(--fg-muted)">
+                          <span>Rp 62.100</span>
+                          <span class="rounded px-2 py-0.5" style="border: 1px solid var(--border)">− &nbsp;1&nbsp; +</span>
+                        </div>
+                      </div>
+                      <div class="flex flex-col justify-between rounded-xl p-4" style="background-color: var(--bg-subtle); border: 1px solid var(--border)">
+                        <div class="font-mono-tech text-[10px] uppercase" style="color: var(--fg-muted)">Architecture Stack</div>
+                        <div class="text-base font-medium" style="color: var(--fg)">Kotlin · Android Studio · Realtime JSON</div>
+                        <div class="font-mono-tech text-[11px]" style="color: #E11D48">Instant inventory mutation sync</div>
+                      </div>
+                    </div>
+
+                    <!-- 04 Jakarta AQI Random Forest -->
+                    <div v-else-if="currentSpotlight.preview === 'aqi'" class="space-y-3">
+                      <div
+                        v-for="reg in aqiRegions"
+                        :key="reg.name"
+                        class="flex items-center gap-3 font-mono-tech text-xs"
+                      >
+                        <span class="w-32 shrink-0" style="color: var(--fg)">{{ reg.name }}</span>
+                        <div class="h-2.5 flex-1 overflow-hidden rounded-full" style="background-color: var(--border)">
+                          <div class="h-full rounded-full" :style="{ width: `${reg.pct}%`, backgroundColor: '#059669' }" />
+                        </div>
+                        <span class="w-12 text-right font-semibold" style="color: #059669">{{ reg.pct }}%</span>
+                      </div>
+                    </div>
+
+                    <!-- 05 Predict Diabetes SVM -->
+                    <div v-else class="space-y-4">
+                      <div class="flex flex-wrap gap-2">
+                        <span
+                          v-for="feat in svmFeatures"
+                          :key="feat"
+                          class="rounded-full px-3 py-1 font-mono-tech text-[11px]"
+                          style="background-color: var(--bg-subtle); border: 1px solid var(--border); color: var(--fg)"
+                        >
+                          {{ feat }}
+                        </span>
+                      </div>
+                      <div class="flex items-center justify-between rounded-xl p-4" style="background-color: var(--bg-subtle); border: 1px solid var(--border)">
+                        <div>
+                          <div class="font-mono-tech text-[10px] uppercase" style="color: var(--fg-muted)">SVM Kernel Classification</div>
+                          <div class="font-didone text-2xl italic" style="color: #D97706">8 Clinical Determinants → Live Streamlit App</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Mockup Bottom Stack Strip -->
+                  <div class="flex flex-wrap items-center justify-between gap-2 hairline-t pt-4">
+                    <div class="flex flex-wrap gap-1.5">
+                      <span
+                        v-for="tech in currentSpotlight.stack"
+                        :key="tech"
+                        class="rounded-full px-2.5 py-0.5 font-mono-tech text-[10px]"
+                        style="background-color: var(--bg-subtle); color: var(--fg-muted); border: 1px solid var(--border)"
+                      >
+                        {{ tech }}
+                      </span>
+                    </div>
+                    <span class="font-mono-tech text-[10px] font-semibold uppercase tracking-wider" :style="{ color: currentSpotlight.accentHex }">
+                      Click to expand details &rarr;
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        </AnimatePresence>
+
+        <!-- Bottom Tabbed Hairline Index Bar (vandanar.design .w-index motif) -->
         <div
-          class="grid w-full shrink-0 grid-cols-2 gap-1 self-start rounded-lg p-1 sm:inline-flex sm:h-9 sm:w-auto sm:flex-nowrap sm:items-center"
-          style="background-color: var(--bg-card); border: 1px solid var(--border)"
+          class="grid gap-3 hairline-t pt-5"
+          :class="
+            filteredCases.length === 1
+              ? 'grid-cols-1 max-w-xs'
+              : filteredCases.length === 2
+                ? 'grid-cols-2 max-w-2xl'
+                : 'grid-cols-5'
+          "
         >
           <button
-            v-for="cat in categories"
-            :key="cat"
+            v-for="(p, pIdx) in filteredCases"
+            :key="`idx-tab-${p.id}`"
             type="button"
-            class="relative inline-flex h-8 min-w-0 shrink-0 cursor-pointer items-center justify-center rounded-md px-3 font-mono-tech text-[11px] font-semibold leading-none transition-colors sm:h-full sm:whitespace-nowrap sm:px-3.5"
-            :style="{ color: activeCategory === cat ? '#ffffff' : 'var(--fg-muted)' }"
-            @click="activeCategory = cat"
+            class="group relative cursor-pointer pt-3 text-left transition-opacity"
+            :class="spotlightIdx === pIdx ? 'opacity-100' : 'opacity-55 hover:opacity-90'"
+            @click="spotlightIdx = pIdx"
           >
-            <motion.span
-              v-if="activeCategory === cat"
-              layout-id="nadia-project-filter"
-              :transition="{ type: 'spring', stiffness: 420, damping: 32 }"
-              class="absolute inset-0 z-0 rounded-md"
-              style="background: linear-gradient(135deg, #2563EB, #0891B2)"
+            <span
+              class="absolute inset-x-0 top-0 h-[2px] transition-all duration-300"
+              :style="{
+                backgroundColor: p.accentHex,
+                transform: spotlightIdx === pIdx ? 'scaleX(1)' : 'scaleX(0)',
+                transformOrigin: 'left center',
+              }"
             />
-            <span class="relative z-10">{{ copy.filterLabels[cat] }}</span>
+            <div class="font-mono-tech text-[10px] font-bold" :style="{ color: p.accentHex }">
+              {{ p.number }} · {{ p.metrics[0]?.value }}
+            </div>
+            <div class="mt-0.5 truncate text-sm font-medium" style="color: var(--fg)">
+              {{ p.title }}
+            </div>
           </button>
         </div>
       </div>
 
-      <!-- MODE A (Desktop Default): 3D Diagonal Helical Scroll Sweep (thelonelypixel Chapter 2 pattern) -->
-      <div v-if="localMode === 'helix'" class="hidden lg:block">
-        <div class="relative mt-4 flex h-[395px] items-center justify-center overflow-hidden">
-          <!-- Dotted Helical Path Background SVG -->
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 1100 380"
-            fill="none"
-            class="pointer-events-none absolute inset-0 h-full w-full opacity-55"
-          >
-            <path
-              d="M-40 310 C 260 290, 420 205, 550 190 C 690 175, 860 95, 1140 70"
-              stroke="rgba(19, 34, 46, 0.28)"
-              stroke-width="1.3"
-              stroke-dasharray="3 6"
-            />
-          </svg>
-
-          <!-- Centered Editorial Highlight Behind/Beside Orbiting Cards -->
-          <div class="pointer-events-none absolute left-6 bottom-6 z-0 max-w-xs">
-            <span class="font-mono-tech text-[10px] font-semibold uppercase tracking-wider" style="color: #0891B2">
-              {{ locale === 'en' ? 'Scroll or click any card' : 'Gulir atau klik kartu' }}
-            </span>
-            <p class="font-editorial mt-1 text-xl italic" style="color: var(--fg)">
-              {{ locale === 'en' ? 'End-to-end delivery across 5 shipped case studies.' : 'Pengiriman end-to-end pada 5 studi kasus nyata.' }}
-            </p>
-          </div>
-
-          <!-- 3D Helical Card Stack -->
-          <div
-            v-for="(project, idx) in filteredCases"
-            :key="`helix-${project.id}`"
-            role="button"
-            tabindex="0"
-            class="card-surface absolute flex h-[320px] w-[320px] cursor-pointer flex-col justify-between rounded-xl p-5 shadow-xl transition-all duration-200 ease-out"
-            :style="helixCardStyle(idx)"
-            @click="handleHelixClick(project, idx)"
-            @keydown.enter="handleHelixClick(project, idx)"
-          >
-            <div>
-              <div class="flex min-w-0 items-center justify-between gap-2">
-                <span
-                  class="inline-flex h-6 min-w-0 items-center truncate rounded px-2 font-mono-tech text-[9.5px] font-bold leading-none text-white"
-                  :style="{ backgroundColor: project.accentHex }"
-                >
-                  {{ project.number }} · {{ project.contextTag[locale] }}
-                </span>
-                <ArrowUpRight class="h-4 w-4 shrink-0" :style="{ color: project.accentHex }" />
-              </div>
-
-              <div
-                class="mt-3 rounded-lg p-3"
-                :style="{ backgroundColor: `${project.accentHex}12`, border: `1px solid ${project.accentHex}28` }"
-              >
-                <div class="font-didone text-lg font-medium" :style="{ color: project.accentHex }">
-                  {{ project.metrics[0]?.value }}
-                </div>
-                <div class="font-mono-tech text-[10px]" style="color: var(--fg-muted)">
-                  {{ project.metrics[0]?.label[locale] }} · {{ project.metrics[1]?.value }}
-                </div>
-              </div>
-
-              <h3 class="font-editorial mt-3.5 text-xl font-medium leading-tight" style="color: var(--fg)">
-                {{ project.title }}
-              </h3>
-              <p class="mt-1 line-clamp-2 text-xs leading-relaxed" style="color: var(--fg-muted)">
-                {{ project.overview[locale] }}
-              </p>
-            </div>
-
-            <div class="flex items-center justify-between border-t pt-2.5" style="border-color: var(--border)">
-              <span class="font-mono-tech text-[10px]" style="color: var(--fg-muted)">
-                {{ project.stack.slice(0, 2).join(' · ') }}
-              </span>
-              <span class="font-mono-tech text-[10.5px] font-semibold" :style="{ color: project.accentHex }">
-                {{ copy.projectsHint }} &rarr;
-              </span>
-            </div>
-          </div>
-
-          <!-- Helical Dot Selector Controls -->
-          <div class="absolute bottom-3 right-6 z-50 flex items-center gap-1.5 rounded-full px-3 py-1.5" style="background-color: var(--bg-card); border: 1px solid var(--border)">
-            <button
-              v-for="(p, pIdx) in filteredCases"
-              :key="`hdot-${p.id}`"
-              type="button"
-              :aria-label="p.title"
-              class="h-2.5 cursor-pointer rounded-full transition-all"
-              :class="Math.round(helixFocus) === pIdx ? 'w-6' : 'w-2.5 opacity-40 hover:opacity-80'"
-              :style="{ backgroundColor: p.accentHex }"
-              @click="manualHelixOffset = pIdx"
-            />
-          </div>
-        </div>
-      </div>
-
-      <!-- MODE B: Colorful Bento Gallery Grid (Fits all 5 cards cleanly inside 1280x800 pinned stage) -->
+      <!-- MODE B (Desktop Grid Toggle OR Mobile < 1024px): Clean Uniform Architectural Cards (1px borders, uniform title heights) -->
       <div
-        v-if="localMode === 'cards' || localMode === 'helix'"
-        :class="localMode === 'helix' ? 'mt-3.5 grid gap-3.5 md:grid-cols-2 lg:hidden' : 'mt-3.5 grid gap-3.5 md:grid-cols-2 lg:grid-cols-3'"
+        :class="
+          workViewMode === 'grid'
+            ? 'mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3'
+            : 'mt-8 grid gap-5 md:grid-cols-2 lg:hidden'
+        "
       >
         <div
           v-for="project in filteredCases"
           :key="`card-${project.id}`"
           role="button"
           tabindex="0"
-          class="card-surface group flex h-full min-w-0 cursor-pointer flex-col justify-between overflow-hidden rounded-xl p-3.5 shadow-sm transition-shadow hover:shadow-xl"
+          class="card-surface group flex h-full min-w-0 cursor-pointer flex-col justify-between overflow-hidden rounded-2xl p-5 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg"
           @click="openCase(project)"
           @keydown.enter="openCase(project)"
         >
           <div>
-            <!-- Compact Telemetry Plate (Uniform 24px badge header) -->
+            <!-- 16:10 Mini Preview Plate -->
             <div
-              class="relative flex h-[74px] w-full flex-col justify-between overflow-hidden rounded-lg p-2.5"
+              class="relative flex h-28 w-full flex-col justify-between overflow-hidden rounded-xl p-3.5"
               :style="{
-                background: `linear-gradient(135deg, ${project.accentHex}1f, ${project.accentHex}08 75%)`,
-                border: `1px solid ${project.accentHex}29`,
+                background: `linear-gradient(135deg, ${project.accentHex}1c, var(--bg-subtle) 78%)`,
+                border: `1px solid ${project.accentHex}28`,
               }"
             >
               <div class="flex min-w-0 items-center justify-between gap-2">
                 <span
-                  class="inline-flex h-6 min-w-0 items-center truncate rounded px-2 font-mono-tech text-[9.5px] font-bold leading-none tracking-[-0.01em] text-white"
+                  class="inline-flex h-6 min-w-0 items-center truncate rounded-full px-2.5 font-mono-tech text-[10px] font-bold leading-none text-white"
                   :style="{ backgroundColor: project.accentHex }"
                 >
                   {{ project.number }} · {{ project.contextTag[locale] }}
                 </span>
-                <ArrowUpRight class="h-3.5 w-3.5 shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" :style="{ color: project.accentHex }" />
+                <ArrowUpRight
+                  class="h-4 w-4 shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  :style="{ color: project.accentHex }"
+                />
               </div>
 
-              <div class="flex items-baseline justify-between gap-2 rounded px-2 py-1" style="background-color: var(--bg-card); border: 1px solid var(--border)">
-                <span class="font-didone text-sm font-medium leading-none" :style="{ color: project.accentHex }">
+              <div
+                class="flex items-baseline justify-between gap-2 rounded-lg px-2.5 py-1.5"
+                style="background-color: var(--bg-card); border: 1px solid var(--border)"
+              >
+                <span class="font-didone text-base font-medium leading-none" :style="{ color: project.accentHex }">
                   {{ project.metrics[0]?.value }}
                 </span>
-                <span class="font-mono-tech text-[9.5px] leading-none" style="color: var(--fg-muted)">
+                <span class="font-mono-tech text-[10px] leading-none" style="color: var(--fg-muted)">
                   {{ project.metrics[1]?.value }}
                 </span>
               </div>
             </div>
 
-            <h3 class="font-editorial mt-2 flex min-h-[1.6rem] items-center text-[1.2rem] font-medium leading-[1.2]" style="color: var(--fg)">
+            <!-- Uniform Card Title Height + Role Height -->
+            <h3 class="mt-4 flex min-h-[2.75rem] items-start text-lg font-medium leading-[1.25]" style="color: var(--fg)">
               {{ project.title }}
             </h3>
-            <p class="mt-0.5 min-h-[1.95rem] font-mono-tech text-[10px] font-semibold leading-[1.38]" :style="{ color: project.accentHex }">
+            <p class="mt-1 min-h-[2.2rem] font-mono-tech text-[10.5px] font-semibold leading-snug" :style="{ color: project.accentHex }">
               {{ project.role[locale] }}
             </p>
-            <p class="mt-1 line-clamp-2 text-[11.5px] leading-[1.4]" style="color: var(--fg-muted)">
+            <p class="mt-2 line-clamp-3 text-xs leading-[1.55]" style="color: var(--fg-muted)">
               {{ project.overview[locale] }}
             </p>
           </div>
 
-          <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t pt-2" style="border-color: var(--border)">
+          <div class="mt-4 flex flex-wrap items-center justify-between gap-2 hairline-t pt-3">
             <div class="flex flex-wrap gap-1">
               <span
                 v-for="tech in project.stack.slice(0, 3)"
                 :key="tech"
-                class="rounded px-1.5 py-0.5 font-mono-tech text-[9px]"
+                class="rounded-full px-2 py-0.5 font-mono-tech text-[9.5px]"
                 style="background-color: var(--bg-subtle); color: var(--fg-muted); border: 1px solid var(--border)"
               >
                 {{ tech }}
               </span>
             </div>
-            <span class="font-mono-tech text-[10px] font-semibold" :style="{ color: project.accentHex }">
+            <span class="font-mono-tech text-[10.5px] font-semibold" :style="{ color: project.accentHex }">
               {{ copy.projectsHint }} &rarr;
             </span>
           </div>
         </div>
       </div>
-
-      <!-- MODE C: Ruled Index Ledger -->
-      <div v-else class="mt-6 border-t" style="border-color: var(--border)">
-        <button
-          v-for="project in filteredCases"
-          :key="`idx-${project.id}`"
-          type="button"
-          class="group flex w-full cursor-pointer flex-wrap items-center justify-between gap-4 border-b py-3.5 text-left transition-colors hover:bg-black/[0.02]"
-          style="border-color: var(--border)"
-          @click="openCase(project)"
-        >
-          <div class="flex min-w-0 items-center gap-3.5">
-            <span
-              class="flex h-7 w-7 shrink-0 items-center justify-center rounded font-mono-tech text-[11px] font-bold text-white"
-              :style="{ backgroundColor: project.accentHex }"
-            >
-              {{ project.number }}
-            </span>
-            <div class="min-w-0">
-              <div class="font-editorial text-xl leading-tight transition-all group-hover:italic" style="color: var(--fg)">
-                {{ project.title }}
-              </div>
-              <div class="mt-0.5 font-mono-tech text-[10.5px]" style="color: var(--fg-muted)">
-                {{ project.role[locale] }}
-              </div>
-            </div>
-          </div>
-
-          <div class="flex items-center gap-3">
-            <span
-              class="rounded-full px-2.5 py-0.5 font-mono-tech text-[10.5px] font-semibold"
-              :style="{ backgroundColor: `${project.accentHex}16`, color: project.accentHex }"
-            >
-              {{ project.metrics[0]?.value }}
-            </span>
-            <ArrowUpRight class="h-4 w-4" :style="{ color: project.accentHex }" />
-          </div>
-        </button>
-      </div>
     </div>
 
-    <!-- Global Accessible App-Store Case Study Modal (Above Viewport Frame Bezel) -->
+    <!-- Accessible Case Study Detail Modal (adapts cleanly to Light/Obsidian theme) -->
     <Teleport to="body">
       <AnimatePresence>
         <motion.div
@@ -413,7 +583,8 @@ onUnmounted(() => {
       <AnimatePresence>
         <div
           v-if="expandedCase"
-          class="surface-paper fixed inset-0 z-[930] flex items-center justify-center p-4 sm:p-6"
+          :class="theme === 'daylight' ? 'surface-paper' : 'surface-obsidian'"
+          class="fixed inset-0 z-[930] flex items-center justify-center p-4 sm:p-6"
           @click.self="closeModal"
         >
           <motion.div
@@ -426,22 +597,20 @@ onUnmounted(() => {
             aria-modal="true"
             class="card-surface relative flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl shadow-2xl"
           >
-            <!-- Cohesive Pastel Header Wash -->
             <div
-              class="flex shrink-0 items-start justify-between gap-4 border-b px-5 py-4 sm:px-8 sm:py-5"
+              class="flex shrink-0 items-start justify-between gap-4 hairline-b px-5 py-4 sm:px-8 sm:py-5"
               :style="{
-                borderColor: 'var(--border)',
-                background: `linear-gradient(135deg, ${expandedCase.accentHex}10, transparent 70%)`,
+                background: `linear-gradient(135deg, ${expandedCase.accentHex}14, transparent 70%)`,
               }"
             >
               <div class="min-w-0">
                 <span
-                  class="inline-block rounded px-2 py-0.5 font-mono-tech text-[11px] font-bold text-white"
+                  class="inline-block rounded-full px-2.5 py-0.5 font-mono-tech text-[10.5px] font-bold text-white"
                   :style="{ backgroundColor: expandedCase.accentHex }"
                 >
                   {{ expandedCase.number }} · {{ expandedCase.contextTag[locale] }}
                 </span>
-                <h3 class="font-editorial mt-2 text-2xl font-medium italic leading-tight sm:text-3xl" style="color: var(--fg)">
+                <h3 class="mt-2 text-2xl font-medium leading-tight sm:text-3xl" style="color: var(--fg)">
                   {{ expandedCase.title }}
                 </h3>
                 <p class="mt-1 text-xs font-medium sm:text-sm" style="color: var(--fg-muted)">
@@ -452,7 +621,7 @@ onUnmounted(() => {
               <button
                 type="button"
                 :aria-label="copy.modalClose"
-                class="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors hover:opacity-85"
+                class="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors hover:opacity-80"
                 style="background-color: var(--bg-subtle); border: 1px solid var(--border-strong); color: var(--fg)"
                 @click="closeModal"
               >
@@ -465,7 +634,7 @@ onUnmounted(() => {
                 <div
                   v-for="m in expandedCase.metrics"
                   :key="m.label.en"
-                  class="rounded-lg p-3 sm:p-3.5"
+                  class="rounded-xl p-3 sm:p-3.5"
                   :style="{ backgroundColor: `${expandedCase.accentHex}10`, border: `1px solid ${expandedCase.accentHex}30` }"
                 >
                   <div class="font-didone text-base font-medium sm:text-xl" :style="{ color: expandedCase.accentHex }">
@@ -515,7 +684,7 @@ onUnmounted(() => {
                   <span
                     v-for="s in expandedCase.stack"
                     :key="s"
-                    class="rounded-md px-3 py-1 font-mono-tech text-xs font-medium"
+                    class="rounded-full px-3 py-1 font-mono-tech text-xs font-medium"
                     style="background-color: var(--bg-subtle); border: 1px solid var(--border); color: var(--fg)"
                   >
                     {{ s }}
@@ -523,13 +692,12 @@ onUnmounted(() => {
                 </div>
               </div>
 
-              <div v-if="expandedCase.externalUrl" class="mt-7 flex justify-end border-t pt-5" style="border-color: var(--border)">
+              <div v-if="expandedCase.externalUrl" class="mt-7 flex justify-end hairline-t pt-5">
                 <a
                   :href="expandedCase.externalUrl"
                   target="_blank"
                   rel="noopener"
-                  class="wavy-link font-mono-tech text-xs font-semibold"
-                  :style="{ color: expandedCase.accentHex }"
+                  class="pill-outline h-9 px-4 font-mono-tech text-xs font-semibold"
                 >
                   <span>{{ copy.modalVisit }} ({{ expandedCase.externalLabel }})</span>
                   <ExternalLink class="h-3.5 w-3.5" />
