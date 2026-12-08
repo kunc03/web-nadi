@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 @theme {
-  --font-didone: "Bodoni Moda", Didot, "Bodoni 72", Georgia, serif;
-  --font-editorial: "EB Garamond", Garamond, "Adobe Garamond Pro", Georgia, serif;
+  --font-didone: "Fraunces", "Lora", Georgia, serif;
+  --font-editorial: "Lora", Georgia, serif;
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
@@ -134,10 +134,12 @@ body {
 
 .font-didone {
   font-family: var(--font-didone);
+  font-variant-numeric: lining-nums;
 }
 
 .font-editorial {
   font-family: var(--font-editorial);
+  font-variant-numeric: lining-nums;
 }
 
 .font-mono-tech {

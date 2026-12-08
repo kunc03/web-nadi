@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { motion } from 'motion-v'
-import { ArrowDown, ArrowRight, CheckSquare, MapPin } from 'lucide-vue-next'
+import { ArrowDown, ArrowRight, CheckSquare, Download, MapPin } from 'lucide-vue-next'
 import { usePortfolioState } from '~/composables/usePortfolioState'
 
 const {
@@ -9,6 +9,9 @@ const {
   locale,
   theme,
   motionEnabled,
+  cvHref,
+  cvDownloadName,
+  cvIsDirect,
   scrollToSection,
 } = usePortfolioState()
 const profile = computed(() => content.value.profile)
@@ -186,11 +189,11 @@ onUnmounted(() => {
               <span
                 class="mt-2.5 block text-[2rem] font-normal sm:mt-3 sm:ml-[8%] sm:text-[3.4rem] lg:ml-[10%] lg:text-[4.35rem]"
               >
-                <span class="font-editorial text-[0.68em] italic" style="color: var(--fg-muted)">
+                <span class="font-didone text-[0.68em] font-normal italic" style="color: var(--fg-muted)">
                   {{ locale === 'en' ? 'as ' : 'sebagai ' }}
                 </span>
                 <span
-                  class="font-didone italic transition-colors duration-300"
+                  class="font-didone font-medium italic transition-colors duration-300"
                   :style="{ color: currentRoleColor }"
                 >
                   {{ typedText }}
@@ -241,6 +244,18 @@ onUnmounted(() => {
             >
               <span>{{ copy.heroContact }}</span>
             </button>
+
+            <a
+              v-if="cvHref"
+              :href="cvHref"
+              :download="cvIsDirect ? cvDownloadName : undefined"
+              :target="cvIsDirect ? undefined : '_blank'"
+              :rel="cvIsDirect ? undefined : 'noopener noreferrer'"
+              class="pill-outline h-11 cursor-pointer px-5 font-mono-tech text-[11px] font-semibold uppercase tracking-wider"
+            >
+              <Download class="h-3.5 w-3.5" />
+              <span>{{ copy.heroDownloadCv }}</span>
+            </a>
           </motion.div>
         </div>
 

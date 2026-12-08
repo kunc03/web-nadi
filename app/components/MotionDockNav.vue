@@ -117,10 +117,10 @@ onUnmounted(() => {
           @click.prevent="goTo('overview')"
         >
           <span
-            class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md font-didone text-sm leading-none transition-transform duration-300 group-hover:scale-105"
+            class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md font-didone text-sm font-semibold leading-none transition-transform duration-300 group-hover:scale-105"
             style="background-color: var(--fg); color: var(--bg)"
           >
-            <span>N</span><span class="italic" style="color: #E85A4F">S</span>
+            <span>N</span><span style="color: #E85A4F">S</span>
           </span>
           <span class="flex min-w-0 flex-col leading-[1.06]">
             <span class="truncate text-xs font-semibold uppercase tracking-[0.14em]" style="color: var(--fg)">
@@ -250,11 +250,11 @@ onUnmounted(() => {
       >
         <button
           type="button"
-          class="mr-1 cursor-pointer font-didone text-sm font-medium tracking-tight transition-opacity hover:opacity-75"
+          class="mr-1 cursor-pointer font-didone text-sm font-semibold tracking-tight transition-opacity hover:opacity-75"
           style="color: var(--fg)"
           @click="goTo('overview')"
         >
-          NS<span class="italic" style="color: #E85A4F">.</span>
+          NS<span style="color: #E85A4F">.</span>
         </button>
 
         <span class="h-3.5 w-px" style="background-color: var(--border)" />

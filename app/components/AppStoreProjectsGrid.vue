@@ -99,7 +99,7 @@ onUnmounted(() => {
             </span>
           </div>
           <h2 class="mt-3 text-3xl font-normal tracking-tight sm:text-4xl lg:text-[2.75rem]" style="color: var(--fg)">
-            <span class="font-didone italic">{{ copy.projectsTitle }}</span>
+            <span class="font-didone font-medium italic">{{ copy.projectsTitle }}</span>
           </h2>
           <p class="mt-2 max-w-2xl text-sm leading-relaxed sm:text-base" style="color: var(--fg-muted)">
             {{ copy.projectsSubtitle }}
@@ -227,7 +227,7 @@ onUnmounted(() => {
                   :key="m.label.en"
                   class="card-surface rounded-xl p-2.5"
                 >
-                  <div class="font-didone text-base font-medium leading-tight" :style="{ color: currentSpotlight.accentHex }">
+                  <div class="font-didone text-base font-semibold leading-tight tabular-nums" :style="{ color: currentSpotlight.accentHex }">
                     {{ m.value }}
                   </div>
                   <div class="mt-0.5 font-mono-tech text-[9.5px]" style="color: var(--fg-muted)">
@@ -421,7 +421,7 @@ onUnmounted(() => {
                 class="flex items-baseline justify-between gap-2 rounded-lg px-2.5 py-1.5"
                 style="background-color: var(--bg-card); border: 1px solid var(--border)"
               >
-                <span class="font-didone text-base font-medium leading-none" :style="{ color: project.accentHex }">
+                <span class="font-didone text-base font-semibold leading-none tabular-nums" :style="{ color: project.accentHex }">
                   {{ project.metrics[0]?.value }}
                 </span>
                 <span class="font-mono-tech text-[10px] leading-none" style="color: var(--fg-muted)">
@@ -533,7 +533,7 @@ onUnmounted(() => {
                   class="rounded-xl p-3 sm:p-3.5"
                   :style="{ backgroundColor: `${expandedCase.accentHex}10`, border: `1px solid ${expandedCase.accentHex}30` }"
                 >
-                  <div class="font-didone text-base font-medium sm:text-xl" :style="{ color: expandedCase.accentHex }">
+                  <div class="font-didone text-base font-semibold tabular-nums sm:text-xl" :style="{ color: expandedCase.accentHex }">
                     {{ m.value }}
                   </div>
                   <div class="mt-0.5 font-mono-tech text-[10px]" style="color: var(--fg-muted)">
@@ -546,7 +546,7 @@ onUnmounted(() => {
                 <div class="editorial-label text-[10.5px]" :style="{ color: expandedCase.accentHex }">
                   {{ copy.modalRole }}
                 </div>
-                <div class="font-editorial mt-1 text-lg font-medium italic" style="color: var(--fg)">
+                <div class="font-editorial mt-1 text-lg font-semibold" style="color: var(--fg)">
                   {{ expandedCase.role[locale] }}
                 </div>
                 <p class="mt-3 text-sm leading-relaxed" style="color: var(--fg-muted)">

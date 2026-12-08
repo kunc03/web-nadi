@@ -43,6 +43,8 @@ export interface NadiaProfileData {
   linkedinHandle: string
   linkedinUrl: string
   portraitUrl: string
+  cvUrl: string
+  cvFileName: string
   rotatingRoles: {
     en: string[]
     id: string[]
@@ -56,6 +58,7 @@ export interface UiCopyData {
   topCta: string
   heroExplore: string
   heroContact: string
+  heroDownloadCv: string
   heroHint: string
   manifestoLead: string
   manifestoStats: { value: string; label: string }[]
@@ -189,6 +192,8 @@ export const nadiaProfile: NadiaProfileData = {
   linkedinHandle: 'nadiaaseptiani',
   linkedinUrl: 'https://www.linkedin.com/in/nadiaaseptiani',
   portraitUrl: '/images/nadia-portrait.png',
+  cvUrl: '',
+  cvFileName: '',
   rotatingRoles: {
     en: ['Project Manager', 'System Analyst', 'UX Researcher', 'Data Enthusiast'],
     id: ['Project Manager', 'System Analyst', 'UX Researcher', 'Data Enthusiast'],
@@ -221,6 +226,7 @@ export const uiCopy: Record<Locale, UiCopyData> = {
     topCta: 'Hire / Connect',
     heroExplore: 'Explore Selected Work',
     heroContact: 'Contact Nadia',
+    heroDownloadCv: 'Download CV',
     heroHint: 'Move cursor to stir ink · Click to drop a ripple',
     manifestoLead:
       'I bridge business goals, system ERDs, Agile Jira boards, and Python data analysis so cross-functional teams ship clear, reliable digital products.',
@@ -292,6 +298,7 @@ export const uiCopy: Record<Locale, UiCopyData> = {
     topCta: 'Hubungi',
     heroExplore: 'Lihat Studi Kasus',
     heroContact: 'Kontak Nadia',
+    heroDownloadCv: 'Unduh CV',
     heroHint: 'Gerakkan kursor untuk mengaduk tinta · Klik untuk efek riak',
     manifestoLead:
       'Saya menjembatani kebutuhan bisnis, rancangan ERD sistem, papan Jira Agile, dan analisis data Python agar tim lintas fungsi merilis produk yang tepat sasaran.',
@@ -892,6 +899,8 @@ export function normalizePortfolioBundle(input: unknown): PortfolioBundle {
     base.profile.linkedinHandle = typeof p.linkedinHandle === 'string' ? p.linkedinHandle : base.profile.linkedinHandle
     base.profile.linkedinUrl = typeof p.linkedinUrl === 'string' ? p.linkedinUrl : base.profile.linkedinUrl
     base.profile.portraitUrl = typeof p.portraitUrl === 'string' && p.portraitUrl.trim() ? p.portraitUrl : base.profile.portraitUrl
+    base.profile.cvUrl = typeof p.cvUrl === 'string' ? p.cvUrl.trim() : base.profile.cvUrl
+    base.profile.cvFileName = typeof p.cvFileName === 'string' ? p.cvFileName.trim() : base.profile.cvFileName
     base.profile.introBio = cleanBilingual(p.introBio, base.profile.introBio)
     if (p.rotatingRoles && typeof p.rotatingRoles === 'object') {
       if (Array.isArray(p.rotatingRoles.en) && p.rotatingRoles.en.length > 0) {
@@ -948,4 +957,48 @@ export function normalizePortfolioBundle(input: unknown): PortfolioBundle {
   }
 
   return base
+}
+
+export function getSafeCvHref(rawUrl: string | null | undefined): string {
+  const trimmed = (rawUrl ?? '').trim()
+  if (!trimmed) return ''
+  if (
+    trimmed.startsWith('https://') ||
+    trimmed.startsWith('http://') ||
+    trimmed.startsWith('/') ||
+    /^data:application\/pdf(?:;[a-z0-9=_-]+)*;base64,/i.test(trimmed)
+  ) {
+    return trimmed
+  }
+  return ''
+}
+
+export function getCvDownloadName(profile: Pick<NadiaProfileData, 'fullName' | 'cvFileName'>): string {
+  const custom = profile.cvFileName.trim()
+  if (custom) return custom
+  const slug = profile.fullName
+    .trim()
+    .replace(/[^a-zA-Z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+  return `${slug || 'Portfolio'}-CV.pdf`
+}
+
+export function isDirectCvFile(href: string): boolean {
+  return href.startsWith('data:') || href.startsWith('/')
+}
+
+export function getCvDisplayLabel(
+  profile: Pick<NadiaProfileData, 'fullName' | 'cvUrl' | 'cvFileName'>,
+  safeHref: string,
+): string {
+  const customName = profile.cvFileName.trim()
+  if (customName) return customName
+  if (safeHref.startsWith('data:')) return getCvDownloadName(profile)
+  try {
+    const parsed = new URL(safeHref, 'https://portfolio.local')
+    if (safeHref.startsWith('/')) return parsed.pathname
+    return `${parsed.hostname}${parsed.pathname === '/' ? '' : parsed.pathname}`
+  } catch {
+    return getCvDownloadName(profile)
+  }
 }

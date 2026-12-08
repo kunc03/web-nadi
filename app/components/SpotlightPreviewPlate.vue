@@ -72,8 +72,8 @@ const analyticsBars = [44, 70, 56, 92, 78]
   <div v-else-if="project.preview === 'aquasense'" class="grid grid-cols-2 gap-4">
     <div class="rounded-xl p-4" style="background-color: var(--bg-subtle); border: 1px solid var(--border)">
       <div class="font-mono-tech text-[10px] uppercase" style="color: var(--fg-muted)">pH Sensor Readout</div>
-      <div class="font-didone mt-1 text-4xl italic" style="color: #0891B2">
-        7.2 <span class="text-lg not-italic">Normal</span>
+      <div class="font-didone mt-1 text-3xl font-semibold tracking-tight tabular-nums sm:text-4xl" style="color: #0891B2">
+        7.2 <span class="text-lg font-medium">Normal</span>
       </div>
       <div class="mt-3 h-2 w-full rounded-full" style="background-color: var(--border)">
         <div class="h-full w-3/4 rounded-full" style="background-color: #0891B2" />
@@ -81,7 +81,7 @@ const analyticsBars = [44, 70, 56, 92, 78]
     </div>
     <div class="rounded-xl p-4" style="background-color: var(--bg-subtle); border: 1px solid var(--border)">
       <div class="font-mono-tech text-[10px] uppercase" style="color: var(--fg-muted)">Turbidity &amp; Level</div>
-      <div class="font-didone mt-1 text-4xl italic" style="color: #059669">5 NTU · 75%</div>
+      <div class="font-didone mt-1 text-3xl font-semibold tracking-tight tabular-nums sm:text-4xl" style="color: #059669">5 NTU · 75%</div>
       <div class="mt-3 font-mono-tech text-[11px]" style="color: var(--fg-muted)">
         Arduino Uno + ESP8266 WiFi → Cloud Sync
       </div>
@@ -145,7 +145,7 @@ const analyticsBars = [44, 70, 56, 92, 78]
     >
       <div>
         <div class="font-mono-tech text-[10px] uppercase" style="color: var(--fg-muted)">SVM Kernel Classification</div>
-        <div class="font-didone text-2xl italic" style="color: #D97706">
+        <div class="font-editorial text-xl font-semibold sm:text-2xl" style="color: #D97706">
           8 Clinical Determinants → Live Streamlit App
         </div>
       </div>
@@ -505,7 +505,7 @@ const analyticsBars = [44, 70, 56, 92, 78]
         <div class="font-mono-tech text-[10px] uppercase" style="color: var(--fg-muted)">
           {{ m.label[locale] }}
         </div>
-        <div class="font-didone mt-1.5 text-2xl italic" :style="{ color: project.accentHex }">
+        <div class="font-didone mt-1.5 text-2xl font-semibold tracking-tight tabular-nums" :style="{ color: project.accentHex }">
           {{ m.value }}
         </div>
       </div>

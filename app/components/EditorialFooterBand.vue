@@ -1,10 +1,19 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { motion, AnimatePresence } from 'motion-v'
-import { ArrowUp, ArrowUpRight, Copy, Check, Send, RotateCcw } from 'lucide-vue-next'
+import { ArrowUp, ArrowUpRight, Copy, Check, Download, Send, RotateCcw } from 'lucide-vue-next'
 import { usePortfolioState } from '~/composables/usePortfolioState'
 
-const { content, locale, scrollToSection, expandedProjectId } = usePortfolioState()
+const {
+  content,
+  locale,
+  cvHref,
+  cvDownloadName,
+  cvIsDirect,
+  cvDisplayLabel,
+  scrollToSection,
+  expandedProjectId,
+} = usePortfolioState()
 const profile = computed(() => content.value.profile)
 const projectsList = computed(() => content.value.projects)
 const copy = computed(() => content.value.uiCopy[locale.value])
@@ -88,7 +97,7 @@ const resetForm = () => {
     <div class="container-gallery relative z-10 my-12">
       <h2 class="text-[2.65rem] font-normal leading-[0.9] tracking-[-0.03em] sm:text-[5rem] lg:text-[6.8rem]">
         <span class="block">{{ locale === 'en' ? 'LET’S' : 'MARI' }}</span>
-        <span class="font-didone block italic sm:ml-[14%]" style="color: var(--acc)">
+        <span class="font-didone block font-medium italic sm:ml-[14%]" style="color: var(--acc)">
           {{ locale === 'en' ? 'CONNECT!' : 'TERHUBUNG!' }}
         </span>
       </h2>
@@ -180,6 +189,28 @@ const resetForm = () => {
                 <ArrowUpRight class="h-3 w-3" />
               </a>
             </div>
+
+            <!-- Optional CV Row (shown only when profile.cvUrl is filled) -->
+            <div v-if="cvHref" class="flex flex-wrap items-center justify-between gap-3 hairline-b py-4">
+              <div class="min-w-0">
+                <div class="font-mono-tech text-[10px] uppercase tracking-widest" style="color: var(--fg-faint)">
+                  Curriculum Vitae
+                </div>
+                <div class="mt-0.5 truncate text-sm font-medium sm:text-base" style="color: var(--fg)">
+                  {{ cvDisplayLabel }}
+                </div>
+              </div>
+              <a
+                :href="cvHref"
+                :download="cvIsDirect ? cvDownloadName : undefined"
+                :target="cvIsDirect ? undefined : '_blank'"
+                :rel="cvIsDirect ? undefined : 'noopener noreferrer'"
+                class="pill-outline h-8 px-3 font-mono-tech text-[10.5px] font-semibold leading-none uppercase"
+              >
+                <Download class="h-3 w-3" />
+                <span>{{ copy.heroDownloadCv }}</span>
+              </a>
+            </div>
           </div>
 
           <!-- Quick Case Studies Links Row -->
@@ -264,7 +295,7 @@ const resetForm = () => {
                 class="rounded-xl p-5"
                 style="background-color: rgba(5, 150, 105, 0.1); border: 1px solid rgba(5, 150, 105, 0.35)"
               >
-                <h3 class="font-editorial text-xl italic" style="color: var(--fg)">{{ copy.formSentTitle }}</h3>
+                <h3 class="font-editorial text-xl font-semibold" style="color: var(--fg)">{{ copy.formSentTitle }}</h3>
                 <p class="mt-1.5 text-sm" style="color: var(--fg-muted)">{{ copy.formSentDesc }}</p>
                 <button
                   type="button"

@@ -24,6 +24,9 @@ import {
 } from 'lucide-vue-next'
 import {
   deepClone,
+  getSafeCvHref,
+  getCvDownloadName,
+  isDirectCvFile,
   type PortfolioBundle,
   type ProjectCase,
   type ProjectCategory,
@@ -290,6 +293,51 @@ const handlePortraitUpload = (e: Event) => {
     img.src = String(reader.result)
   }
   reader.readAsDataURL(file)
+}
+
+const draftCvHref = computed(() => getSafeCvHref(draft.value.profile.cvUrl))
+const draftCvDownloadName = computed(() => getCvDownloadName(draft.value.profile))
+const draftCvIsDirect = computed(() => isDirectCvFile(draftCvHref.value))
+const draftCvHasInvalidUrl = computed(
+  () => draft.value.profile.cvUrl.trim().length > 0 && !draftCvHref.value,
+)
+
+const handleCvUpload = (e: Event) => {
+  const input = e.target as HTMLInputElement
+  const file = input.files?.[0]
+  if (!file) return
+
+  const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')
+  if (!isPdf) {
+    showToast('err', 'Format file harus PDF (.pdf).')
+    input.value = ''
+    return
+  }
+
+  if (file.size > 1_200_000) {
+    showToast(
+      'err',
+      'File PDF maksimal 1,2 MB untuk upload langsung. Untuk file lebih besar, masukkan URL Google Drive / PDF.',
+    )
+    input.value = ''
+    return
+  }
+
+  const reader = new FileReader()
+  reader.onload = () => {
+    draft.value.profile.cvUrl = String(reader.result)
+    draft.value.profile.cvFileName = file.name
+    markDirty()
+    showToast('ok', 'File CV siap. Klik "Simpan Perubahan" untuk menerapkan.')
+    input.value = ''
+  }
+  reader.readAsDataURL(file)
+}
+
+const clearCv = () => {
+  draft.value.profile.cvUrl = ''
+  draft.value.profile.cvFileName = ''
+  markDirty()
 }
 
 // Rotating Roles Helpers
@@ -813,8 +861,8 @@ onMounted(() => {
           </div>
         </div>
 
-        <!-- Compact & Simple Portrait Editor Sidebar (all controls visible without scrolling) -->
-        <div class="lg:col-span-4">
+        <!-- Compact & Simple Portrait + CV Editor Sidebar -->
+        <div class="space-y-5 lg:col-span-4">
           <div class="card-surface rounded-2xl p-5">
             <div class="flex items-center justify-between gap-2">
               <h2 class="text-base font-semibold">Foto Profil Hero</h2>
@@ -860,6 +908,89 @@ onMounted(() => {
                 style="background-color: var(--bg-subtle); border: 1px solid var(--border)"
                 @input="markDirty"
               />
+            </div>
+          </div>
+
+          <div class="card-surface rounded-2xl p-5">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-base font-semibold">CV / Resume (Opsional)</h2>
+              <span
+                class="rounded-full px-2 py-0.5 font-mono-tech text-[10px] font-semibold"
+                :style="{
+                  backgroundColor: draftCvHref ? 'rgba(5,150,105,0.12)' : 'var(--bg-subtle)',
+                  color: draftCvHref ? 'var(--emerald)' : 'var(--fg-muted)',
+                  border: `1px solid ${draftCvHref ? 'rgba(5,150,105,0.35)' : 'var(--border)'}`,
+                }"
+              >
+                {{ draftCvHref ? 'Tampil' : 'Kosong' }}
+              </span>
+            </div>
+
+            <p class="mt-2 text-xs leading-relaxed" style="color: var(--fg-muted)">
+              Tombol Download CV otomatis tampil di Hero, Tentang, dan Kontak hanya jika URL atau file PDF di bawah diisi.
+            </p>
+
+            <div class="mt-4 flex flex-wrap gap-2">
+              <label class="pill-solid flex h-9 flex-1 cursor-pointer items-center justify-center gap-1.5 px-3 font-mono-tech text-[10.5px] font-semibold uppercase">
+                <Upload class="h-3.5 w-3.5" />
+                <span>Upload PDF</span>
+                <input type="file" accept="application/pdf,.pdf" class="hidden" @change="handleCvUpload" />
+              </label>
+
+              <button
+                v-if="draft.profile.cvUrl.trim()"
+                type="button"
+                class="pill-outline h-9 cursor-pointer px-3 font-mono-tech text-[10.5px] font-semibold uppercase"
+                @click="clearCv"
+              >
+                <Trash2 class="h-3.5 w-3.5 text-rose-500" />
+                <span>Kosongkan</span>
+              </button>
+            </div>
+
+            <div class="mt-4 space-y-3">
+              <div>
+                <label class="mb-1 block font-mono-tech text-[10px] uppercase" style="color: var(--fg-muted)">
+                  URL CV (Google Drive / PDF Link)
+                </label>
+                <input
+                  v-model="draft.profile.cvUrl"
+                  type="text"
+                  placeholder="https://drive.google.com/... atau /cv.pdf"
+                  class="h-9 w-full rounded-xl px-3 font-mono-tech text-xs"
+                  style="background-color: var(--bg-subtle); border: 1px solid var(--border)"
+                  @input="markDirty"
+                />
+                <p v-if="draftCvHasInvalidUrl" class="mt-1 text-[11px] text-rose-500">
+                  URL harus diawali https://, http://, /, atau upload file PDF.
+                </p>
+              </div>
+
+              <div>
+                <label class="mb-1 block font-mono-tech text-[10px] uppercase" style="color: var(--fg-muted)">
+                  Nama File / Label CV (Opsional)
+                </label>
+                <input
+                  v-model="draft.profile.cvFileName"
+                  type="text"
+                  placeholder="Nadia-Putri-Septiani-CV.pdf"
+                  class="h-9 w-full rounded-xl px-3 font-mono-tech text-xs"
+                  style="background-color: var(--bg-subtle); border: 1px solid var(--border)"
+                  @input="markDirty"
+                />
+              </div>
+
+              <a
+                v-if="draftCvHref"
+                :href="draftCvHref"
+                :download="draftCvIsDirect ? draftCvDownloadName : undefined"
+                :target="draftCvIsDirect ? undefined : '_blank'"
+                :rel="draftCvIsDirect ? undefined : 'noopener noreferrer'"
+                class="pill-outline flex h-9 w-full items-center justify-center gap-1.5 font-mono-tech text-[10.5px] font-semibold uppercase"
+              >
+                <Download class="h-3.5 w-3.5" />
+                <span>Uji Unduh / Buka CV</span>
+              </a>
             </div>
           </div>
         </div>

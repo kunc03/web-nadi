@@ -483,7 +483,7 @@ onUnmounted(() => {
         <!-- Right (6 cols): Live-Synced Modern HRD Role Alignment Blueprint -->
         <div class="min-w-0 space-y-6 lg:col-span-6">
           <div>
-            <h2 class="font-didone text-3xl font-normal italic leading-[1.1] tracking-tight sm:text-4xl" style="color: var(--fg)">
+            <h2 class="font-didone text-3xl font-medium italic leading-[1.1] tracking-tight sm:text-4xl" style="color: var(--fg)">
               {{ copy.skillsTitle }}
             </h2>
             <p class="mt-3 text-sm leading-relaxed sm:text-base" style="color: var(--fg-muted)">

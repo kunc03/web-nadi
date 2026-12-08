@@ -88,7 +88,7 @@ onUnmounted(() => {
             class="space-y-1.5"
           >
             <div
-              class="font-didone text-3xl font-normal italic sm:text-4xl"
+              class="font-didone text-3xl font-semibold tracking-[-0.02em] tabular-nums sm:text-4xl"
               :style="{ color: ['#2563EB', '#059669', '#E85A4F', '#0891B2'][sIdx % 4] }"
             >
               {{ stat.value }}

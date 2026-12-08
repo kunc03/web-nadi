@@ -1,9 +1,17 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { ArrowUpRight, Copy, Check, ArrowRight } from 'lucide-vue-next'
+import { ArrowUpRight, Copy, Check, ArrowRight, Download } from 'lucide-vue-next'
 import { usePortfolioState } from '~/composables/usePortfolioState'
 
-const { content, locale, motionEnabled, scrollToSection } = usePortfolioState()
+const {
+  content,
+  locale,
+  motionEnabled,
+  cvHref,
+  cvDownloadName,
+  cvIsDirect,
+  scrollToSection,
+} = usePortfolioState()
 const profile = computed(() => content.value.profile)
 const copy = computed(() => content.value.uiCopy[locale.value])
 const experienceList = computed(() => content.value.experienceLedger)
@@ -47,7 +55,7 @@ const copyEmail = async () => {
             style="color: var(--fg)"
           >
             <span>{{ item }}</span>
-            <span class="font-didone italic" style="color: var(--acc)">•</span>
+            <span class="font-didone font-semibold" style="color: var(--acc)">•</span>
           </span>
         </template>
       </div>
@@ -73,7 +81,7 @@ const copyEmail = async () => {
         <div class="mt-10 grid items-start gap-10 lg:mt-12 lg:grid-cols-12">
           <!-- Left 6 cols: Narrative & Pill CTAs -->
           <div class="space-y-6 lg:col-span-6">
-            <h2 class="font-didone text-3xl font-normal italic leading-[1.12] sm:text-4xl" style="color: var(--fg)">
+            <h2 class="font-didone text-3xl font-medium italic leading-[1.12] sm:text-4xl" style="color: var(--fg)">
               {{ copy.aboutHeading }}
             </h2>
             <p class="text-base leading-[1.7] sm:text-[1.06rem]" style="color: var(--fg-muted)">
@@ -102,6 +110,18 @@ const copyEmail = async () => {
               >
                 <span>LinkedIn</span>
                 <ArrowUpRight class="h-3.5 w-3.5" />
+              </a>
+
+              <a
+                v-if="cvHref"
+                :href="cvHref"
+                :download="cvIsDirect ? cvDownloadName : undefined"
+                :target="cvIsDirect ? undefined : '_blank'"
+                :rel="cvIsDirect ? undefined : 'noopener noreferrer'"
+                class="pill-outline h-10 cursor-pointer px-5 font-mono-tech text-[11px] font-semibold uppercase tracking-wider"
+              >
+                <Download class="h-3.5 w-3.5" />
+                <span>{{ copy.heroDownloadCv }}</span>
               </a>
 
               <button

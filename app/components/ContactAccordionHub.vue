@@ -28,7 +28,7 @@ const toggleFaq = (id: string) => {
               04 · {{ copy.faqEyebrow }}
             </span>
           </div>
-          <h2 class="mt-3 font-didone text-3xl font-normal italic leading-[1.12] tracking-tight sm:text-4xl" style="color: var(--fg)">
+          <h2 class="mt-3 font-didone text-3xl font-medium italic leading-[1.12] tracking-tight sm:text-4xl" style="color: var(--fg)">
             {{ copy.faqTitle }}
           </h2>
           <p class="mt-3 text-sm leading-relaxed sm:text-base" style="color: var(--fg-muted)">

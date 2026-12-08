@@ -1,7 +1,12 @@
+import { computed } from 'vue'
 import { useState, onMounted, refreshNuxtData } from '#imports'
 import {
   createDefaultPortfolioBundle,
   normalizePortfolioBundle,
+  getSafeCvHref,
+  getCvDownloadName,
+  isDirectCvFile,
+  getCvDisplayLabel,
   type Locale,
   type Theme,
   type WorkViewMode,
@@ -37,6 +42,11 @@ export function usePortfolioState() {
   const storyProgress = useState<number>('nadia-story-progress', () => 0)
   const workViewMode = useState<WorkViewMode>('nadia-work-view', () => content.value.settings.defaultWorkView)
   const expandedProjectId = useState<string | null>('nadia-expanded-project-id', () => null)
+
+  const cvHref = computed(() => getSafeCvHref(content.value.profile.cvUrl))
+  const cvDownloadName = computed(() => getCvDownloadName(content.value.profile))
+  const cvIsDirect = computed(() => isDirectCvFile(cvHref.value))
+  const cvDisplayLabel = computed(() => getCvDisplayLabel(content.value.profile, cvHref.value))
 
   const applyPortfolioResponse = (payload: { content?: unknown; meta?: Partial<CmsMetaState> } | null | undefined) => {
     if (!payload) return
@@ -138,6 +148,10 @@ export function usePortfolioState() {
     storyProgress,
     workViewMode,
     expandedProjectId,
+    cvHref,
+    cvDownloadName,
+    cvIsDirect,
+    cvDisplayLabel,
     toggleTheme,
     toggleMotion,
     setLocale,

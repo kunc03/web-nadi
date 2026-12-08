@@ -14,7 +14,7 @@ export default defineEventHandler(async (event) => {
   if (serializedLen > 2_500_000) {
     throw createError({
       statusCode: 413,
-      statusMessage: 'Payload too large (keep images under 400KB or use URL).',
+      statusMessage: 'Payload too large (keep uploaded images/PDF compact or use an external URL).',
     })
   }
 

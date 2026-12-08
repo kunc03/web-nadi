@@ -56,7 +56,7 @@ const onPointerUp = () => {
             {{ copy.workflowEyebrow }}
           </span>
         </div>
-        <h3 class="mt-3 font-didone text-3xl font-normal italic tracking-tight sm:text-4xl" style="color: var(--fg)">
+        <h3 class="mt-3 font-didone text-3xl font-medium italic tracking-tight sm:text-4xl" style="color: var(--fg)">
           {{ copy.workflowTitle }}
         </h3>
       </div>
@@ -185,7 +185,7 @@ const onPointerUp = () => {
             class="grid gap-4 lg:grid-cols-12 lg:items-center"
           >
             <div class="min-w-0 lg:col-span-7">
-              <div class="flex items-center gap-2 font-editorial text-xl italic" style="color: var(--fg)">
+              <div class="flex items-center gap-2 font-editorial text-xl font-semibold" style="color: var(--fg)">
                 <span>{{ currentStep.title[locale] }}</span>
                 <ArrowRight class="h-4 w-4" :style="{ color: currentStageColor }" />
               </div>
