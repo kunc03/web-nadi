@@ -81,7 +81,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <section id="work" class="relative hairline-t py-20 sm:py-28" style="background-color: var(--bg)">
+  <section id="work" class="relative hairline-t py-20 sm:py-28">
     <div class="container-gallery">
       <!-- Top Architectural Rail (vandanar.design SELECTED WORK 01 / 05 + Filters) -->
       <div class="flex flex-col justify-between gap-5 hairline-b pb-6 lg:flex-row lg:items-end">

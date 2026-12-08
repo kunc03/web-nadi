@@ -36,10 +36,13 @@ const rootSurfaceClass = computed(() =>
       class="relative min-h-screen w-full transition-colors duration-300"
       style="background-color: var(--bg); color: var(--fg)"
     >
+      <!-- Global Architectural Ink Droplet & Ripple Canvas across all sections -->
+      <InkCanvasStage v-if="!isAdminRoute" />
+
       <!-- Dual-State Architectural Nav (hidden on /admin workspace) -->
       <MotionDockNav v-if="!isAdminRoute" />
 
-      <main class="relative w-full">
+      <main class="relative z-10 w-full">
         <NuxtPage />
       </main>
     </div>

@@ -17,7 +17,7 @@ const toggleFaq = (id: string) => {
 </script>
 
 <template>
-  <section id="faq" class="relative hairline-t py-20 sm:py-24" style="background-color: var(--bg)">
+  <section id="faq" class="relative hairline-t py-20 sm:py-24">
     <div class="container-gallery">
       <div class="grid gap-10 lg:grid-cols-12">
         <!-- Left 4 cols: Section Title -->

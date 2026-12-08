@@ -41,7 +41,6 @@ const copyEmail = async () => {
     <!-- Full-Bleed Architectural Marquee Band (vandanar.design .band motif) -->
     <div
       class="relative overflow-hidden hairline-t hairline-b py-6 sm:py-8"
-      style="background-color: var(--bg)"
     >
       <div
         class="flex w-max items-center gap-10"
@@ -62,7 +61,7 @@ const copyEmail = async () => {
     </div>
 
     <!-- #about Architectural Bio + Track Record Ledger (Profile Picture is strictly inside Hero Intro) -->
-    <section id="about" class="relative py-20 sm:py-28" style="background-color: var(--bg)">
+    <section id="about" class="relative py-20 sm:py-28">
       <div class="container-gallery">
         <!-- Section Label -->
         <div class="flex items-center justify-between gap-3 hairline-b pb-5">

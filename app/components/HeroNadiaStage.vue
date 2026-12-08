@@ -116,9 +116,6 @@ onUnmounted(() => {
     id="overview"
     class="relative flex min-h-[calc(100svh-4rem)] w-full flex-col justify-between overflow-hidden pt-6 pb-20 sm:pb-16 lg:min-h-[100svh] lg:pt-28 lg:pb-12"
   >
-    <!-- Interactive Ink Wash Background (vandanar.design fluid stage atmosphere) -->
-    <InkCanvasStage variant="hero" />
-
     <!-- Hero Central Architectural Statement (Profile Picture Placed Right of Name in Intro; Zero Projects) -->
     <div class="container-gallery relative z-10 my-auto flex flex-col">
       <div class="grid items-center gap-8 lg:grid-cols-12 lg:gap-10">

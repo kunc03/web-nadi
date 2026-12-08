@@ -244,7 +244,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <section id="playground" class="relative hairline-t py-20 sm:py-28" style="background-color: var(--bg)">
+  <section id="playground" class="relative hairline-t py-20 sm:py-28">
     <div class="container-gallery">
       <!-- Top Architectural Rail -->
       <div class="flex flex-wrap items-center justify-between gap-3 hairline-b pb-5">

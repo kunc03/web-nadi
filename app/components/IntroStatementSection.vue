@@ -43,7 +43,6 @@ onUnmounted(() => {
     id="intro"
     ref="sectionRef"
     class="relative hairline-t lg:min-h-[145vh]"
-    style="background-color: var(--bg)"
   >
     <div class="flex flex-col justify-center py-20 lg:sticky lg:top-0 lg:min-h-screen lg:py-16">
       <div class="container-gallery">

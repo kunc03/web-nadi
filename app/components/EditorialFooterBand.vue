@@ -68,9 +68,8 @@ const resetForm = () => {
   <footer
     id="contact"
     class="relative flex min-h-[85svh] w-full flex-col justify-between overflow-hidden hairline-t pt-12 pb-28 lg:pb-12"
-    style="background-color: var(--bg); color: var(--fg)"
+    style="color: var(--fg)"
   >
-    <InkCanvasStage variant="footer" />
 
     <!-- Top Strip: Wordmark & Back to Top Pill -->
     <div class="container-gallery relative z-10 flex items-center justify-between gap-4">
