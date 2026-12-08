@@ -17,11 +17,9 @@ const {
   content,
   locale,
   theme,
-  motionEnabled,
   activeSection,
   isScrolledPastHero,
   toggleTheme,
-  toggleMotion,
   setLocale,
   scrollToSection,
 } = usePortfolioState()
@@ -153,27 +151,6 @@ onUnmounted(() => {
 
         <!-- Uniform 32px Controls -->
         <div class="flex shrink-0 items-center gap-2">
-          <!-- Motion Toggle Switch (vandanar.design .motion-sw motif) -->
-          <button
-            type="button"
-            :aria-pressed="motionEnabled"
-            :aria-label="motionEnabled ? 'Disable animations' : 'Enable animations'"
-            class="hidden h-8 cursor-pointer items-center gap-2 rounded-full px-2.5 font-mono-tech text-[10px] font-medium uppercase tracking-wider transition-colors sm:inline-flex"
-            style="border: 1px solid var(--border); background-color: var(--bg-subtle); color: var(--fg-muted)"
-            @click="toggleMotion"
-          >
-            <span>Motion</span>
-            <span
-              class="relative inline-flex h-3.5 w-6 items-center rounded-full transition-colors"
-              :style="{ backgroundColor: motionEnabled ? 'var(--acc)' : 'var(--border-strong)' }"
-            >
-              <span
-                class="inline-block h-2.5 w-2.5 rounded-full bg-white transition-transform duration-200"
-                :class="motionEnabled ? 'translate-x-3' : 'translate-x-0.5'"
-              />
-            </span>
-          </button>
-
           <!-- EN / ID Segmented Switch (h-8) -->
           <div
             class="inline-flex h-8 items-center rounded-full p-0.5 font-mono-tech text-[10.5px] font-semibold"

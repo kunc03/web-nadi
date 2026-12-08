@@ -58,6 +58,7 @@ export function usePortfolioState() {
       if (!import.meta.client || !localStorage.getItem('nadia-portfolio-locale')) {
         locale.value = content.value.settings.defaultLocale
       }
+      motionEnabled.value = content.value.settings.motionDefault
       workViewMode.value = content.value.settings.defaultWorkView
     }
     if (payload.meta) {
@@ -120,12 +121,9 @@ export function usePortfolioState() {
         theme.value = savedMode
       }
 
-      const savedMotion = localStorage.getItem('nadia-motion-enabled')
-      if (savedMotion === 'off') {
-        motionEnabled.value = false
-      } else if (savedMotion === null && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        motionEnabled.value = false
-      }
+      // Motion switch is hidden from UI; ensure active default unless OS prefers reduced motion.
+      localStorage.removeItem('nadia-motion-enabled')
+      motionEnabled.value = !window.matchMedia('(prefers-reduced-motion: reduce)').matches && content.value.settings.motionDefault
 
       const savedLocale = localStorage.getItem('nadia-portfolio-locale') as Locale | null
       if (savedLocale === 'en' || savedLocale === 'id') {
