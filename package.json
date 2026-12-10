@@ -15,14 +15,12 @@
     "@vueuse/core": "^15.1.0",
     "lucide-vue-next": "^1.0.0",
     "motion-v": "^2.13.0",
-    "nodemailer": "^10.6.5",
     "nuxt": "~4.3.1",
     "tailwindcss": "^4.3.5",
     "unpdf": "^3.0.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
-    "@types/nodemailer": "^8.0.2",
     "typescript": "^5.9.3",
     "vue-tsc": "^3.3.14"
   }

@@ -1,4 +1,3 @@
-import nodemailer from 'nodemailer'
 import { createError } from 'h3'
 import {
   deleteStorageJson,
@@ -8,17 +7,13 @@ import {
   type StorageDocumentTarget,
 } from './portfolioStore'
 
-export type EmailProvider = 'gmail' | 'smtp' | 'resend'
+export type EmailProvider = 'resend'
 
 export interface StoredEmailSenderConfig {
   provider: EmailProvider
   senderName: string
   senderEmail: string
   recipientEmail: string
-  smtpHost: string
-  smtpPort: number
-  smtpSecure: boolean
-  smtpUser: string
   secret: string
   updatedAt: string
 }
@@ -31,14 +26,9 @@ export interface MaskedEmailSenderStatus {
   senderEmail: string
   recipientEmail: string
   effectiveRecipientEmail: string
-  smtpHost: string
-  smtpPort: number
-  smtpSecure: boolean
-  smtpUser: string
   hasSecret: boolean
   maskedSecret: string
   envConfigured: boolean
-  envProvider: EmailProvider | null
   updatedAt: string | null
 }
 
@@ -57,6 +47,8 @@ export interface SendEmailResult {
   messageId: string
   recipient: string
 }
+
+export const DEFAULT_RESEND_SENDER = 'onboarding@resend.dev'
 
 const EMAIL_STORAGE_TARGET: StorageDocumentTarget = {
   redisKey: 'nadia_portfolio_email_sender_v1',
@@ -90,99 +82,22 @@ function maskSecretValue(secret: string): string {
   return `${'•'.repeat(Math.min(12, clean.length - 4))}${clean.slice(-4)}`
 }
 
-function normalizeProvider(raw: unknown): EmailProvider {
-  if (raw === 'smtp' || raw === 'resend' || raw === 'gmail') return raw
-  return 'gmail'
-}
-
-function normalizeSecretForProvider(provider: EmailProvider, secret: string): string {
-  const trimmed = secret.trim()
-  if (provider === 'gmail') {
-    return trimmed.replace(/\s+/g, '')
-  }
-  return trimmed
-}
-
 function isConfigSendable(cfg: Omit<StoredEmailSenderConfig, 'updatedAt'> | null): boolean {
   if (!cfg) return false
-  if (!isValidEmailAddress(cfg.senderEmail)) return false
-  if (cfg.provider === 'gmail') {
-    return cfg.secret.trim().length > 0
-  }
-  if (cfg.provider === 'resend') {
-    return cfg.secret.trim().length > 0
-  }
-  return cfg.smtpHost.trim().length > 0
+  return isValidEmailAddress(cfg.senderEmail) && cfg.secret.trim().length > 0
 }
-
-const DEFAULT_RESEND_SENDER = 'onboarding@resend.dev'
 
 function readEnvEmailConfig(): Omit<StoredEmailSenderConfig, 'updatedAt'> | null {
   const resendKey = process.env.RESEND_API_KEY?.trim() || ''
-  const smtpHost = process.env.SMTP_HOST?.trim() || ''
-  const smtpPortRaw = Number(process.env.SMTP_PORT || 0)
-  const smtpSecureEnv = process.env.SMTP_SECURE?.trim().toLowerCase()
-  const smtpUser =
-    process.env.SMTP_USER?.trim() ||
-    process.env.GMAIL_USER?.trim() ||
-    process.env.MAIL_USER?.trim() ||
-    ''
-  const smtpPass =
-    process.env.SMTP_PASS?.trim() ||
-    process.env.GMAIL_APP_PASSWORD?.trim() ||
-    process.env.MAIL_PASS?.trim() ||
-    ''
-  const mailFrom = process.env.MAIL_FROM?.trim() || smtpUser
-  const mailFromName = process.env.MAIL_FROM_NAME?.trim() || 'Portfolio Contact'
-  const mailTo = process.env.MAIL_TO?.trim() || ''
+  if (!resendKey) return null
 
-  if (smtpHost) {
-    const port = Number.isFinite(smtpPortRaw) && smtpPortRaw > 0 ? smtpPortRaw : 587
-    const secure = smtpSecureEnv ? smtpSecureEnv === 'true' : port === 465
-    if (isValidEmailAddress(mailFrom)) {
-      return {
-        provider: 'smtp',
-        senderName: mailFromName,
-        senderEmail: mailFrom,
-        recipientEmail: mailTo,
-        smtpHost,
-        smtpPort: port,
-        smtpSecure: secure,
-        smtpUser: smtpUser || mailFrom,
-        secret: smtpPass,
-      }
-    }
+  return {
+    provider: 'resend',
+    senderName: 'Portfolio Contact',
+    senderEmail: DEFAULT_RESEND_SENDER,
+    recipientEmail: '',
+    secret: resendKey,
   }
-
-  if (smtpUser && smtpPass && isValidEmailAddress(smtpUser)) {
-    return {
-      provider: 'gmail',
-      senderName: mailFromName,
-      senderEmail: smtpUser,
-      recipientEmail: mailTo || smtpUser,
-      smtpHost: 'smtp.gmail.com',
-      smtpPort: 465,
-      smtpSecure: true,
-      smtpUser,
-      secret: normalizeSecretForProvider('gmail', smtpPass),
-    }
-  }
-
-  if (resendKey) {
-    return {
-      provider: 'resend',
-      senderName: mailFromName,
-      senderEmail: isValidEmailAddress(mailFrom) ? mailFrom : DEFAULT_RESEND_SENDER,
-      recipientEmail: mailTo,
-      smtpHost: '',
-      smtpPort: 465,
-      smtpSecure: true,
-      smtpUser: '',
-      secret: resendKey,
-    }
-  }
-
-  return null
 }
 
 async function resolveDefaultRecipientEmail(): Promise<string> {
@@ -209,17 +124,15 @@ export async function resolveEffectiveEmailConfig(): Promise<{
 
   let storedConfig: StoredEmailSenderConfig | null = null
   if (stored && typeof stored === 'object') {
-    const provider = normalizeProvider(stored.provider)
+    const rawSender = typeof stored.senderEmail === 'string' ? stored.senderEmail.trim() : ''
     const candidate: StoredEmailSenderConfig = {
-      provider,
-      senderName: typeof stored.senderName === 'string' ? stored.senderName.trim() : 'Portfolio Contact',
-      senderEmail: typeof stored.senderEmail === 'string' ? stored.senderEmail.trim() : '',
+      provider: 'resend',
+      senderName: typeof stored.senderName === 'string' && stored.senderName.trim()
+        ? stored.senderName.trim()
+        : 'Portfolio Contact',
+      senderEmail: rawSender || DEFAULT_RESEND_SENDER,
       recipientEmail: typeof stored.recipientEmail === 'string' ? stored.recipientEmail.trim() : '',
-      smtpHost: typeof stored.smtpHost === 'string' ? stored.smtpHost.trim() : '',
-      smtpPort: typeof stored.smtpPort === 'number' && stored.smtpPort > 0 ? stored.smtpPort : 465,
-      smtpSecure: typeof stored.smtpSecure === 'boolean' ? stored.smtpSecure : true,
-      smtpUser: typeof stored.smtpUser === 'string' ? stored.smtpUser.trim() : '',
-      secret: typeof stored.secret === 'string' ? normalizeSecretForProvider(provider, stored.secret) : '',
+      secret: typeof stored.secret === 'string' ? stored.secret.trim() : '',
       updatedAt: typeof stored.updatedAt === 'string' ? stored.updatedAt : new Date().toISOString(),
     }
     storedConfig = candidate
@@ -248,83 +161,44 @@ export async function getMaskedEmailSenderStatus(): Promise<MaskedEmailSenderSta
   ])
 
   const active = config ?? storedConfig ?? envConfig
-  const provider = active?.provider ?? 'gmail'
-  const senderEmail = active?.senderEmail ?? ''
-  const recipientEmail = active?.recipientEmail ?? ''
+  const senderEmail = active?.senderEmail || DEFAULT_RESEND_SENDER
+  const recipientEmail = active?.recipientEmail || ''
   const effectiveRecipientEmail =
-    (isValidEmailAddress(recipientEmail) ? recipientEmail : '') ||
-    profileEmail ||
-    (isValidEmailAddress(senderEmail) && senderEmail.toLowerCase() !== DEFAULT_RESEND_SENDER
-      ? senderEmail
-      : '')
+    (isValidEmailAddress(recipientEmail) ? recipientEmail : '') || profileEmail
 
   return {
     configured: Boolean(config),
     source,
-    provider,
+    provider: 'resend',
     senderName: active?.senderName || 'Portfolio Contact',
     senderEmail,
     recipientEmail,
     effectiveRecipientEmail,
-    smtpHost: active?.smtpHost || (provider === 'gmail' ? 'smtp.gmail.com' : ''),
-    smtpPort: active?.smtpPort || (provider === 'gmail' ? 465 : 587),
-    smtpSecure: active?.smtpSecure ?? true,
-    smtpUser: active?.smtpUser || '',
     hasSecret: Boolean(active?.secret),
     maskedSecret: active?.secret ? maskSecretValue(active.secret) : '',
     envConfigured: Boolean(envConfig && isConfigSendable(envConfig)),
-    envProvider: envConfig?.provider ?? null,
     updatedAt: storedConfig?.updatedAt ?? null,
   }
 }
 
 export async function saveEmailSenderConfig(input: {
-  provider?: unknown
   senderName?: unknown
   senderEmail?: unknown
   recipientEmail?: unknown
-  smtpHost?: unknown
-  smtpPort?: unknown
-  smtpSecure?: unknown
-  smtpUser?: unknown
   secret?: unknown
 }): Promise<MaskedEmailSenderStatus> {
-  const { storedConfig } = await resolveEffectiveEmailConfig()
+  const { storedConfig, envConfig } = await resolveEffectiveEmailConfig()
 
-  const provider = normalizeProvider(input.provider)
   const senderName =
     typeof input.senderName === 'string' && input.senderName.trim()
       ? stripHeaderNewlines(input.senderName).slice(0, 80)
       : 'Portfolio Contact'
   const rawSenderEmail = typeof input.senderEmail === 'string' ? input.senderEmail.trim() : ''
-  const senderEmail =
-    provider === 'resend' && !rawSenderEmail ? DEFAULT_RESEND_SENDER : rawSenderEmail
+  const senderEmail = rawSenderEmail || DEFAULT_RESEND_SENDER
   const recipientEmail = typeof input.recipientEmail === 'string' ? input.recipientEmail.trim() : ''
-  const smtpHost =
-    provider === 'gmail'
-      ? 'smtp.gmail.com'
-      : typeof input.smtpHost === 'string'
-        ? input.smtpHost.trim()
-        : ''
-  const rawPort = Number(input.smtpPort)
-  const smtpPort =
-    provider === 'gmail'
-      ? 465
-      : Number.isFinite(rawPort) && rawPort >= 1 && rawPort <= 65535
-        ? Math.round(rawPort)
-        : 587
-  const smtpSecure =
-    provider === 'gmail'
-      ? true
-      : typeof input.smtpSecure === 'boolean'
-        ? input.smtpSecure
-        : smtpPort === 465
-  const smtpUser = typeof input.smtpUser === 'string' ? input.smtpUser.trim() : ''
 
   const incomingSecret = typeof input.secret === 'string' ? input.secret.trim() : ''
-  const secret = incomingSecret
-    ? normalizeSecretForProvider(provider, incomingSecret)
-    : storedConfig?.secret || ''
+  const secret = incomingSecret || storedConfig?.secret || envConfig?.secret || ''
 
   if (!isValidEmailAddress(senderEmail)) {
     throw createError({
@@ -340,36 +214,18 @@ export async function saveEmailSenderConfig(input: {
     })
   }
 
-  if (provider === 'gmail' && !secret) {
+  if (!secret) {
     throw createError({
       statusCode: 400,
-      statusMessage: 'Masukkan 16-karakter Gmail App Password.',
-    })
-  }
-
-  if (provider === 'resend' && !secret) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: 'Masukkan Resend API Key.',
-    })
-  }
-
-  if (provider === 'smtp' && !smtpHost) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: 'SMTP Host wajib diisi untuk Custom SMTP.',
+      statusMessage: 'Masukkan Resend API Key (atau atur RESEND_API_KEY di .env).',
     })
   }
 
   const nextRecord: StoredEmailSenderConfig = {
-    provider,
+    provider: 'resend',
     senderName,
     senderEmail,
     recipientEmail,
-    smtpHost,
-    smtpPort,
-    smtpSecure,
-    smtpUser: smtpUser || senderEmail,
     secret,
     updatedAt: new Date().toISOString(),
   }
@@ -395,7 +251,7 @@ function buildEmailBodies(payload: ContactEmailPayload, recipient: string) {
   })
 
   const subject = payload.isTest
-    ? `[Portfolio Email Test] Koneksi Sender Berhasil — ${safeName}`
+    ? `[Portfolio Email Test] Koneksi Resend Berhasil - ${safeName}`
     : `[Portfolio Inquiry] ${safeName}${safeCompany ? ` (${safeCompany})` : ''}`
 
   const text = [
@@ -467,22 +323,7 @@ function buildEmailBodies(payload: ContactEmailPayload, recipient: string) {
   </body>
 </html>`
 
-  return { subject, text, html, safeName, safeEmail }
-}
-
-function mapDeliveryError(err: unknown, provider: EmailProvider): Error {
-  const message = err instanceof Error ? err.message : String(err)
-  if (provider === 'gmail' && (/535|Invalid login|Username and Password not accepted/i.test(message))) {
-    return createError({
-      statusCode: 502,
-      statusMessage:
-        'Login Gmail SMTP ditolak (535). Pastikan 2-Step Verification aktif dan isi 16-karakter Google App Password (bukan password akun Google biasa).',
-    })
-  }
-  return createError({
-    statusCode: 502,
-    statusMessage: `Gagal mengirim email (${provider}): ${message.slice(0, 200)}`,
-  })
+  return { subject, text, html, safeEmail }
 }
 
 export async function sendWithResolvedConfig(
@@ -490,103 +331,55 @@ export async function sendWithResolvedConfig(
   payload: ContactEmailPayload,
 ): Promise<SendEmailResult> {
   const defaultRecipient = await resolveDefaultRecipientEmail()
-  const fallbackSender =
-    cfg.senderEmail.trim().toLowerCase() !== DEFAULT_RESEND_SENDER ? cfg.senderEmail.trim() : ''
   const recipient =
-    (isValidEmailAddress(cfg.recipientEmail) ? cfg.recipientEmail.trim() : '') ||
-    defaultRecipient ||
-    fallbackSender
+    (isValidEmailAddress(cfg.recipientEmail) ? cfg.recipientEmail.trim() : '') || defaultRecipient
 
   if (!isValidEmailAddress(recipient)) {
     throw createError({
       statusCode: 400,
-      statusMessage: 'Email penerima (Gmail inbox) belum valid.',
+      statusMessage: 'Email penerima (Gmail inbox) belum diatur di Profil & Hero maupun Pengaturan Email.',
     })
   }
 
-  const { subject, text, html, safeName, safeEmail } = buildEmailBodies(payload, recipient)
-  const fromHeader = `"${stripHeaderNewlines(cfg.senderName || 'Portfolio Contact')}" <${cfg.senderEmail.trim()}>`
-  const replyToHeader = `"${safeName}" <${safeEmail}>`
+  const senderEmail = (cfg.senderEmail || DEFAULT_RESEND_SENDER).trim()
+  const { subject, text, html, safeEmail } = buildEmailBodies(payload, recipient)
+  const fromHeader = `"${stripHeaderNewlines(cfg.senderName || 'Portfolio Contact')}" <${senderEmail}>`
 
   try {
-    if (cfg.provider === 'resend') {
-      const res = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${cfg.secret}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          from: fromHeader,
-          to: [recipient],
-          reply_to: safeEmail,
-          subject,
-          text,
-          html,
-        }),
-      })
-      if (!res.ok) {
-        const errBody = await res.text()
-        throw new Error(`Resend HTTP ${res.status}: ${errBody.slice(0, 180)}`)
-      }
-      const data = (await res.json()) as { id?: string }
-      return {
-        ok: true,
-        provider: 'resend',
-        messageId: data.id || `resend-${Date.now()}`,
-        recipient,
-      }
-    }
-
-    const transportOptions =
-      cfg.provider === 'gmail'
-        ? {
-            host: 'smtp.gmail.com',
-            port: 465,
-            secure: true,
-            auth: {
-              user: cfg.senderEmail.trim(),
-              pass: normalizeSecretForProvider('gmail', cfg.secret),
-            },
-            connectionTimeout: 15_000,
-            greetingTimeout: 15_000,
-            socketTimeout: 20_000,
-          }
-        : {
-            host: cfg.smtpHost.trim(),
-            port: cfg.smtpPort || 587,
-            secure: cfg.smtpSecure,
-            ...(cfg.secret
-              ? {
-                  auth: {
-                    user: (cfg.smtpUser || cfg.senderEmail).trim(),
-                    pass: cfg.secret,
-                  },
-                }
-              : {}),
-            connectionTimeout: 15_000,
-            greetingTimeout: 15_000,
-            socketTimeout: 20_000,
-          }
-
-    const transporter = nodemailer.createTransport(transportOptions)
-    const info = await transporter.sendMail({
-      from: fromHeader,
-      to: recipient,
-      replyTo: replyToHeader,
-      subject,
-      text,
-      html,
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${cfg.secret}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: fromHeader,
+        to: [recipient],
+        reply_to: safeEmail,
+        subject,
+        text,
+        html,
+      }),
     })
 
+    if (!res.ok) {
+      const errBody = await res.text()
+      throw new Error(`Resend HTTP ${res.status}: ${errBody.slice(0, 200)}`)
+    }
+
+    const data = (await res.json()) as { id?: string }
     return {
       ok: true,
-      provider: cfg.provider,
-      messageId: info.messageId || `smtp-${Date.now()}`,
+      provider: 'resend',
+      messageId: data.id || `resend-${Date.now()}`,
       recipient,
     }
   } catch (err) {
-    throw mapDeliveryError(err, cfg.provider)
+    const message = err instanceof Error ? err.message : String(err)
+    throw createError({
+      statusCode: 502,
+      statusMessage: `Gagal mengirim email lewat Resend: ${message.slice(0, 200)}`,
+    })
   }
 }
 
@@ -595,7 +388,7 @@ export async function sendContactEmail(payload: ContactEmailPayload): Promise<Se
   if (!config) {
     throw createError({
       statusCode: 503,
-      statusMessage: 'Email sender belum dikonfigurasi oleh admin.',
+      statusMessage: 'RESEND_API_KEY belum disetel oleh admin.',
     })
   }
   return await sendWithResolvedConfig(config, payload)
