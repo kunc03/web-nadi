@@ -1,5 +1,6 @@
 import { defineEventHandler, setResponseHeader } from 'h3'
 import { getAuthStatus, isAdminAuthenticated } from '../../utils/adminAuth'
+import { isAiCvExtractionConfigured } from '../../utils/cvProjectParser'
 import { getStorageProviderInfo } from '../../utils/portfolioStore'
 
 export default defineEventHandler(async (event) => {
@@ -14,6 +15,7 @@ export default defineEventHandler(async (event) => {
     configured: auth.configured,
     mode: auth.mode,
     canSetupLocal: auth.canSetupLocal,
+    aiCvAvailable: isAiCvExtractionConfigured(),
     storage,
   }
 })

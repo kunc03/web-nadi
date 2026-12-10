@@ -26,6 +26,9 @@ importers:
       tailwindcss:
         specifier: ^4.3.5
         version: 4.3.5
+      unpdf:
+        specifier: ^3.0.0
+        version: 3.0.0
     devDependencies:
       '@types/node':
         specifier: ^26.6.11
@@ -3370,6 +3373,17 @@ packages:
       oxc-parser:
         optional: true
       rolldown:
+        optional: true
+
+  unpdf@3.0.0:
+    resolution: {integrity: sha512-mhQzkhOZIB13g/zXCjxKBU26ymcBZvO1NJc9rYTseut8Byo9N84oPG9f7z9KI5Q9DjIvLA+R+yTo6cwRzA+lGA==}
+    peerDependencies:
+      '@napi-rs/canvas': ^0.1.69 || ^1.0.0
+      pdfjs-dist: '*'
+    peerDependenciesMeta:
+      '@napi-rs/canvas':
+        optional: true
+      pdfjs-dist:
         optional: true
 
   unplugin-utils@0.3.2:
@@ -7246,6 +7260,8 @@ snapshots:
       - unloader
       - vite
       - webpack
+
+  unpdf@3.0.0: {}
 
   unplugin-utils@0.3.2:
     dependencies:

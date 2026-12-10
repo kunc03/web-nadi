@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { motion, AnimatePresence } from 'motion-v'
-import { ArrowUp, ArrowUpRight, Copy, Check, Download, Send, RotateCcw } from 'lucide-vue-next'
+import { ArrowUp, ArrowUpRight, Copy, Check, Download, Send, RotateCcw, AlertTriangle } from 'lucide-vue-next'
 import { usePortfolioState } from '~/composables/usePortfolioState'
 
 const {
@@ -21,9 +21,15 @@ const copy = computed(() => content.value.uiCopy[locale.value])
 const emailCopied = ref(false)
 const phoneCopied = ref(false)
 const formName = ref('')
+const formEmail = ref('')
 const formCompany = ref('')
 const formMessage = ref('')
+const formWebsite = ref('')
+const sending = ref(false)
+const sendError = ref('')
+const showMailtoFallback = ref(false)
 const sent = ref(false)
+const sentViaDirectApi = ref(false)
 
 const copyValue = async (val: string, kind: 'email' | 'phone') => {
   try {
@@ -44,23 +50,102 @@ const copyValue = async (val: string, kind: 'email' | 'phone') => {
   }
 }
 
-const sendEmail = () => {
+const openMailtoFallback = () => {
   const subject = encodeURIComponent(
     `Portfolio Inquiry from ${formName.value.trim() || 'Recruiter'} (${formCompany.value.trim() || 'Team'})`,
   )
   const body = encodeURIComponent(
-    `Hi Nadia,\n\nName: ${formName.value.trim() || '-'}\nCompany/Team: ${formCompany.value.trim() || '-'}\n\nMessage:\n${formMessage.value.trim()}`,
+    `Hi Nadia,\n\nName: ${formName.value.trim() || '-'}\nReply Email: ${formEmail.value.trim() || '-'}\nCompany/Team: ${formCompany.value.trim() || '-'}\n\nMessage:\n${formMessage.value.trim()}`,
   )
   window.location.href = `mailto:${profile.value.email}?subject=${subject}&body=${body}`
+  sentViaDirectApi.value = false
   sent.value = true
+}
+
+const sendEmail = async () => {
+  sending.value = true
+  sendError.value = ''
+  showMailtoFallback.value = false
+
+  try {
+    await $fetch('/api/contact', {
+      method: 'POST',
+      body: {
+        name: formName.value.trim(),
+        email: formEmail.value.trim(),
+        company: formCompany.value.trim(),
+        message: formMessage.value.trim(),
+        locale: locale.value,
+        website: formWebsite.value,
+      },
+    })
+    sentViaDirectApi.value = true
+    sent.value = true
+  } catch (err: unknown) {
+    const fetchErr = err as {
+      statusCode?: number
+      data?: { statusCode?: number; statusMessage?: string; data?: { fallbackMailto?: boolean } }
+      statusMessage?: string
+      message?: string
+    }
+    const status = fetchErr.data?.statusCode || fetchErr.statusCode
+    sendError.value =
+      fetchErr.data?.statusMessage ||
+      fetchErr.statusMessage ||
+      fetchErr.message ||
+      (locale.value === 'id' ? 'Gagal mengirim email. Coba lagi.' : 'Failed to send message. Please try again.')
+    if (status === 503 || fetchErr.data?.data?.fallbackMailto) {
+      showMailtoFallback.value = true
+    }
+  } finally {
+    sending.value = false
+  }
 }
 
 const resetForm = () => {
   formName.value = ''
+  formEmail.value = ''
   formCompany.value = ''
   formMessage.value = ''
+  formWebsite.value = ''
+  sendError.value = ''
+  showMailtoFallback.value = false
+  sentViaDirectApi.value = false
   sent.value = false
 }
+
+const sendButtonLabel = computed(() => {
+  if (sending.value) return locale.value === 'id' ? 'Mengirim Email...' : 'Sending Email...'
+  const raw = copy.value.formSend
+  if (raw === 'Prepare Email Brief') return 'Send Email Directly'
+  if (raw === 'Siapkan Draf Email') return 'Kirim Pesan ke Email'
+  return raw
+})
+
+const sentHeadingText = computed(() => {
+  if (!sentViaDirectApi.value) {
+    return locale.value === 'id' ? 'Draf email siap dikirim!' : 'Email brief ready!'
+  }
+  const raw = copy.value.formSentTitle
+  if (raw === 'Email brief ready!') return 'Message delivered to inbox!'
+  if (raw === 'Draf email siap dikirim!') return 'Pesan terkirim ke inbox!'
+  return raw
+})
+
+const sentDescText = computed(() => {
+  if (!sentViaDirectApi.value) {
+    return locale.value === 'id'
+      ? `Aplikasi email Anda telah terbuka dengan pesan otomatis, atau salin ${profile.value.email} langsung.`
+      : `Your mail app opened with your message pre-filled, or copy ${profile.value.email} directly.`
+  }
+  const raw = copy.value.formSentDesc
+  if (raw.includes('mail app opened') || raw.includes('Aplikasi email Anda')) {
+    return locale.value === 'id'
+      ? `Terima kasih — pesan Anda sudah terkirim langsung ke inbox ${profile.value.email}.`
+      : `Thank you — your message has been delivered directly to ${profile.value.email}.`
+  }
+  return raw
+})
 </script>
 
 <template>
@@ -262,13 +347,29 @@ const resetForm = () => {
                     style="background-color: var(--bg-subtle); border: 1px solid var(--border); color: var(--fg)"
                   />
                   <input
-                    v-model="formCompany"
-                    type="text"
-                    :placeholder="copy.formCompany"
+                    v-model="formEmail"
+                    type="email"
+                    required
+                    :placeholder="copy.formEmail || (locale === 'id' ? 'Email Anda (untuk balasan)' : 'Your email (for reply)')"
                     class="h-10 w-full rounded-xl px-3.5 text-sm focus:outline-none"
                     style="background-color: var(--bg-subtle); border: 1px solid var(--border); color: var(--fg)"
                   />
                 </div>
+                <input
+                  v-model="formCompany"
+                  type="text"
+                  :placeholder="copy.formCompany"
+                  class="h-10 w-full rounded-xl px-3.5 text-sm focus:outline-none"
+                  style="background-color: var(--bg-subtle); border: 1px solid var(--border); color: var(--fg)"
+                />
+                <input
+                  v-model="formWebsite"
+                  type="text"
+                  tabindex="-1"
+                  autocomplete="off"
+                  aria-hidden="true"
+                  class="pointer-events-none absolute -left-[9999px] h-0 w-0 opacity-0"
+                />
                 <textarea
                   v-model="formMessage"
                   rows="3"
@@ -277,12 +378,33 @@ const resetForm = () => {
                   class="w-full resize-none rounded-xl p-3.5 text-sm focus:outline-none"
                   style="background-color: var(--bg-subtle); border: 1px solid var(--border); color: var(--fg)"
                 />
+
+                <div
+                  v-if="sendError"
+                  class="flex flex-wrap items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-xs"
+                  style="background-color: rgba(225, 29, 72, 0.1); border: 1px solid rgba(225, 29, 72, 0.3); color: #E11D48"
+                >
+                  <div class="flex items-center gap-2">
+                    <AlertTriangle class="h-3.5 w-3.5 shrink-0" />
+                    <span>{{ sendError }}</span>
+                  </div>
+                  <button
+                    v-if="showMailtoFallback"
+                    type="button"
+                    class="cursor-pointer font-mono-tech text-[10.5px] font-semibold underline"
+                    @click="openMailtoFallback"
+                  >
+                    {{ locale === 'id' ? 'Buka Aplikasi Email' : 'Open Mail App' }}
+                  </button>
+                </div>
+
                 <button
                   type="submit"
-                  class="pill-solid h-11 w-full cursor-pointer font-mono-tech text-xs font-semibold uppercase tracking-wider"
+                  :disabled="sending"
+                  class="pill-solid h-11 w-full cursor-pointer font-mono-tech text-xs font-semibold uppercase tracking-wider disabled:opacity-60"
                 >
                   <Send class="h-3.5 w-3.5" />
-                  <span>{{ copy.formSend }}</span>
+                  <span>{{ sendButtonLabel }}</span>
                 </button>
               </motion.form>
 
@@ -294,8 +416,8 @@ const resetForm = () => {
                 class="rounded-xl p-5"
                 style="background-color: rgba(5, 150, 105, 0.1); border: 1px solid rgba(5, 150, 105, 0.35)"
               >
-                <h3 class="font-editorial text-xl font-semibold" style="color: var(--fg)">{{ copy.formSentTitle }}</h3>
-                <p class="mt-1.5 text-sm" style="color: var(--fg-muted)">{{ copy.formSentDesc }}</p>
+                <h3 class="font-editorial text-xl font-semibold" style="color: var(--fg)">{{ sentHeadingText }}</h3>
+                <p class="mt-1.5 text-sm" style="color: var(--fg-muted)">{{ sentDescText }}</p>
                 <button
                   type="button"
                   class="pill-solid mt-4 h-9 cursor-pointer px-4 font-mono-tech text-[11px] font-semibold"
