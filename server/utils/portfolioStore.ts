@@ -23,7 +23,20 @@ interface StoredRecord {
 }
 
 const REDIS_KEY = 'nadia_portfolio_cms_v1'
-const LOCAL_FILE_PATH = resolve(process.cwd(), '.data', 'portfolio-cms.json')
+const LOCAL_DATA_DIR = resolve(process.cwd(), '.data')
+const LOCAL_FILE_PATH = resolve(LOCAL_DATA_DIR, 'portfolio-cms.json')
+
+export interface StorageDocumentTarget {
+  redisKey: string
+  supabaseId: string
+  localFileName: string
+}
+
+const PORTFOLIO_TARGET: StorageDocumentTarget = {
+  redisKey: REDIS_KEY,
+  supabaseId: 'main',
+  localFileName: 'portfolio-cms.json',
+}
 
 const getKvConfig = () => {
   const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || ''
@@ -85,30 +98,24 @@ async function kvCommand<T = unknown>(args: string[]): Promise<T | null> {
   return data.result ?? null
 }
 
-export async function readPortfolioRecord(): Promise<{
-  content: PortfolioBundle
-  meta: PortfolioStorageMeta
-}> {
+export async function readStorageJson<T = unknown>(
+  target: StorageDocumentTarget,
+): Promise<{ data: T | null; updatedAt: string | null }> {
   const info = getStorageProviderInfo()
-
   try {
     if (info.provider === 'upstash-kv') {
-      const raw = await kvCommand<string | null>(['GET', REDIS_KEY])
+      const raw = await kvCommand<string | null>(['GET', target.redisKey])
       if (raw) {
-        const parsed = JSON.parse(raw) as Partial<StoredRecord>
+        const parsed = JSON.parse(raw) as { updatedAt?: string } & Record<string, unknown>
         return {
-          content: normalizePortfolioBundle(parsed.bundle ?? parsed),
-          meta: {
-            ...info,
-            updatedAt: typeof parsed.updatedAt === 'string' ? parsed.updatedAt : null,
-            hasCustomOverride: true,
-          },
+          data: parsed as T,
+          updatedAt: typeof parsed.updatedAt === 'string' ? parsed.updatedAt : null,
         }
       }
     } else if (info.provider === 'supabase') {
       const sb = getSupabaseConfig()!
       const res = await fetch(
-        `${sb.url}/rest/v1/portfolio_config?id=eq.main&select=payload,updated_at`,
+        `${sb.url}/rest/v1/portfolio_config?id=eq.${encodeURIComponent(target.supabaseId)}&select=payload,updated_at`,
         {
           headers: {
             apikey: sb.key,
@@ -121,29 +128,122 @@ export async function readPortfolioRecord(): Promise<{
         const first = rows[0]
         if (first?.payload) {
           return {
-            content: normalizePortfolioBundle(first.payload),
-            meta: {
-              ...info,
-              updatedAt: first.updated_at ?? null,
-              hasCustomOverride: true,
-            },
+            data: first.payload as T,
+            updatedAt: first.updated_at ?? null,
           }
         }
       }
     } else if (info.provider === 'local-file') {
-      const raw = await readFile(LOCAL_FILE_PATH, 'utf8')
-      const parsed = JSON.parse(raw) as Partial<StoredRecord>
+      const filePath = resolve(LOCAL_DATA_DIR, target.localFileName)
+      const raw = await readFile(filePath, 'utf8')
+      const parsed = JSON.parse(raw) as { updatedAt?: string } & Record<string, unknown>
       return {
-        content: normalizePortfolioBundle(parsed.bundle ?? parsed),
-        meta: {
-          ...info,
-          updatedAt: typeof parsed.updatedAt === 'string' ? parsed.updatedAt : null,
-          hasCustomOverride: true,
-        },
+        data: parsed as T,
+        updatedAt: typeof parsed.updatedAt === 'string' ? parsed.updatedAt : null,
       }
     }
   } catch {
-    // Missing or malformed initial override falls back cleanly to bundled defaults
+    // Missing or malformed record falls back cleanly
+  }
+  return { data: null, updatedAt: null }
+}
+
+export async function writeStorageJson(
+  target: StorageDocumentTarget,
+  payload: unknown,
+): Promise<string> {
+  const info = getStorageProviderInfo()
+  if (!info.persistent) {
+    throw createError({
+      statusCode: 503,
+      statusMessage:
+        'Database storage is not connected on Vercel yet. Add Upstash Redis / Vercel KV or Supabase env vars in Vercel Project Settings -> Storage.',
+    })
+  }
+
+  const updatedAt = new Date().toISOString()
+
+  if (info.provider === 'upstash-kv') {
+    await kvCommand(['SET', target.redisKey, JSON.stringify(payload)])
+  } else if (info.provider === 'supabase') {
+    const sb = getSupabaseConfig()!
+    const res = await fetch(`${sb.url}/rest/v1/portfolio_config?on_conflict=id`, {
+      method: 'POST',
+      headers: {
+        apikey: sb.key,
+        Authorization: `Bearer ${sb.key}`,
+        'Content-Type': 'application/json',
+        Prefer: 'resolution=merge-duplicates,return=minimal',
+      },
+      body: JSON.stringify({
+        id: target.supabaseId,
+        payload,
+        updated_at: updatedAt,
+      }),
+    })
+    if (!res.ok) {
+      const errText = await res.text()
+      throw createError({
+        statusCode: 502,
+        statusMessage: `Supabase save failed (${res.status}): ${errText.slice(0, 180)}`,
+      })
+    }
+  } else {
+    await mkdir(LOCAL_DATA_DIR, { recursive: true })
+    const filePath = resolve(LOCAL_DATA_DIR, target.localFileName)
+    await writeFile(filePath, JSON.stringify(payload, null, 2), 'utf8')
+  }
+
+  return updatedAt
+}
+
+export async function deleteStorageJson(target: StorageDocumentTarget): Promise<void> {
+  const info = getStorageProviderInfo()
+  if (!info.persistent) {
+    throw createError({
+      statusCode: 503,
+      statusMessage: 'Database storage is not connected on Vercel yet.',
+    })
+  }
+
+  if (info.provider === 'upstash-kv') {
+    await kvCommand(['DEL', target.redisKey])
+  } else if (info.provider === 'supabase') {
+    const sb = getSupabaseConfig()!
+    const res = await fetch(
+      `${sb.url}/rest/v1/portfolio_config?id=eq.${encodeURIComponent(target.supabaseId)}`,
+      {
+        method: 'DELETE',
+        headers: {
+          apikey: sb.key,
+          Authorization: `Bearer ${sb.key}`,
+        },
+      },
+    )
+    if (!res.ok) {
+      throw createError({ statusCode: 502, statusMessage: `Supabase delete failed (${res.status})` })
+    }
+  } else {
+    const filePath = resolve(LOCAL_DATA_DIR, target.localFileName)
+    await rm(filePath, { force: true })
+  }
+}
+
+export async function readPortfolioRecord(): Promise<{
+  content: PortfolioBundle
+  meta: PortfolioStorageMeta
+}> {
+  const info = getStorageProviderInfo()
+  const { data, updatedAt } = await readStorageJson<Partial<StoredRecord>>(PORTFOLIO_TARGET)
+  if (data) {
+    return {
+      content: normalizePortfolioBundle((data as Partial<StoredRecord>).bundle ?? data),
+      meta: {
+        ...info,
+        updatedAt: typeof data.updatedAt === 'string' ? data.updatedAt : updatedAt,
+        hasCustomOverride: true,
+      },
+    }
   }
 
   return {
@@ -161,47 +261,10 @@ export async function writePortfolioRecord(payload: unknown): Promise<{
   meta: PortfolioStorageMeta
 }> {
   const info = getStorageProviderInfo()
-  if (!info.persistent) {
-    throw createError({
-      statusCode: 503,
-      statusMessage:
-        'Database storage is not connected on Vercel yet. Add Upstash Redis / Vercel KV or Supabase env vars in Vercel Project Settings -> Storage.',
-    })
-  }
-
   const normalized = normalizePortfolioBundle(payload)
   const updatedAt = new Date().toISOString()
   const record: StoredRecord = { bundle: normalized, updatedAt }
-
-  if (info.provider === 'upstash-kv') {
-    await kvCommand(['SET', REDIS_KEY, JSON.stringify(record)])
-  } else if (info.provider === 'supabase') {
-    const sb = getSupabaseConfig()!
-    const res = await fetch(`${sb.url}/rest/v1/portfolio_config?on_conflict=id`, {
-      method: 'POST',
-      headers: {
-        apikey: sb.key,
-        Authorization: `Bearer ${sb.key}`,
-        'Content-Type': 'application/json',
-        Prefer: 'resolution=merge-duplicates,return=minimal',
-      },
-      body: JSON.stringify({
-        id: 'main',
-        payload: normalized,
-        updated_at: updatedAt,
-      }),
-    })
-    if (!res.ok) {
-      const errText = await res.text()
-      throw createError({
-        statusCode: 502,
-        statusMessage: `Supabase save failed (${res.status}): ${errText.slice(0, 180)}`,
-      })
-    }
-  } else {
-    await mkdir(resolve(process.cwd(), '.data'), { recursive: true })
-    await writeFile(LOCAL_FILE_PATH, JSON.stringify(record, null, 2), 'utf8')
-  }
+  await writeStorageJson(PORTFOLIO_TARGET, record)
 
   return {
     content: normalized,
@@ -218,30 +281,7 @@ export async function resetPortfolioRecord(): Promise<{
   meta: PortfolioStorageMeta
 }> {
   const info = getStorageProviderInfo()
-  if (!info.persistent) {
-    throw createError({
-      statusCode: 503,
-      statusMessage: 'Database storage is not connected on Vercel yet.',
-    })
-  }
-
-  if (info.provider === 'upstash-kv') {
-    await kvCommand(['DEL', REDIS_KEY])
-  } else if (info.provider === 'supabase') {
-    const sb = getSupabaseConfig()!
-    const res = await fetch(`${sb.url}/rest/v1/portfolio_config?id=eq.main`, {
-      method: 'DELETE',
-      headers: {
-        apikey: sb.key,
-        Authorization: `Bearer ${sb.key}`,
-      },
-    })
-    if (!res.ok) {
-      throw createError({ statusCode: 502, statusMessage: `Supabase reset failed (${res.status})` })
-    }
-  } else {
-    await rm(LOCAL_FILE_PATH, { force: true })
-  }
+  await deleteStorageJson(PORTFOLIO_TARGET)
 
   return {
     content: createDefaultPortfolioBundle(),

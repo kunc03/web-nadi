@@ -21,6 +21,8 @@ import {
   Layers,
   MessageSquareQuote,
   HardDrive,
+  Sparkles,
+  Mail,
 } from 'lucide-vue-next'
 import {
   deepClone,
@@ -52,6 +54,7 @@ interface AdminSessionStatus {
   configured: boolean
   mode: 'env' | 'local-dev' | 'unconfigured'
   canSetupLocal: boolean
+  aiCvAvailable?: boolean
   storage: {
     provider: string
     persistent: boolean
@@ -59,13 +62,14 @@ interface AdminSessionStatus {
   }
 }
 
-type AdminTabId = 'profile' | 'projects' | 'about' | 'skills' | 'faq' | 'storage'
+type AdminTabId = 'profile' | 'projects' | 'about' | 'skills' | 'faq' | 'email' | 'storage'
 
 const session = ref<AdminSessionStatus>({
   authenticated: false,
   configured: false,
   mode: 'unconfigured',
   canSetupLocal: false,
+  aiCvAvailable: false,
   storage: {
     provider: cmsMeta.value.provider,
     persistent: cmsMeta.value.persistent,
@@ -86,6 +90,7 @@ const saving = ref(false)
 const resetting = ref(false)
 const toastMessage = ref<{ type: 'ok' | 'err'; text: string } | null>(null)
 const dirty = ref(false)
+const showCvImportModal = ref(false)
 const newSkillInput = ref('')
 const newRoleEnInput = ref('')
 const newRoleIdInput = ref('')
@@ -96,6 +101,7 @@ const tabs: { id: AdminTabId; label: string; icon: unknown }[] = [
   { id: 'about', label: 'Tentang & Pengalaman', icon: Layers },
   { id: 'skills', label: 'Prioritas, Tools & Kanban', icon: Database },
   { id: 'faq', label: 'FAQ, Copy & Pengaturan', icon: MessageSquareQuote },
+  { id: 'email', label: 'Email Sender', icon: Mail },
   { id: 'storage', label: 'Storage & Backup', icon: HardDrive },
 ]
 
@@ -428,6 +434,48 @@ const parseStackInput = (proj: ProjectCase, raw: string) => {
     .map((s) => s.trim())
     .filter(Boolean)
   markDirty()
+}
+
+const handleImportProjectsFromCv = ({
+  projects: imported,
+  replaceExisting,
+}: {
+  projects: ProjectCase[]
+  replaceExisting: boolean
+}) => {
+  if (!imported.length) return
+
+  const existingIds = new Set(replaceExisting ? [] : draft.value.projects.map((p) => p.id))
+  const startIndex = replaceExisting ? 0 : draft.value.projects.length
+  const stamp = Date.now()
+
+  const normalized = imported.map((item, idx) => {
+    const cloned = deepClone(item)
+    let candidateId = cloned.id || `cv-project-${stamp}-${idx + 1}`
+    if (existingIds.has(candidateId)) {
+      candidateId = `${candidateId}-${stamp}-${idx + 1}`
+    }
+    existingIds.add(candidateId)
+    cloned.id = candidateId
+    cloned.number = String(startIndex + idx + 1).padStart(2, '0')
+    return cloned
+  })
+
+  if (replaceExisting) {
+    draft.value.projects = normalized
+    selectedProjectIdx.value = 0
+  } else {
+    const firstNewIdx = draft.value.projects.length
+    draft.value.projects.push(...normalized)
+    selectedProjectIdx.value = firstNewIdx
+  }
+
+  showCvImportModal.value = false
+  markDirty()
+  showToast(
+    'ok',
+    `${normalized.length} proyek dari CV ditambahkan ke draft. Klik "Simpan Perubahan" untuk menerbitkan.`,
+  )
 }
 
 // Experience Ledger CRUD
@@ -991,6 +1039,16 @@ onMounted(() => {
                 <Download class="h-3.5 w-3.5" />
                 <span>Uji Unduh / Buka CV</span>
               </a>
+
+              <button
+                v-if="draftCvIsDirect"
+                type="button"
+                class="pill-outline flex h-9 w-full cursor-pointer items-center justify-center gap-1.5 font-mono-tech text-[10.5px] font-semibold uppercase"
+                @click="activeTab = 'projects'; showCvImportModal = true"
+              >
+                <Sparkles class="h-3.5 w-3.5" />
+                <span>Ekstrak Proyek dari CV Ini</span>
+              </button>
             </div>
           </div>
         </div>
@@ -1000,10 +1058,16 @@ onMounted(() => {
       <div v-else-if="activeTab === 'projects'" class="grid gap-6 lg:grid-cols-12">
         <!-- Left Project List -->
         <div class="space-y-3 lg:col-span-4">
-          <button type="button" class="pill-solid h-10 w-full cursor-pointer font-mono-tech text-xs font-semibold uppercase" @click="addProject">
-            <Plus class="h-4 w-4" />
-            <span>Tambah Proyek Baru</span>
-          </button>
+          <div class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+            <button type="button" class="pill-solid h-10 w-full cursor-pointer font-mono-tech text-[11px] font-semibold uppercase" @click="addProject">
+              <Plus class="h-4 w-4" />
+              <span>Tambah Proyek</span>
+            </button>
+            <button type="button" class="pill-outline h-10 w-full cursor-pointer font-mono-tech text-[11px] font-semibold uppercase" @click="showCvImportModal = true">
+              <Sparkles class="h-3.5 w-3.5" />
+              <span>Import dari CV</span>
+            </button>
+          </div>
 
           <div class="space-y-2">
             <div
@@ -1396,7 +1460,16 @@ onMounted(() => {
         </div>
       </div>
 
-      <!-- TAB 6: STORAGE DIAGNOSTICS, VERCEL GUIDE & BACKUP -->
+      <!-- TAB 6: EMAIL SENDER (GMAIL / SMTP / RESEND) -->
+      <AdminEmailSenderTab
+        v-else-if="activeTab === 'email'"
+        :profile-email="draft.profile.email"
+        :display-name="draft.profile.displayName"
+        :persistent-storage="session.storage.persistent"
+        @toast="showToast($event.type, $event.text)"
+      />
+
+      <!-- TAB 7: STORAGE DIAGNOSTICS, VERCEL GUIDE & BACKUP -->
       <div v-else-if="activeTab === 'storage'" class="grid gap-6 lg:grid-cols-12">
         <div class="space-y-6 lg:col-span-7">
           <div class="card-surface rounded-2xl p-5 sm:p-6">
@@ -1467,5 +1540,15 @@ onMounted(() => {
         </div>
       </div>
     </div>
+
+    <ImportCvProjectsModal
+      :open="showCvImportModal"
+      :existing-projects="draft.projects"
+      :profile-cv-url="draft.profile.cvUrl"
+      :profile-cv-file-name="draft.profile.cvFileName"
+      :ai-cv-available="Boolean(session.aiCvAvailable)"
+      @close="showCvImportModal = false"
+      @import="handleImportProjectsFromCv"
+    />
   </div>
 </template>

@@ -94,6 +94,7 @@ export interface UiCopyData {
   copyPhone: string
   copied: string
   formName: string
+  formEmail: string
   formCompany: string
   formMessage: string
   formSend: string
@@ -279,12 +280,13 @@ export const uiCopy: Record<Locale, UiCopyData> = {
     copyPhone: 'Copy',
     copied: 'Copied',
     formName: 'Your name',
+    formEmail: 'Your email (for reply)',
     formCompany: 'Company or team',
     formMessage: 'Tell me about the role, team needs, or interview schedule...',
-    formSend: 'Prepare Email Brief',
-    formSentTitle: 'Email brief ready!',
-    formSentDesc: 'Your mail app opened with your message pre-filled, or copy nadiaaseptiani27@gmail.com directly.',
-    formReset: 'Write another brief',
+    formSend: 'Send Email Directly',
+    formSentTitle: 'Message delivered to inbox!',
+    formSentDesc: 'Thank you — your message has been sent directly to Nadia’s Gmail inbox.',
+    formReset: 'Write another message',
     footerNote: 'Nadia Putri Septiani · Portfolio Showcase',
   },
   id: {
@@ -351,11 +353,12 @@ export const uiCopy: Record<Locale, UiCopyData> = {
     copyPhone: 'Salin',
     copied: 'Tersalin',
     formName: 'Nama Anda',
+    formEmail: 'Email Anda (untuk balasan)',
     formCompany: 'Perusahaan / Tim',
     formMessage: 'Ceritakan kebutuhan posisi, peran tim, atau jadwal wawancara...',
-    formSend: 'Siapkan Draf Email',
-    formSentTitle: 'Draf email siap dikirim!',
-    formSentDesc: 'Aplikasi email Anda telah terbuka dengan pesan otomatis, atau salin nadiaaseptiani27@gmail.com langsung.',
+    formSend: 'Kirim Pesan ke Email',
+    formSentTitle: 'Pesan terkirim ke inbox!',
+    formSentDesc: 'Terima kasih — pesan Anda telah terkirim langsung ke inbox Gmail Nadia.',
     formReset: 'Tulis pesan lagi',
     footerNote: 'Nadia Putri Septiani · Portofolio Profesional',
   },
