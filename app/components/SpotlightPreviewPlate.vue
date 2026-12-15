@@ -53,14 +53,14 @@ const analyticsBars = [44, 70, 56, 92, 78]
       </div>
     </div>
     <div
-      class="flex items-center justify-between rounded-xl px-4 py-3"
+      class="flex flex-wrap items-center justify-between gap-2.5 rounded-xl px-4 py-3"
       style="background-color: var(--bg-subtle); border: 1px solid var(--border)"
     >
-      <span class="font-mono-tech text-xs" style="color: var(--fg)">
+      <span class="min-w-0 font-mono-tech text-xs leading-snug" style="color: var(--fg)">
         PT. Pura Barutama Paper Mill 3 · Relational ERD + MySQL + Jira Kanban
       </span>
       <span
-        class="rounded-full px-2.5 py-0.5 font-mono-tech text-[10px] font-semibold text-white"
+        class="shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 font-mono-tech text-[10px] font-semibold text-white"
         style="background-color: #059669"
       >
         Zero Manual SPL Errors
@@ -493,33 +493,26 @@ const analyticsBars = [44, 70, 56, 92, 78]
     </div>
   </div>
 
-  <!-- 12 Generic Custom Project Preview Plate -->
-  <div v-else class="space-y-4">
-    <div class="grid grid-cols-3 gap-3">
-      <div
-        v-for="(m, mIdx) in project.metrics"
-        :key="`gen-m-${mIdx}`"
-        class="rounded-xl p-4"
-        style="background-color: var(--bg-subtle); border: 1px solid var(--border)"
-      >
-        <div class="font-mono-tech text-[10px] uppercase" style="color: var(--fg-muted)">
-          {{ m.label[locale] }}
-        </div>
-        <div class="font-didone mt-1.5 text-2xl font-semibold tracking-tight tabular-nums" :style="{ color: project.accentHex }">
-          {{ m.value }}
-        </div>
-      </div>
-    </div>
+  <!-- 12 Generic Custom Project Preview Plate (focuses on highlights without repeating metrics) -->
+  <div v-else class="space-y-3">
     <div
       class="rounded-xl p-4"
       style="background-color: var(--bg-subtle); border: 1px solid var(--border)"
     >
-      <div class="font-mono-tech text-[10px] uppercase" :style="{ color: project.accentHex }">
+      <div class="font-mono-tech text-[10px] font-semibold uppercase tracking-wider" :style="{ color: project.accentHex }">
         {{ project.highlightsTitle[locale] }}
       </div>
-      <div class="mt-1.5 text-sm font-medium leading-relaxed" style="color: var(--fg)">
-        {{ project.highlights[locale][0] ?? project.overview[locale] }}
-      </div>
+      <ul class="mt-2.5 space-y-2">
+        <li
+          v-for="(item, hIdx) in project.highlights[locale].slice(0, 2)"
+          :key="`gen-h-${hIdx}`"
+          class="flex items-start gap-2 text-xs leading-relaxed sm:text-sm"
+          style="color: var(--fg)"
+        >
+          <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full" :style="{ backgroundColor: project.accentHex }" />
+          <span>{{ item }}</span>
+        </li>
+      </ul>
     </div>
   </div>
 </template>

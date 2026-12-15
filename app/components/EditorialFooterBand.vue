@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { motion, AnimatePresence } from 'motion-v'
-import { ArrowUp, ArrowUpRight, Copy, Check, Download, Send, RotateCcw, AlertTriangle } from 'lucide-vue-next'
+import { ArrowUp, Check, Download, Linkedin, Phone, Send, RotateCcw, AlertTriangle } from 'lucide-vue-next'
 import { usePortfolioState } from '~/composables/usePortfolioState'
 
 const {
@@ -10,15 +10,11 @@ const {
   cvHref,
   cvDownloadName,
   cvIsDirect,
-  cvDisplayLabel,
   scrollToSection,
-  expandedProjectId,
 } = usePortfolioState()
 const profile = computed(() => content.value.profile)
-const projectsList = computed(() => content.value.projects)
 const copy = computed(() => content.value.uiCopy[locale.value])
 
-const emailCopied = ref(false)
 const phoneCopied = ref(false)
 const formName = ref('')
 const formEmail = ref('')
@@ -31,20 +27,13 @@ const showMailtoFallback = ref(false)
 const sent = ref(false)
 const sentViaDirectApi = ref(false)
 
-const copyValue = async (val: string, kind: 'email' | 'phone') => {
+const copyPhone = async () => {
   try {
-    await navigator.clipboard.writeText(val)
-    if (kind === 'email') {
-      emailCopied.value = true
-      setTimeout(() => {
-        emailCopied.value = false
-      }, 2200)
-    } else {
-      phoneCopied.value = true
-      setTimeout(() => {
-        phoneCopied.value = false
-      }, 2200)
-    }
+    await navigator.clipboard.writeText(profile.value.phoneDisplay)
+    phoneCopied.value = true
+    setTimeout(() => {
+      phoneCopied.value = false
+    }, 2400)
   } catch {
     // Ignore clipboard fallback
   }
@@ -149,303 +138,292 @@ const sentDescText = computed(() => {
 </script>
 
 <template>
-  <!-- Full-Screen Architectural Ink-Wash Contact & Footer Finale (vandanar.design #contact pattern) -->
   <footer
     id="contact"
-    class="relative flex min-h-[85svh] w-full flex-col justify-between overflow-hidden hairline-t pt-12 pb-28 lg:pb-12"
+    class="relative w-full overflow-hidden hairline-t pt-16 pb-20 lg:pt-20 lg:pb-10"
     style="color: var(--fg)"
   >
+    <div class="container-gallery relative z-10">
+      <!-- Consistent Section Header matching 01, 02, and 03 -->
+      <div class="flex flex-col justify-between gap-4 hairline-b pb-5 sm:flex-row sm:items-end">
+        <div class="min-w-0">
+          <div class="flex items-center gap-3">
+            <span class="h-px w-8" style="background-color: var(--border-strong)" />
+            <span class="editorial-label font-semibold" style="color: #E85A4F">
+              04 · {{ locale === 'en' ? 'CONTACT' : 'KONTAK' }}
+            </span>
+          </div>
+          <h2 class="mt-2.5 text-2xl font-normal tracking-tight sm:text-3xl lg:text-4xl" style="color: var(--fg)">
+            <span>{{ locale === 'en' ? 'Let’s ' : 'Mari ' }}</span>
+            <span class="font-didone font-medium italic" style="color: var(--acc)">
+              {{ locale === 'en' ? 'Connect' : 'Terhubung' }}
+            </span>
+          </h2>
+          <p class="mt-2 max-w-2xl text-sm leading-relaxed" style="color: var(--fg-muted)">
+            {{ copy.contactSubtitle }}
+          </p>
+        </div>
 
-    <!-- Top Strip: Wordmark & Back to Top Pill -->
-    <div class="container-gallery relative z-10 flex items-center justify-between gap-4">
-      <div class="flex flex-col leading-[1.06]">
-        <span class="text-xs font-semibold uppercase tracking-[0.14em]" style="color: var(--fg)">
-          {{ profile.displayName }}
-        </span>
-        <span class="font-mono-tech text-[10px]" style="color: var(--fg-muted)">
-          {{ profile.rotatingRoles[locale]?.slice(0, 3).join(' · ') || 'PM · System Analyst · UX & Data' }}
-        </span>
+        <div class="flex shrink-0 flex-wrap items-center gap-3">
+          <span class="inline-flex items-center gap-2 font-mono-tech text-[10.5px] uppercase tracking-wider" style="color: var(--emerald)">
+            <span class="h-1.5 w-1.5 rounded-full" style="background-color: var(--emerald)" />
+            <span>{{ locale === 'en' ? 'Onsite & Remote Ready' : 'Siap Onsite & Remote' }}</span>
+          </span>
+          <button
+            type="button"
+            class="pill-outline h-8 cursor-pointer px-3.5 font-mono-tech text-[10.5px] font-semibold uppercase tracking-wider"
+            @click="scrollToSection('overview')"
+          >
+            <span>{{ locale === 'en' ? 'Back to top' : 'Ke atas' }}</span>
+            <ArrowUp class="h-3 w-3" />
+          </button>
+        </div>
       </div>
 
-      <button
-        type="button"
-        class="pill-outline h-9 cursor-pointer px-4 font-mono-tech text-[10.5px] font-semibold uppercase tracking-wider"
-        @click="scrollToSection('overview')"
-      >
-        <span>Back to top</span>
-        <ArrowUp class="h-3.5 w-3.5" />
-      </button>
-    </div>
-
-    <!-- Main Center Display & Dual Reach + Quick HRD Brief -->
-    <div class="container-gallery relative z-10 my-12">
-      <h2 class="text-[2.65rem] font-normal leading-[0.9] tracking-[-0.03em] sm:text-[5rem] lg:text-[6.8rem]">
-        <span class="block">{{ locale === 'en' ? 'LET’S' : 'MARI' }}</span>
-        <span class="font-didone block font-medium italic sm:ml-[14%]" style="color: var(--acc)">
-          {{ locale === 'en' ? 'CONNECT!' : 'TERHUBUNG!' }}
-        </span>
-      </h2>
-
-      <p class="mt-5 max-w-2xl text-sm leading-relaxed sm:text-base" style="color: var(--fg-muted)">
-        {{ copy.contactSubtitle }}
-      </p>
-
-      <div class="mt-10 grid items-start gap-10 lg:grid-cols-12">
-        <!-- Left (6 cols): vandanar.design Hairline Reach Rows (Uniform 32px h-8 Action Pills) -->
-        <div class="min-w-0 lg:col-span-6">
+      <!-- Full Container-Width 12-Col Composition (Both columns aligned on matching 1px hairline-t) -->
+      <div class="mt-8 grid items-start gap-8 lg:grid-cols-12 lg:gap-12">
+        <!-- Left (5 cols): Compact Interactive Channels -->
+        <div class="min-w-0 lg:col-span-5">
           <div class="hairline-t">
-            <!-- Email Row -->
-            <div class="flex flex-wrap items-center justify-between gap-3 hairline-b py-4">
+            <!-- Base & Availability -->
+            <div class="flex items-center justify-between gap-4 hairline-b py-4">
               <div class="min-w-0">
                 <div class="font-mono-tech text-[10px] uppercase tracking-widest" style="color: var(--fg-faint)">
-                  Email
+                  {{ locale === 'en' ? 'Location & Mode' : 'Lokasi & Sistem Kerja' }}
                 </div>
-                <a :href="`mailto:${profile.email}`" class="mt-0.5 block break-all text-sm font-medium hover:underline sm:text-base" style="color: var(--fg)">
-                  {{ profile.email }}
-                </a>
+                <div class="mt-0.5 text-sm font-medium" style="color: var(--fg)">
+                  {{ profile.location }}
+                </div>
               </div>
-              <div class="flex shrink-0 items-center gap-2">
-                <button
-                  type="button"
-                  class="pill-outline h-8 cursor-pointer px-3 font-mono-tech text-[10.5px] font-semibold leading-none uppercase"
-                  @click="copyValue(profile.email, 'email')"
-                >
-                  <Check v-if="emailCopied" class="h-3 w-3" style="color: var(--emerald)" />
-                  <Copy v-else class="h-3 w-3" />
-                  <span>{{ emailCopied ? copy.copied : copy.copyEmail }}</span>
-                </button>
-                <a
-                  :href="`mailto:${profile.email}`"
-                  class="pill-solid h-8 px-3 font-mono-tech text-[10.5px] font-semibold leading-none uppercase"
-                >
-                  <span>Mail</span>
-                  <ArrowUpRight class="h-3 w-3" />
-                </a>
-              </div>
+              <span class="shrink-0 font-mono-tech text-[10.5px] font-semibold" style="color: var(--emerald)">
+                ● Fast Reply
+              </span>
             </div>
 
-            <!-- Phone / WhatsApp Row -->
-            <div class="flex flex-wrap items-center justify-between gap-3 hairline-b py-4">
+            <!-- Phone / WhatsApp Interactive Copy Row -->
+            <button
+              type="button"
+              :title="`${locale === 'id' ? 'Klik untuk menyalin nomor' : 'Click to copy phone number'}: ${profile.phoneDisplay}`"
+              :aria-label="`Copy phone number ${profile.phoneDisplay}`"
+              class="group flex w-full cursor-pointer items-center justify-between gap-4 hairline-b py-4 text-left transition-opacity hover:opacity-85"
+              @click="copyPhone"
+            >
               <div class="min-w-0">
-                <div class="font-mono-tech text-[10px] uppercase tracking-widest" style="color: var(--fg-faint)">
-                  Phone / WhatsApp
+                <div class="flex items-center gap-2 font-mono-tech text-[10px] uppercase tracking-widest" style="color: var(--fg-faint)">
+                  <span>Phone / WhatsApp</span>
+                  <span v-if="phoneCopied" class="font-semibold" style="color: var(--emerald)">
+                    · {{ copy.copied }}
+                  </span>
                 </div>
-                <a :href="profile.phoneHref" class="mt-0.5 block text-sm font-medium hover:underline sm:text-base" style="color: var(--fg)">
+                <div class="mt-0.5 text-sm font-medium" style="color: var(--fg)">
                   {{ profile.phoneDisplay }}
-                </a>
+                </div>
               </div>
-              <div class="flex shrink-0 items-center gap-2">
-                <button
-                  type="button"
-                  class="pill-outline h-8 cursor-pointer px-3 font-mono-tech text-[10.5px] font-semibold leading-none uppercase"
-                  @click="copyValue(profile.phoneDisplay, 'phone')"
-                >
-                  <Check v-if="phoneCopied" class="h-3 w-3" style="color: var(--emerald)" />
-                  <Copy v-else class="h-3 w-3" />
-                  <span>{{ phoneCopied ? copy.copied : copy.copyPhone }}</span>
-                </button>
-              </div>
-            </div>
+              <span
+                class="pill-outline h-9 w-9 shrink-0"
+                :style="phoneCopied ? { borderColor: 'var(--emerald)', color: 'var(--emerald)' } : undefined"
+              >
+                <Check v-if="phoneCopied" class="h-3.5 w-3.5" />
+                <Phone v-else class="h-3.5 w-3.5" />
+              </span>
+            </button>
 
-            <!-- LinkedIn Row -->
-            <div class="flex flex-wrap items-center justify-between gap-3 hairline-b py-4">
+            <!-- LinkedIn Interactive Row -->
+            <a
+              :href="profile.linkedinUrl"
+              target="_blank"
+              rel="noopener"
+              aria-label="Open LinkedIn profile"
+              class="group flex items-center justify-between gap-4 hairline-b py-4 transition-opacity hover:opacity-85"
+            >
               <div class="min-w-0">
                 <div class="font-mono-tech text-[10px] uppercase tracking-widest" style="color: var(--fg-faint)">
                   LinkedIn
                 </div>
-                <a
-                  :href="profile.linkedinUrl"
-                  target="_blank"
-                  rel="noopener"
-                  class="mt-0.5 block truncate text-sm font-medium hover:underline sm:text-base"
-                  style="color: var(--fg)"
-                >
+                <div class="mt-0.5 truncate text-sm font-medium" style="color: var(--fg)">
                   linkedin.com/in/{{ profile.linkedinHandle }}
-                </a>
+                </div>
               </div>
-              <a
-                :href="profile.linkedinUrl"
-                target="_blank"
-                rel="noopener"
-                class="pill-outline h-8 px-3 font-mono-tech text-[10.5px] font-semibold leading-none uppercase"
-              >
-                <span>Open</span>
-                <ArrowUpRight class="h-3 w-3" />
-              </a>
-            </div>
+              <span class="pill-outline h-9 w-9 shrink-0">
+                <Linkedin class="h-3.5 w-3.5" />
+              </span>
+            </a>
 
-            <!-- Optional CV Row (shown only when profile.cvUrl is filled) -->
-            <div v-if="cvHref" class="flex flex-wrap items-center justify-between gap-3 hairline-b py-4">
+            <!-- Optional CV Download Row -->
+            <a
+              v-if="cvHref"
+              :href="cvHref"
+              :download="cvIsDirect ? cvDownloadName : undefined"
+              :target="cvIsDirect ? undefined : '_blank'"
+              :rel="cvIsDirect ? undefined : 'noopener noreferrer'"
+              class="group flex items-center justify-between gap-4 hairline-b py-4 transition-opacity hover:opacity-85"
+            >
               <div class="min-w-0">
                 <div class="font-mono-tech text-[10px] uppercase tracking-widest" style="color: var(--fg-faint)">
                   Curriculum Vitae
                 </div>
-                <div class="mt-0.5 truncate text-sm font-medium sm:text-base" style="color: var(--fg)">
-                  {{ cvDisplayLabel }}
+                <div class="mt-0.5 text-sm font-medium" style="color: var(--fg)">
+                  {{ copy.heroDownloadCv }}
                 </div>
               </div>
-              <a
-                :href="cvHref"
-                :download="cvIsDirect ? cvDownloadName : undefined"
-                :target="cvIsDirect ? undefined : '_blank'"
-                :rel="cvIsDirect ? undefined : 'noopener noreferrer'"
-                class="pill-outline h-8 px-3 font-mono-tech text-[10.5px] font-semibold leading-none uppercase"
-              >
-                <Download class="h-3 w-3" />
-                <span>{{ copy.heroDownloadCv }}</span>
-              </a>
-            </div>
-          </div>
-
-          <!-- Quick Case Studies Links Row -->
-          <div class="mt-6">
-            <div class="mb-2.5 font-mono-tech text-[10px] uppercase tracking-widest" style="color: var(--fg-faint)">
-              {{ locale === 'en' ? 'Quick Jump to Case Studies' : 'Akses Cepat Studi Kasus' }}
-            </div>
-            <div class="flex flex-wrap gap-2">
-              <button
-                v-for="p in projectsList"
-                :key="`ft-link-${p.id}`"
-                type="button"
-                class="pill-outline h-8 cursor-pointer px-3 font-mono-tech text-[10.5px]"
-                @click="expandedProjectId = p.id"
-              >
-                <span :style="{ color: p.accentHex }">{{ p.number }}</span>
-                <span>{{ p.title }}</span>
-              </button>
-            </div>
+              <span class="pill-outline h-9 w-9 shrink-0">
+                <Download class="h-3.5 w-3.5" />
+              </span>
+            </a>
           </div>
         </div>
 
-        <!-- Right (6 cols): Direct Hiring / Interview Brief Form -->
-        <div class="min-w-0 lg:col-span-6">
-          <div class="card-surface rounded-2xl p-5 sm:p-6">
-            <div class="mb-4 flex items-center justify-between">
-              <span class="editorial-label font-semibold" style="color: var(--fg)">
-                {{ locale === 'en' ? 'Direct Hiring / Interview Brief' : 'Kirim Pesan Rekrutmen / Kolaborasi' }}
-              </span>
-              <span class="font-mono-tech text-[10px]" style="color: var(--emerald)">● Fast Reply</span>
-            </div>
-
-            <AnimatePresence mode="wait">
-              <motion.form
-                v-if="!sent"
-                key="nadia-brief-form"
-                :initial="{ opacity: 0, y: 4 }"
-                :animate="{ opacity: 1, y: 0 }"
-                :exit="{ opacity: 0, y: -4 }"
-                class="space-y-3"
-                @submit.prevent="sendEmail"
-              >
-                <div class="grid gap-3 sm:grid-cols-2">
+        <!-- Right (7 cols): Clean Hairline-Topped Editorial Message Form (Zero stray blue top line) -->
+        <div class="min-w-0 hairline-t lg:col-span-7">
+          <AnimatePresence mode="wait">
+            <motion.form
+              v-if="!sent"
+              key="nadia-brief-form"
+              :initial="{ opacity: 0, y: 4 }"
+              :animate="{ opacity: 1, y: 0 }"
+              :exit="{ opacity: 0, y: -4 }"
+              @submit.prevent="sendEmail"
+            >
+              <!-- Row 1: Connected 2-Column Split (Name | Reply Email) -->
+              <div class="grid gap-0 sm:grid-cols-2">
+                <label class="editorial-field block px-2 py-3.5 sm:px-3.5">
+                  <span class="editorial-field-label block font-mono-tech text-[10px] uppercase tracking-widest transition-colors" style="color: var(--fg-faint)">
+                    01 · {{ locale === 'en' ? 'Name' : 'Nama' }}
+                  </span>
                   <input
                     v-model="formName"
                     type="text"
                     required
                     :placeholder="copy.formName"
-                    class="h-10 w-full rounded-xl px-3.5 text-sm focus:outline-none"
-                    style="background-color: var(--bg-subtle); border: 1px solid var(--border); color: var(--fg)"
+                    class="editorial-input mt-1 text-sm sm:text-base"
                   />
+                </label>
+
+                <label
+                  class="editorial-field block px-2 py-3.5 sm:border-l sm:px-3.5"
+                  style="border-left-color: var(--border)"
+                >
+                  <span class="editorial-field-label block font-mono-tech text-[10px] uppercase tracking-widest transition-colors" style="color: var(--fg-faint)">
+                    02 · {{ locale === 'en' ? 'Reply Email' : 'Email Balasan' }}
+                  </span>
                   <input
                     v-model="formEmail"
                     type="email"
                     required
                     :placeholder="copy.formEmail || (locale === 'id' ? 'Email Anda (untuk balasan)' : 'Your email (for reply)')"
-                    class="h-10 w-full rounded-xl px-3.5 text-sm focus:outline-none"
-                    style="background-color: var(--bg-subtle); border: 1px solid var(--border); color: var(--fg)"
+                    class="editorial-input mt-1 text-sm sm:text-base"
                   />
-                </div>
+                </label>
+              </div>
+
+              <!-- Row 2: Company / Team -->
+              <label class="editorial-field block px-2 py-3.5 sm:px-3.5">
+                <span class="editorial-field-label block font-mono-tech text-[10px] uppercase tracking-widest transition-colors" style="color: var(--fg-faint)">
+                  03 · {{ locale === 'en' ? 'Company / Team' : 'Perusahaan / Tim' }}
+                </span>
                 <input
                   v-model="formCompany"
                   type="text"
                   :placeholder="copy.formCompany"
-                  class="h-10 w-full rounded-xl px-3.5 text-sm focus:outline-none"
-                  style="background-color: var(--bg-subtle); border: 1px solid var(--border); color: var(--fg)"
+                  class="editorial-input mt-1 text-sm sm:text-base"
                 />
-                <input
-                  v-model="formWebsite"
-                  type="text"
-                  tabindex="-1"
-                  autocomplete="off"
-                  aria-hidden="true"
-                  class="pointer-events-none absolute -left-[9999px] h-0 w-0 opacity-0"
-                />
+              </label>
+
+              <input
+                v-model="formWebsite"
+                type="text"
+                tabindex="-1"
+                autocomplete="off"
+                aria-hidden="true"
+                class="pointer-events-none absolute -left-[9999px] h-0 w-0 opacity-0"
+              />
+
+              <!-- Row 3: Direct Message -->
+              <label class="editorial-field block px-2 py-3.5 sm:px-3.5">
+                <span class="editorial-field-label block font-mono-tech text-[10px] uppercase tracking-widest transition-colors" style="color: var(--fg-faint)">
+                  04 · {{ locale === 'en' ? 'Direct Message' : 'Pesan Langsung' }}
+                </span>
                 <textarea
                   v-model="formMessage"
-                  rows="3"
+                  rows="2"
                   required
                   :placeholder="copy.formMessage"
-                  class="w-full resize-none rounded-xl p-3.5 text-sm focus:outline-none"
-                  style="background-color: var(--bg-subtle); border: 1px solid var(--border); color: var(--fg)"
+                  class="editorial-input mt-1 resize-none text-sm leading-relaxed sm:text-base"
                 />
+              </label>
 
-                <div
-                  v-if="sendError"
-                  class="flex flex-wrap items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-xs"
-                  style="background-color: rgba(225, 29, 72, 0.1); border: 1px solid rgba(225, 29, 72, 0.3); color: #E11D48"
-                >
-                  <div class="flex items-center gap-2">
-                    <AlertTriangle class="h-3.5 w-3.5 shrink-0" />
-                    <span>{{ sendError }}</span>
-                  </div>
-                  <button
-                    v-if="showMailtoFallback"
-                    type="button"
-                    class="cursor-pointer font-mono-tech text-[10.5px] font-semibold underline"
-                    @click="openMailtoFallback"
-                  >
-                    {{ locale === 'id' ? 'Buka Aplikasi Email' : 'Open Mail App' }}
-                  </button>
+              <div
+                v-if="sendError"
+                class="mt-4 flex flex-wrap items-center justify-between gap-2 border-l-2 py-2 pl-3 text-xs"
+                style="border-color: #E11D48; color: #E11D48"
+              >
+                <div class="flex items-center gap-2">
+                  <AlertTriangle class="h-3.5 w-3.5 shrink-0" />
+                  <span>{{ sendError }}</span>
                 </div>
+                <button
+                  v-if="showMailtoFallback"
+                  type="button"
+                  class="cursor-pointer font-mono-tech text-[10.5px] font-semibold underline"
+                  @click="openMailtoFallback"
+                >
+                  {{ locale === 'id' ? 'Buka Aplikasi Email' : 'Open Mail App' }}
+                </button>
+              </div>
 
+              <!-- Action Row -->
+              <div class="flex flex-wrap items-center justify-between gap-4 pt-5">
+                <span class="font-mono-tech text-[10.5px]" style="color: var(--fg-muted)">
+                  {{ locale === 'en' ? 'Delivered directly to ' : 'Dikirim langsung ke ' }}
+                  <a :href="`mailto:${profile.email}`" class="underline-offset-4 hover:underline" style="color: var(--fg)">
+                    {{ profile.email }}
+                  </a>
+                </span>
                 <button
                   type="submit"
                   :disabled="sending"
-                  class="pill-solid h-11 w-full cursor-pointer font-mono-tech text-xs font-semibold uppercase tracking-wider disabled:opacity-60"
+                  class="pill-solid h-11 cursor-pointer px-6 font-mono-tech text-[11px] font-semibold uppercase tracking-wider disabled:opacity-60"
                 >
                   <Send class="h-3.5 w-3.5" />
                   <span>{{ sendButtonLabel }}</span>
                 </button>
-              </motion.form>
+              </div>
+            </motion.form>
 
-              <motion.div
-                v-else
-                key="nadia-brief-sent"
-                :initial="{ opacity: 0, scale: 0.96 }"
-                :animate="{ opacity: 1, scale: 1 }"
-                class="rounded-xl p-5"
-                style="background-color: rgba(5, 150, 105, 0.1); border: 1px solid rgba(5, 150, 105, 0.35)"
+            <motion.div
+              v-else
+              key="nadia-brief-sent"
+              :initial="{ opacity: 0, y: 4 }"
+              :animate="{ opacity: 1, y: 0 }"
+              class="mt-6 border-l-2 py-5 pl-5"
+              style="border-left-color: var(--emerald)"
+            >
+              <h3 class="font-editorial text-xl font-semibold" style="color: var(--fg)">{{ sentHeadingText }}</h3>
+              <p class="mt-1.5 text-sm" style="color: var(--fg-muted)">{{ sentDescText }}</p>
+              <button
+                type="button"
+                class="pill-outline mt-4 h-9 cursor-pointer px-4 font-mono-tech text-[11px] font-semibold uppercase tracking-wider"
+                @click="resetForm"
               >
-                <h3 class="font-editorial text-xl font-semibold" style="color: var(--fg)">{{ sentHeadingText }}</h3>
-                <p class="mt-1.5 text-sm" style="color: var(--fg-muted)">{{ sentDescText }}</p>
-                <button
-                  type="button"
-                  class="pill-solid mt-4 h-9 cursor-pointer px-4 font-mono-tech text-[11px] font-semibold"
-                  @click="resetForm"
-                >
-                  <RotateCcw class="h-3.5 w-3.5" />
-                  <span>{{ copy.formReset }}</span>
-                </button>
-              </motion.div>
-            </AnimatePresence>
-          </div>
+                <RotateCcw class="h-3.5 w-3.5" />
+                <span>{{ copy.formReset }}</span>
+              </button>
+            </motion.div>
+          </AnimatePresence>
         </div>
       </div>
-    </div>
 
-    <!-- Bottom Colophon (vandanar.design footer colophon) -->
-    <div class="container-gallery relative z-10 hairline-t pt-5">
-      <div class="flex flex-wrap items-center justify-between gap-3 font-mono-tech text-[10.5px] uppercase tracking-wider" style="color: var(--fg-muted)">
+      <!-- Quiet Colophon -->
+      <div class="mt-10 flex flex-wrap items-center justify-between gap-3 hairline-t pt-4 font-mono-tech text-[10.5px] uppercase tracking-wider" style="color: var(--fg-muted)">
         <span>{{ profile.location }} · {{ profile.university }}</span>
-        <span class="hidden sm:inline">{{ copy.heroHint }}</span>
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-4">
           <span>&copy; 2026 {{ profile.fullName }}</span>
           <NuxtLink
             to="/admin"
-            class="rounded-full px-2.5 py-0.5 text-[10px] font-semibold transition-opacity hover:opacity-80"
-            style="border: 1px solid var(--border); background-color: var(--bg-subtle); color: var(--fg)"
+            class="opacity-55 transition-opacity hover:opacity-100"
+            style="color: var(--fg-muted)"
           >
-            Admin CMS
+            Admin
           </NuxtLink>
         </div>
       </div>

@@ -19,7 +19,7 @@ import {
   Briefcase,
   User,
   Layers,
-  MessageSquareQuote,
+  SlidersHorizontal,
   HardDrive,
   Sparkles,
   Mail,
@@ -27,6 +27,7 @@ import {
 import {
   deepClone,
   getSafeCvHref,
+  getSafeImageSrc,
   getCvDownloadName,
   isDirectCvFile,
   type PortfolioBundle,
@@ -35,9 +36,7 @@ import {
   type ProjectPreviewKind,
   type Theme,
   type Locale,
-  type WorkViewMode,
   type LedgerEntry,
-  type FaqItem,
 } from '~/data/portfolio'
 import { usePortfolioState, type CmsMetaState } from '~/composables/usePortfolioState'
 
@@ -62,7 +61,7 @@ interface AdminSessionStatus {
   }
 }
 
-type AdminTabId = 'profile' | 'projects' | 'about' | 'skills' | 'faq' | 'email' | 'storage'
+type AdminTabId = 'profile' | 'projects' | 'about' | 'skills' | 'settings' | 'email' | 'storage'
 
 const session = ref<AdminSessionStatus>({
   authenticated: false,
@@ -91,7 +90,6 @@ const resetting = ref(false)
 const toastMessage = ref<{ type: 'ok' | 'err'; text: string } | null>(null)
 const dirty = ref(false)
 const showCvImportModal = ref(false)
-const newSkillInput = ref('')
 const newRoleEnInput = ref('')
 const newRoleIdInput = ref('')
 
@@ -99,8 +97,8 @@ const tabs: { id: AdminTabId; label: string; icon: unknown }[] = [
   { id: 'profile', label: 'Profil & Hero', icon: User },
   { id: 'projects', label: 'Proyek', icon: Briefcase },
   { id: 'about', label: 'Tentang & Pengalaman', icon: Layers },
-  { id: 'skills', label: 'Prioritas, Tools & Kanban', icon: Database },
-  { id: 'faq', label: 'FAQ, Copy & Pengaturan', icon: MessageSquareQuote },
+  { id: 'skills', label: 'Keahlian & Tools', icon: Database },
+  { id: 'settings', label: 'Tampilan & Teks Seksi', icon: SlidersHorizontal },
   { id: 'email', label: 'Email Sender', icon: Mail },
   { id: 'storage', label: 'Storage & Backup', icon: HardDrive },
 ]
@@ -134,11 +132,6 @@ const themeOptions: { value: Theme; label: string }[] = [
 const localeOptions: { value: Locale; label: string }[] = [
   { value: 'en', label: 'English (EN)' },
   { value: 'id', label: 'Bahasa Indonesia (ID)' },
-]
-
-const workViewOptions: { value: WorkViewMode; label: string }[] = [
-  { value: 'spotlight', label: 'Spotlight 01/05' },
-  { value: 'grid', label: 'Grid Cards' },
 ]
 
 const markDirty = () => {
@@ -263,17 +256,17 @@ const handleReset = async () => {
   }
 }
 
-// Portrait Image Compression to Lightweight Data URL
-const handlePortraitUpload = (e: Event) => {
-  const input = e.target as HTMLInputElement
-  const file = input.files?.[0]
-  if (!file) return
-
+// Shared Image Compression to Lightweight WebP Data URL
+const compressImageFile = (
+  file: File,
+  maxDim: number,
+  quality: number,
+  onDone: (dataUrl: string) => void,
+) => {
   const reader = new FileReader()
   reader.onload = () => {
     const img = new Image()
     img.onload = () => {
-      const maxDim = 760
       let w = img.width
       let h = img.height
       if (w > maxDim || h > maxDim) {
@@ -291,14 +284,37 @@ const handlePortraitUpload = (e: Event) => {
       const ctx = canvas.getContext('2d')
       if (ctx) {
         ctx.drawImage(img, 0, 0, w, h)
-        draft.value.profile.portraitUrl = canvas.toDataURL('image/webp', 0.85)
-        markDirty()
-        showToast('ok', 'Foto siap. Klik "Simpan Perubahan" untuk menerapkan.')
+        onDone(canvas.toDataURL('image/webp', quality))
       }
     }
     img.src = String(reader.result)
   }
   reader.readAsDataURL(file)
+}
+
+const handlePortraitUpload = (e: Event) => {
+  const input = e.target as HTMLInputElement
+  const file = input.files?.[0]
+  if (!file) return
+  compressImageFile(file, 760, 0.85, (dataUrl) => {
+    draft.value.profile.portraitUrl = dataUrl
+    markDirty()
+    showToast('ok', 'Foto siap. Klik "Simpan Perubahan" untuk menerapkan.')
+    input.value = ''
+  })
+}
+
+const handleProjectImageUpload = (e: Event) => {
+  const input = e.target as HTMLInputElement
+  const file = input.files?.[0]
+  const proj = activeProject.value
+  if (!file || !proj) return
+  compressImageFile(file, 1120, 0.82, (dataUrl) => {
+    proj.imageUrl = dataUrl
+    markDirty()
+    showToast('ok', 'Gambar proyek siap. Klik "Simpan Perubahan" untuk menerapkan.')
+    input.value = ''
+  })
 }
 
 const draftCvHref = computed(() => getSafeCvHref(draft.value.profile.cvUrl))
@@ -366,6 +382,10 @@ const removeRole = (lang: 'en' | 'id', idx: number) => {
 const activeProject = computed<ProjectCase | undefined>(
   () => draft.value.projects[selectedProjectIdx.value] ?? draft.value.projects[0],
 )
+const activeProjectImageSrc = computed(() => getSafeImageSrc(activeProject.value?.imageUrl))
+const activeProjectHasInvalidImageUrl = computed(
+  () => Boolean(activeProject.value?.imageUrl?.trim()) && !activeProjectImageSrc.value,
+)
 
 const addProject = () => {
   const nextNum = String(draft.value.projects.length + 1).padStart(2, '0')
@@ -395,6 +415,7 @@ const addProject = () => {
       { label: { en: 'Outcome', id: 'Hasil' }, value: 'Deployed' },
     ],
     stack: ['Jira', 'Figma', 'SQL'],
+    imageUrl: '',
     externalUrl: '',
     externalLabel: '',
   }
@@ -488,26 +509,6 @@ const addExperience = () => {
     colorHex: '#2563EB',
   }
   draft.value.experienceLedger.push(entry)
-  markDirty()
-}
-
-// Technical Skills CRUD
-const addSkill = () => {
-  const v = newSkillInput.value.trim()
-  if (!v) return
-  draft.value.profile.technicalSkills.push(v)
-  newSkillInput.value = ''
-  markDirty()
-}
-
-// FAQ CRUD
-const addFaq = () => {
-  const item: FaqItem = {
-    id: `faq-${Date.now()}`,
-    question: { en: 'New Question?', id: 'Pertanyaan Baru?' },
-    answer: { en: 'Detailed concise answer.', id: 'Jawaban ringkas dan informatif.' },
-  }
-  draft.value.faqItems.push(item)
   markDirty()
 }
 
@@ -771,7 +772,10 @@ onMounted(() => {
       <div v-if="activeTab === 'profile'" class="grid gap-6 lg:grid-cols-12">
         <div class="space-y-5 lg:col-span-8">
           <div class="card-surface rounded-2xl p-5 sm:p-6">
-            <h2 class="text-base font-semibold">Identitas &amp; Kontak Utama</h2>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-base font-semibold">Identitas &amp; Kontak Utama</h2>
+              <span class="font-mono-tech text-[10px]" style="color: var(--fg-muted)">Hero · Tentang · Kontak</span>
+            </div>
             <div class="mt-4 grid gap-4 sm:grid-cols-2">
               <div>
                 <label class="mb-1 block font-mono-tech text-[10px] uppercase" style="color: var(--fg-muted)">Nama Lengkap</label>
@@ -790,11 +794,11 @@ onMounted(() => {
                 <input v-model="draft.profile.location" type="text" class="h-10 w-full rounded-xl px-3 text-sm" style="background-color: var(--bg-subtle); border: 1px solid var(--border)" @input="markDirty" />
               </div>
               <div>
-                <label class="mb-1 block font-mono-tech text-[10px] uppercase" style="color: var(--fg-muted)">Email</label>
+                <label class="mb-1 block font-mono-tech text-[10px] uppercase" style="color: var(--fg-muted)">Email (Tujuan Form Kontak)</label>
                 <input v-model="draft.profile.email" type="email" class="h-10 w-full rounded-xl px-3 text-sm" style="background-color: var(--bg-subtle); border: 1px solid var(--border)" @input="markDirty" />
               </div>
               <div>
-                <label class="mb-1 block font-mono-tech text-[10px] uppercase" style="color: var(--fg-muted)">Nomor HP / WhatsApp</label>
+                <label class="mb-1 block font-mono-tech text-[10px] uppercase" style="color: var(--fg-muted)">Nomor HP / WhatsApp (Klik untuk Salin)</label>
                 <input v-model="draft.profile.phoneDisplay" type="text" class="h-10 w-full rounded-xl px-3 text-sm" style="background-color: var(--bg-subtle); border: 1px solid var(--border)" @input="markDirty" />
               </div>
               <div>
@@ -877,32 +881,31 @@ onMounted(() => {
           </div>
 
           <div class="card-surface rounded-2xl p-5 sm:p-6">
-            <h2 class="text-base font-semibold">Executive Manifesto &amp; 4 Metrik Utama HRD</h2>
-            <div class="mt-4 grid gap-4 sm:grid-cols-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <label class="mb-1 block font-mono-tech text-[10px] uppercase" style="color: var(--fg-muted)">Pernyataan Eksekutif (EN)</label>
-                <textarea v-model="draft.uiCopy.en.manifestoLead" rows="3" class="w-full rounded-xl p-3 text-sm" style="background-color: var(--bg-subtle); border: 1px solid var(--border)" @input="markDirty" />
-              </div>
-              <div>
-                <label class="mb-1 block font-mono-tech text-[10px] uppercase" style="color: var(--fg-muted)">Pernyataan Eksekutif (ID)</label>
-                <textarea v-model="draft.uiCopy.id.manifestoLead" rows="3" class="w-full rounded-xl p-3 text-sm" style="background-color: var(--bg-subtle); border: 1px solid var(--border)" @input="markDirty" />
+                <h2 class="text-base font-semibold">4 Metrik Sorotan HRD</h2>
+                <p class="mt-0.5 text-xs" style="color: var(--fg-muted)">
+                  Angka ringkas yang langsung tampil di bawah Hero section untuk dibaca cepat tim HR.
+                </p>
               </div>
             </div>
             <div class="mt-4 grid gap-3 sm:grid-cols-2">
               <div
                 v-for="(stat, idx) in draft.uiCopy.en.manifestoStats"
                 :key="`stat-en-${idx}`"
-                class="rounded-xl p-3"
+                class="space-y-2 rounded-xl p-3"
                 style="background-color: var(--bg-subtle); border: 1px solid var(--border)"
               >
-                <div class="mb-1 font-mono-tech text-[10px] font-bold">Stat #{{ idx + 1 }}</div>
-                <div class="grid grid-cols-3 gap-2">
-                  <input v-model="stat.value" type="text" placeholder="Nilai" class="h-8 rounded-lg px-2 text-xs font-bold" style="background-color: var(--bg-card); border: 1px solid var(--border)" @input="markDirty" />
-                  <input v-model="stat.label" type="text" placeholder="Label EN" class="col-span-2 h-8 rounded-lg px-2 text-xs" style="background-color: var(--bg-card); border: 1px solid var(--border)" @input="markDirty" />
+                <div class="font-mono-tech text-[10px] font-bold uppercase" style="color: var(--fg-muted)">Statistik #{{ idx + 1 }}</div>
+                <div class="grid grid-cols-12 items-center gap-1.5">
+                  <span class="col-span-1 font-mono-tech text-[9.5px] font-bold" style="color: var(--fg-faint)">EN</span>
+                  <input v-model="stat.value" type="text" placeholder="Nilai" class="col-span-4 h-8 rounded-lg px-2 text-xs font-bold" style="background-color: var(--bg-card); border: 1px solid var(--border)" @input="markDirty" />
+                  <input v-model="stat.label" type="text" placeholder="Label EN" class="col-span-7 h-8 rounded-lg px-2 text-xs" style="background-color: var(--bg-card); border: 1px solid var(--border)" @input="markDirty" />
                 </div>
-                <div class="mt-2 grid grid-cols-3 gap-2" v-if="draft.uiCopy.id.manifestoStats[idx]">
-                  <input v-model="draft.uiCopy.id.manifestoStats[idx]!.value" type="text" placeholder="Nilai ID" class="h-8 rounded-lg px-2 text-xs font-bold" style="background-color: var(--bg-card); border: 1px solid var(--border)" @input="markDirty" />
-                  <input v-model="draft.uiCopy.id.manifestoStats[idx]!.label" type="text" placeholder="Label ID" class="col-span-2 h-8 rounded-lg px-2 text-xs" style="background-color: var(--bg-card); border: 1px solid var(--border)" @input="markDirty" />
+                <div v-if="draft.uiCopy.id.manifestoStats[idx]" class="grid grid-cols-12 items-center gap-1.5">
+                  <span class="col-span-1 font-mono-tech text-[9.5px] font-bold" style="color: var(--fg-faint)">ID</span>
+                  <input v-model="draft.uiCopy.id.manifestoStats[idx]!.value" type="text" placeholder="Nilai ID" class="col-span-4 h-8 rounded-lg px-2 text-xs font-bold" style="background-color: var(--bg-card); border: 1px solid var(--border)" @input="markDirty" />
+                  <input v-model="draft.uiCopy.id.manifestoStats[idx]!.label" type="text" placeholder="Label ID" class="col-span-7 h-8 rounded-lg px-2 text-xs" style="background-color: var(--bg-card); border: 1px solid var(--border)" @input="markDirty" />
                 </div>
               </div>
             </div>
@@ -975,7 +978,7 @@ onMounted(() => {
             </div>
 
             <p class="mt-2 text-xs leading-relaxed" style="color: var(--fg-muted)">
-              Tombol Download CV otomatis tampil di Hero, Tentang, dan Kontak hanya jika URL atau file PDF di bawah diisi.
+              Tombol Download CV otomatis tampil di bagian Hero dan Kontak hanya jika URL atau file PDF di bawah diisi.
             </p>
 
             <div class="mt-4 flex flex-wrap gap-2">
@@ -1090,10 +1093,10 @@ onMounted(() => {
               </button>
 
               <div class="flex shrink-0 items-center gap-1">
-                <button type="button" :disabled="pIdx === 0" class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md disabled:opacity-25" style="border: 1px solid var(--border)" @click="moveProject(pIdx, -1)">
+                <button type="button" :disabled="pIdx === 0" title="Naikkan urutan" aria-label="Naikkan urutan proyek" class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md disabled:opacity-25" style="border: 1px solid var(--border)" @click="moveProject(pIdx, -1)">
                   <ChevronUp class="h-3.5 w-3.5" />
                 </button>
-                <button type="button" :disabled="pIdx === draft.projects.length - 1" class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md disabled:opacity-25" style="border: 1px solid var(--border)" @click="moveProject(pIdx, 1)">
+                <button type="button" :disabled="pIdx === draft.projects.length - 1" title="Turunkan urutan" aria-label="Turunkan urutan proyek" class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md disabled:opacity-25" style="border: 1px solid var(--border)" @click="moveProject(pIdx, 1)">
                   <ChevronDown class="h-3.5 w-3.5" />
                 </button>
               </div>
@@ -1147,8 +1150,74 @@ onMounted(() => {
                 <input v-model="activeProject.title" type="text" class="h-10 w-full rounded-xl px-3 text-sm font-semibold" style="background-color: var(--bg-subtle); border: 1px solid var(--border)" @input="markDirty" />
               </div>
               <div>
-                <label class="mb-1 block font-mono-tech text-[10px] uppercase" style="color: var(--fg-muted)">Template Preview Spotlight</label>
+                <label class="mb-1 block font-mono-tech text-[10px] uppercase" style="color: var(--fg-muted)">Template Mockup (Jika Gambar Kosong)</label>
                 <AdminSelect v-model="activeProject.preview" :options="previewOptions" @change="markDirty" />
+              </div>
+            </div>
+
+            <!-- Gambar Proyek (Opsional - menyesuaikan Grid, Spotlight & Modal otomatis) -->
+            <div class="rounded-xl p-4" style="background-color: var(--bg-subtle); border: 1px solid var(--border)">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <label class="block font-mono-tech text-[10px] font-semibold uppercase" style="color: var(--fg)">Gambar Proyek (Opsional)</label>
+                  <p class="mt-0.5 text-[11px]" style="color: var(--fg-muted)">
+                    Jika diisi, tampilan Grid, Spotlight, dan Modal otomatis menampilkan gambar ini menggantikan mockup bawaan.
+                  </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <label class="pill-outline h-8 cursor-pointer px-3 font-mono-tech text-[10.5px] font-semibold">
+                    <Upload class="h-3 w-3" />
+                    <span>Upload Gambar</span>
+                    <input type="file" accept="image/*" class="hidden" @change="handleProjectImageUpload" />
+                  </label>
+                  <button
+                    v-if="activeProject.imageUrl"
+                    type="button"
+                    class="h-8 cursor-pointer rounded-full px-3 font-mono-tech text-[10.5px] font-semibold text-rose-500 transition-opacity hover:opacity-80"
+                    style="border: 1px solid rgba(225,29,72,0.3)"
+                    @click="activeProject.imageUrl = ''; markDirty()"
+                  >
+                    Hapus Gambar
+                  </button>
+                </div>
+              </div>
+
+              <div class="mt-3 grid items-center gap-4 sm:grid-cols-12">
+                <div
+                  class="aspect-[16/10] overflow-hidden rounded-lg sm:col-span-5"
+                  style="background-color: var(--bg-card); border: 1px solid var(--border)"
+                >
+                  <img
+                    v-if="activeProjectImageSrc"
+                    :src="activeProjectImageSrc"
+                    :alt="activeProject.title"
+                    class="h-full w-full object-cover"
+                  />
+                  <div
+                    v-else
+                    class="flex h-full w-full items-center justify-center px-3 text-center font-mono-tech text-[10px]"
+                    style="color: var(--fg-faint)"
+                  >
+                    Belum ada gambar · Pakai mockup template
+                  </div>
+                </div>
+
+                <div class="space-y-1.5 sm:col-span-7">
+                  <label class="block font-mono-tech text-[10px] uppercase" style="color: var(--fg-muted)">
+                    atau URL Gambar (https:// / /images/...)
+                  </label>
+                  <input
+                    v-model="activeProject.imageUrl"
+                    type="text"
+                    placeholder="https://... atau /images/proyek.png"
+                    class="h-9 w-full rounded-xl px-3 font-mono-tech text-xs"
+                    style="background-color: var(--bg-card); border: 1px solid var(--border)"
+                    @input="markDirty"
+                  />
+                  <p v-if="activeProjectHasInvalidImageUrl" class="text-[11px] text-rose-500">
+                    URL gambar harus diawali https://, http://, /, atau upload gambar langsung.
+                  </p>
+                </div>
               </div>
             </div>
 
@@ -1257,7 +1326,12 @@ onMounted(() => {
       <!-- TAB 3: ABOUT & EXPERIENCE LEDGER -->
       <div v-else-if="activeTab === 'about'" class="space-y-6">
         <div class="card-surface rounded-2xl p-5 sm:p-6">
-          <h2 class="text-base font-semibold">Narasi Seksi About (EN / ID)</h2>
+          <div>
+            <h2 class="text-base font-semibold">Narasi Seksi Pengalaman &amp; Pendidikan (EN / ID)</h2>
+            <p class="mt-0.5 text-xs" style="color: var(--fg-muted)">
+              Tampil di sisi kiri section 02 bersama tautan profil LinkedIn Anda.
+            </p>
+          </div>
           <div class="mt-4 grid gap-4 sm:grid-cols-2">
             <div>
               <label class="mb-1 block font-mono-tech text-[10px] uppercase" style="color: var(--fg-muted)">Heading About (EN)</label>
@@ -1280,7 +1354,12 @@ onMounted(() => {
 
         <div class="card-surface rounded-2xl p-5 sm:p-6">
           <div class="flex flex-wrap items-center justify-between gap-3">
-            <h2 class="text-base font-semibold">Rekam Jejak Pengalaman &amp; Akademik</h2>
+            <div>
+              <h2 class="text-base font-semibold">Rekam Jejak Pengalaman &amp; Akademik</h2>
+              <p class="mt-0.5 text-xs" style="color: var(--fg-muted)">
+                Ditampilkan sebagai daftar kronologis ringkas di sisi kanan section 02.
+              </p>
+            </div>
             <button type="button" class="pill-solid h-9 cursor-pointer px-4 font-mono-tech text-[11px] font-semibold uppercase" @click="addExperience">
               <Plus class="h-3.5 w-3.5" />
               <span>Tambah Pengalaman</span>
@@ -1294,44 +1373,38 @@ onMounted(() => {
               class="rounded-xl p-4"
               style="background-color: var(--bg-subtle); border: 1px solid var(--border)"
             >
-              <div class="grid gap-3 sm:grid-cols-12 sm:items-center">
+              <div class="grid gap-2.5 sm:grid-cols-12 sm:items-center">
                 <input v-model="exp.title.en" type="text" placeholder="Jabatan / Peran EN" class="h-9 rounded-lg px-2.5 text-xs font-semibold sm:col-span-3" style="background-color: var(--bg-card); border: 1px solid var(--border)" @input="markDirty" />
                 <input v-model="exp.title.id" type="text" placeholder="Jabatan / Peran ID" class="h-9 rounded-lg px-2.5 text-xs sm:col-span-3" style="background-color: var(--bg-card); border: 1px solid var(--border)" @input="markDirty" />
                 <input v-model="exp.place" type="text" placeholder="Tempat / Institusi" class="h-9 rounded-lg px-2.5 text-xs sm:col-span-3" style="background-color: var(--bg-card); border: 1px solid var(--border)" @input="markDirty" />
-                <input v-model="exp.badge" type="text" placeholder="Badge" class="h-9 rounded-lg px-2.5 font-mono-tech text-xs sm:col-span-2" style="background-color: var(--bg-card); border: 1px solid var(--border)" @input="markDirty" />
-                <div class="flex items-center justify-end gap-1 sm:col-span-1">
-                  <input v-model="exp.colorHex" type="color" class="h-7 w-7 cursor-pointer rounded border-0 bg-transparent" @input="markDirty" />
-                  <button type="button" class="h-7 w-7 cursor-pointer text-rose-500" @click="draft.experienceLedger.splice(eIdx, 1); markDirty()"><Trash2 class="h-3.5 w-3.5" /></button>
+                <input v-model="exp.badge" type="text" placeholder="Tahun / Badge" class="h-9 rounded-lg px-2.5 font-mono-tech text-xs sm:col-span-1" style="background-color: var(--bg-card); border: 1px solid var(--border)" @input="markDirty" />
+                <div class="flex items-center justify-end gap-1 sm:col-span-2">
+                  <button type="button" :disabled="eIdx === 0" title="Naikkan urutan" aria-label="Naikkan urutan" class="flex h-7 w-7 cursor-pointer items-center justify-center rounded disabled:opacity-25" style="border: 1px solid var(--border)" @click="moveItem(draft.experienceLedger, eIdx, -1)">
+                    <ChevronUp class="h-3.5 w-3.5" />
+                  </button>
+                  <button type="button" :disabled="eIdx === draft.experienceLedger.length - 1" title="Turunkan urutan" aria-label="Turunkan urutan" class="flex h-7 w-7 cursor-pointer items-center justify-center rounded disabled:opacity-25" style="border: 1px solid var(--border)" @click="moveItem(draft.experienceLedger, eIdx, 1)">
+                    <ChevronDown class="h-3.5 w-3.5" />
+                  </button>
+                  <input v-model="exp.colorHex" type="color" title="Warna badge" class="h-7 w-7 cursor-pointer rounded border-0 bg-transparent" @input="markDirty" />
+                  <button type="button" title="Hapus entri" aria-label="Hapus pengalaman" class="flex h-7 w-7 cursor-pointer items-center justify-center text-rose-500" @click="draft.experienceLedger.splice(eIdx, 1); markDirty()">
+                    <Trash2 class="h-3.5 w-3.5" />
+                  </button>
                 </div>
               </div>
             </div>
           </div>
         </div>
-
-        <div class="card-surface rounded-2xl p-5 sm:p-6">
-          <h2 class="text-base font-semibold">Core Competency Chips</h2>
-          <div class="mt-3 flex flex-wrap gap-2">
-            <span
-              v-for="(skill, sIdx) in draft.profile.technicalSkills"
-              :key="`ad-sk-${sIdx}`"
-              class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono-tech text-xs font-semibold"
-              style="background-color: var(--bg-subtle); border: 1px solid var(--border)"
-            >
-              <span>{{ skill }}</span>
-              <button type="button" class="cursor-pointer opacity-60 hover:opacity-100" @click="draft.profile.technicalSkills.splice(sIdx, 1); markDirty()">&times;</button>
-            </span>
-          </div>
-          <div class="mt-3 flex max-w-sm gap-2">
-            <input v-model="newSkillInput" type="text" placeholder="Tambah skill..." class="h-9 flex-1 rounded-xl px-3 text-xs" style="background-color: var(--bg-subtle); border: 1px solid var(--border)" @keydown.enter.prevent="addSkill" />
-            <button type="button" class="pill-solid h-9 cursor-pointer px-4 font-mono-tech text-xs" @click="addSkill">Tambah</button>
-          </div>
-        </div>
       </div>
 
-      <!-- TAB 4: SKILLS, TOOLS & KANBAN -->
+      <!-- TAB 4: SKILLS & TOOLS -->
       <div v-else-if="activeTab === 'skills'" class="space-y-6">
         <div class="card-surface rounded-2xl p-5 sm:p-6">
-          <h2 class="text-base font-semibold">5 Pilar Prioritas Bawaan</h2>
+          <div>
+            <h2 class="text-base font-semibold">5 Pilar Keahlian &amp; Fokus Peran</h2>
+            <p class="mt-0.5 text-xs" style="color: var(--fg-muted)">
+              Ditampilkan pada daftar pemilih interaktif di section 03 (Skills). Alat yang dicantumkan otomatis disorot pada matriks Daily Tools.
+            </p>
+          </div>
           <div class="mt-4 space-y-3">
             <div
               v-for="(p, pIdx) in draft.priorities"
@@ -1340,12 +1413,15 @@ onMounted(() => {
               style="background-color: var(--bg-subtle); border: 1px solid var(--border)"
             >
               <div class="grid gap-2.5 sm:grid-cols-12 sm:items-center">
-                <input v-model="p.rankTag" type="text" class="h-9 rounded-lg px-2 text-center font-mono-tech text-xs font-bold sm:col-span-1" style="background-color: var(--bg-card); border: 1px solid var(--border)" @input="markDirty" />
-                <input v-model="p.title.en" type="text" placeholder="Judul EN" class="h-9 rounded-lg px-2.5 text-xs font-semibold sm:col-span-5" style="background-color: var(--bg-card); border: 1px solid var(--border)" @input="markDirty" />
+                <div class="flex items-center gap-1.5 sm:col-span-2">
+                  <input v-model="p.colorHex" type="color" title="Warna aksen pilar" class="h-9 w-9 shrink-0 cursor-pointer rounded-lg border-0 bg-transparent" @input="markDirty" />
+                  <input v-model="p.rankTag" type="text" placeholder="Tag" class="h-9 min-w-0 flex-1 rounded-lg px-2 text-center font-mono-tech text-xs font-bold uppercase" style="background-color: var(--bg-card); border: 1px solid var(--border)" @input="markDirty" />
+                </div>
+                <input v-model="p.title.en" type="text" placeholder="Judul EN" class="h-9 rounded-lg px-2.5 text-xs font-semibold sm:col-span-4" style="background-color: var(--bg-card); border: 1px solid var(--border)" @input="markDirty" />
                 <input v-model="p.title.id" type="text" placeholder="Judul ID" class="h-9 rounded-lg px-2.5 text-xs font-semibold sm:col-span-5" style="background-color: var(--bg-card); border: 1px solid var(--border)" @input="markDirty" />
                 <div class="flex items-center justify-end gap-1 sm:col-span-1">
-                  <button type="button" :disabled="pIdx === 0" class="flex h-7 w-7 cursor-pointer items-center justify-center rounded disabled:opacity-25" style="border: 1px solid var(--border)" @click="moveItem(draft.priorities, pIdx, -1)"><ChevronUp class="h-3.5 w-3.5" /></button>
-                  <button type="button" :disabled="pIdx === draft.priorities.length - 1" class="flex h-7 w-7 cursor-pointer items-center justify-center rounded disabled:opacity-25" style="border: 1px solid var(--border)" @click="moveItem(draft.priorities, pIdx, 1)"><ChevronDown class="h-3.5 w-3.5" /></button>
+                  <button type="button" :disabled="pIdx === 0" title="Naikkan urutan" aria-label="Naikkan urutan" class="flex h-7 w-7 cursor-pointer items-center justify-center rounded disabled:opacity-25" style="border: 1px solid var(--border)" @click="moveItem(draft.priorities, pIdx, -1)"><ChevronUp class="h-3.5 w-3.5" /></button>
+                  <button type="button" :disabled="pIdx === draft.priorities.length - 1" title="Turunkan urutan" aria-label="Turunkan urutan" class="flex h-7 w-7 cursor-pointer items-center justify-center rounded disabled:opacity-25" style="border: 1px solid var(--border)" @click="moveItem(draft.priorities, pIdx, 1)"><ChevronDown class="h-3.5 w-3.5" /></button>
                 </div>
               </div>
               <div class="grid gap-2.5 sm:grid-cols-2">
@@ -1353,7 +1429,7 @@ onMounted(() => {
                 <textarea v-model="p.detail.id" rows="2" placeholder="Detail ID" class="rounded-lg p-2 text-xs" style="background-color: var(--bg-card); border: 1px solid var(--border)" @input="markDirty" />
               </div>
               <div>
-                <label class="font-mono-tech text-[10px] uppercase" style="color: var(--fg-muted)">Tools (pisah koma)</label>
+                <label class="font-mono-tech text-[10px] uppercase" style="color: var(--fg-muted)">Tools Sorotan (pisah koma · maksimal 5 tampil)</label>
                 <input :value="p.tools.join(', ')" type="text" class="mt-1 h-8 w-full rounded-lg px-2.5 font-mono-tech text-xs" style="background-color: var(--bg-card); border: 1px solid var(--border)" @change="p.tools = ($event.target as HTMLInputElement).value.split(',').map((s) => s.trim()).filter(Boolean); markDirty()" />
               </div>
             </div>
@@ -1361,43 +1437,38 @@ onMounted(() => {
         </div>
 
         <div class="card-surface rounded-2xl p-5 sm:p-6">
-          <h2 class="text-base font-semibold">Kategori Tools Stack</h2>
-          <div class="mt-4 grid gap-4 lg:grid-cols-3">
-            <div v-for="cat in draft.toolCategories" :key="cat.id" class="space-y-2.5 rounded-xl p-4" style="background-color: var(--bg-subtle); border: 1px solid var(--border)">
-              <div class="flex items-center justify-between">
-                <input v-model="cat.label.en" type="text" class="h-8 w-32 rounded-lg px-2 text-xs font-bold" style="background-color: var(--bg-card); border: 1px solid var(--border)" @input="markDirty" />
-                <button type="button" class="font-mono-tech text-[10.5px] font-semibold" style="color: var(--acc)" @click="cat.items.push({ name: 'New Tool', note: 'Purpose' }); markDirty()">+ Alat</button>
-              </div>
-              <div v-for="(tool, tIdx) in cat.items" :key="`tl-${cat.id}-${tIdx}`" class="flex items-center gap-1.5">
-                <input v-model="tool.name" type="text" class="h-8 w-24 rounded-lg px-2 text-xs font-medium" style="background-color: var(--bg-card); border: 1px solid var(--border)" @input="markDirty" />
-                <input v-model="tool.note" type="text" class="h-8 flex-1 rounded-lg px-2 text-[11px]" style="background-color: var(--bg-card); border: 1px solid var(--border)" @input="markDirty" />
-                <button type="button" class="h-8 w-6 shrink-0 cursor-pointer text-rose-500" @click="cat.items.splice(tIdx, 1); markDirty()">&times;</button>
-              </div>
-            </div>
+          <div>
+            <h2 class="text-base font-semibold">Daftar Daily Tools &amp; Tech Stack</h2>
+            <p class="mt-0.5 text-xs" style="color: var(--fg-muted)">
+              Tampil di sisi kanan bawah section Skills. Keterangan di kolom kanan muncul saat kursor diarahkan ke nama alat.
+            </p>
           </div>
-        </div>
-
-        <div class="card-surface rounded-2xl p-5 sm:p-6">
-          <h2 class="text-base font-semibold">4 Tahap Simulasi Kanban Workflow</h2>
-          <div class="mt-4 grid gap-4 sm:grid-cols-2">
-            <div v-for="kb in draft.kanbanSteps" :key="kb.id" class="space-y-2 rounded-xl p-4" style="background-color: var(--bg-subtle); border: 1px solid var(--border)">
-              <div class="flex items-center justify-between gap-2">
-                <input v-model="kb.column.en" type="text" class="h-8 flex-1 rounded-lg px-2 font-mono-tech text-xs font-bold" style="background-color: var(--bg-card); border: 1px solid var(--border)" @input="markDirty" />
-                <input v-model.number="kb.pct" type="number" min="0" max="100" class="h-8 w-16 rounded-lg px-2 text-center font-mono-tech text-xs" style="background-color: var(--bg-card); border: 1px solid var(--border)" @input="markDirty" />
+          <div class="mt-4 grid gap-4 lg:grid-cols-3">
+            <div v-for="cat in draft.toolCategories" :key="cat.id" class="space-y-3 rounded-xl p-4" style="background-color: var(--bg-subtle); border: 1px solid var(--border)">
+              <div class="flex items-start justify-between gap-2">
+                <div class="grid flex-1 gap-1.5 sm:grid-cols-2">
+                  <input v-model="cat.label.en" type="text" placeholder="Label EN" class="h-8 w-full rounded-lg px-2 text-xs font-bold" style="background-color: var(--bg-card); border: 1px solid var(--border)" @input="markDirty" />
+                  <input v-model="cat.label.id" type="text" placeholder="Label ID" class="h-8 w-full rounded-lg px-2 text-xs font-bold" style="background-color: var(--bg-card); border: 1px solid var(--border)" @input="markDirty" />
+                </div>
+                <button type="button" class="mt-1 shrink-0 cursor-pointer font-mono-tech text-[10.5px] font-semibold" style="color: var(--acc)" @click="cat.items.push({ name: 'New Tool', note: 'Purpose' }); markDirty()">+ Alat</button>
               </div>
-              <input v-model="kb.taskName.en" type="text" placeholder="Task Name EN" class="h-8 w-full rounded-lg px-2 text-xs font-semibold" style="background-color: var(--bg-card); border: 1px solid var(--border)" @input="markDirty" />
-              <textarea v-model="kb.summary.en" rows="2" placeholder="Summary EN" class="w-full rounded-lg p-2 text-xs" style="background-color: var(--bg-card); border: 1px solid var(--border)" @input="markDirty" />
-              <textarea v-model="kb.summary.id" rows="2" placeholder="Summary ID" class="w-full rounded-lg p-2 text-xs" style="background-color: var(--bg-card); border: 1px solid var(--border)" @input="markDirty" />
+              <div class="space-y-1.5">
+                <div v-for="(tool, tIdx) in cat.items" :key="`tl-${cat.id}-${tIdx}`" class="flex items-center gap-1.5">
+                  <input v-model="tool.name" type="text" placeholder="Nama alat" class="h-8 w-24 rounded-lg px-2 text-xs font-medium" style="background-color: var(--bg-card); border: 1px solid var(--border)" @input="markDirty" />
+                  <input v-model="tool.note" type="text" placeholder="Fungsi singkat" class="h-8 flex-1 rounded-lg px-2 text-[11px]" style="background-color: var(--bg-card); border: 1px solid var(--border)" @input="markDirty" />
+                  <button type="button" aria-label="Hapus alat" class="h-8 w-6 shrink-0 cursor-pointer text-rose-500" @click="cat.items.splice(tIdx, 1); markDirty()">&times;</button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- TAB 5: FAQ, COPY & SITE SETTINGS -->
-      <div v-else-if="activeTab === 'faq'" class="space-y-6">
+      <!-- TAB 5: DISPLAY SETTINGS & SECTION COPY -->
+      <div v-else-if="activeTab === 'settings'" class="space-y-6">
         <div class="card-surface rounded-2xl p-5 sm:p-6">
           <h2 class="text-base font-semibold">Pengaturan Tampilan Bawaan</h2>
-          <div class="mt-4 grid gap-4 sm:grid-cols-3">
+          <div class="mt-4 grid gap-4 sm:grid-cols-2">
             <div>
               <label class="mb-1 block font-mono-tech text-[10px] uppercase" style="color: var(--fg-muted)">Tema Bawaan</label>
               <AdminSelect v-model="draft.settings.defaultTheme" :options="themeOptions" @change="markDirty" />
@@ -1406,39 +1477,19 @@ onMounted(() => {
               <label class="mb-1 block font-mono-tech text-[10px] uppercase" style="color: var(--fg-muted)">Bahasa Bawaan</label>
               <AdminSelect v-model="draft.settings.defaultLocale" :options="localeOptions" @change="markDirty" />
             </div>
-            <div>
-              <label class="mb-1 block font-mono-tech text-[10px] uppercase" style="color: var(--fg-muted)">Mode Tampilan Proyek</label>
-              <AdminSelect v-model="draft.settings.defaultWorkView" :options="workViewOptions" @change="markDirty" />
-            </div>
           </div>
+          <p class="mt-4 rounded-xl px-3.5 py-2.5 text-xs leading-relaxed" style="background-color: var(--bg-subtle); border: 1px solid var(--border); color: var(--fg-muted)">
+            Tampilan proyek default untuk pengunjung kini diseragamkan menggunakan <strong style="color: var(--fg)">Grid Cards (6 kartu per halaman)</strong> agar ringkas dibaca HR; pengunjung tetap bisa beralih ke mode <strong style="color: var(--fg)">Spotlight</strong> langsung di section Selected Work.
+          </p>
         </div>
 
         <div class="card-surface rounded-2xl p-5 sm:p-6">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <h2 class="text-base font-semibold">FAQ Rekruter &amp; HRD</h2>
-            <button type="button" class="pill-solid h-9 cursor-pointer px-4 font-mono-tech text-[11px] font-semibold uppercase" @click="addFaq">
-              <Plus class="h-3.5 w-3.5" />
-              <span>Tambah FAQ</span>
-            </button>
+          <div>
+            <h2 class="text-base font-semibold">Judul Seksi &amp; Teks Halaman (EN / ID)</h2>
+            <p class="mt-0.5 text-xs" style="color: var(--fg-muted)">
+              Menyesuaikan judul utama tiap section yang tampil di halaman portfolio.
+            </p>
           </div>
-          <div class="mt-4 space-y-4">
-            <div v-for="(fq, fIdx) in draft.faqItems" :key="fq.id" class="space-y-3 rounded-xl p-4" style="background-color: var(--bg-subtle); border: 1px solid var(--border)">
-              <div class="flex items-center justify-between gap-2">
-                <span class="font-mono-tech text-xs font-bold">FAQ #{{ fIdx + 1 }}</span>
-                <button type="button" class="cursor-pointer font-mono-tech text-xs text-rose-500" @click="draft.faqItems.splice(fIdx, 1); markDirty()">Hapus</button>
-              </div>
-              <div class="grid gap-3 sm:grid-cols-2">
-                <input v-model="fq.question.en" type="text" placeholder="Pertanyaan EN" class="h-9 rounded-lg px-2.5 text-xs font-semibold" style="background-color: var(--bg-card); border: 1px solid var(--border)" @input="markDirty" />
-                <input v-model="fq.question.id" type="text" placeholder="Pertanyaan ID" class="h-9 rounded-lg px-2.5 text-xs font-semibold" style="background-color: var(--bg-card); border: 1px solid var(--border)" @input="markDirty" />
-                <textarea v-model="fq.answer.en" rows="3" placeholder="Jawaban EN" class="rounded-lg p-2.5 text-xs" style="background-color: var(--bg-card); border: 1px solid var(--border)" @input="markDirty" />
-                <textarea v-model="fq.answer.id" rows="3" placeholder="Jawaban ID" class="rounded-lg p-2.5 text-xs" style="background-color: var(--bg-card); border: 1px solid var(--border)" @input="markDirty" />
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="card-surface rounded-2xl p-5 sm:p-6">
-          <h2 class="text-base font-semibold">Judul Seksi &amp; Teks Kontak</h2>
           <div class="mt-4 grid gap-4 sm:grid-cols-2">
             <div>
               <label class="mb-1 block font-mono-tech text-[10px] uppercase" style="color: var(--fg-muted)">Judul Selected Work (EN)</label>
@@ -1447,6 +1498,22 @@ onMounted(() => {
             <div>
               <label class="mb-1 block font-mono-tech text-[10px] uppercase" style="color: var(--fg-muted)">Judul Selected Work (ID)</label>
               <input v-model="draft.uiCopy.id.projectsTitle" type="text" class="h-9 w-full rounded-xl px-3 text-xs" style="background-color: var(--bg-subtle); border: 1px solid var(--border)" @input="markDirty" />
+            </div>
+            <div>
+              <label class="mb-1 block font-mono-tech text-[10px] uppercase" style="color: var(--fg-muted)">Judul Seksi Keahlian (EN)</label>
+              <input v-model="draft.uiCopy.en.skillsTitle" type="text" class="h-9 w-full rounded-xl px-3 text-xs" style="background-color: var(--bg-subtle); border: 1px solid var(--border)" @input="markDirty" />
+            </div>
+            <div>
+              <label class="mb-1 block font-mono-tech text-[10px] uppercase" style="color: var(--fg-muted)">Judul Seksi Keahlian (ID)</label>
+              <input v-model="draft.uiCopy.id.skillsTitle" type="text" class="h-9 w-full rounded-xl px-3 text-xs" style="background-color: var(--bg-subtle); border: 1px solid var(--border)" @input="markDirty" />
+            </div>
+            <div>
+              <label class="mb-1 block font-mono-tech text-[10px] uppercase" style="color: var(--fg-muted)">Subjudul Matriks Tools (EN)</label>
+              <input v-model="draft.uiCopy.en.toolsTitle" type="text" class="h-9 w-full rounded-xl px-3 text-xs" style="background-color: var(--bg-subtle); border: 1px solid var(--border)" @input="markDirty" />
+            </div>
+            <div>
+              <label class="mb-1 block font-mono-tech text-[10px] uppercase" style="color: var(--fg-muted)">Subjudul Matriks Tools (ID)</label>
+              <input v-model="draft.uiCopy.id.toolsTitle" type="text" class="h-9 w-full rounded-xl px-3 text-xs" style="background-color: var(--bg-subtle); border: 1px solid var(--border)" @input="markDirty" />
             </div>
             <div>
               <label class="mb-1 block font-mono-tech text-[10px] uppercase" style="color: var(--fg-muted)">Subjudul Kontak (EN)</label>
