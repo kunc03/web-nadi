@@ -228,8 +228,13 @@ body {
       transform 0.22s var(--ease-expo);
   }
 
-  .pill-solid:hover {
+  .pill-solid:hover:not(:disabled) {
     opacity: 0.88;
+  }
+
+  .pill-solid:disabled {
+    opacity: 0.34;
+    cursor: not-allowed;
   }
 
   .hairline-t {

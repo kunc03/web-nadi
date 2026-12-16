@@ -27,6 +27,14 @@ const showMailtoFallback = ref(false)
 const sent = ref(false)
 const sentViaDirectApi = ref(false)
 
+const isFormComplete = computed(
+  () =>
+    formName.value.trim().length > 0 &&
+    formEmail.value.trim().length > 0 &&
+    formCompany.value.trim().length > 0 &&
+    formMessage.value.trim().length > 0,
+)
+
 const copyPhone = async () => {
   try {
     await navigator.clipboard.writeText(profile.value.phoneDisplay)
@@ -52,6 +60,7 @@ const openMailtoFallback = () => {
 }
 
 const sendEmail = async () => {
+  if (!isFormComplete.value || sending.value) return
   sending.value = true
   sendError.value = ''
   showMailtoFallback.value = false
@@ -324,6 +333,7 @@ const sentDescText = computed(() => {
                 <input
                   v-model="formCompany"
                   type="text"
+                  required
                   :placeholder="copy.formCompany"
                   class="editorial-input mt-1 text-sm sm:text-base"
                 />
@@ -381,8 +391,10 @@ const sentDescText = computed(() => {
                 </span>
                 <button
                   type="submit"
-                  :disabled="sending"
-                  class="pill-solid h-11 cursor-pointer px-6 font-mono-tech text-[11px] font-semibold uppercase tracking-wider disabled:opacity-60"
+                  :disabled="sending || !isFormComplete"
+                  :aria-disabled="sending || !isFormComplete"
+                  :title="!isFormComplete ? (locale === 'id' ? 'Isi semua kolom terlebih dahulu untuk mengirim' : 'Fill in all fields first to send') : undefined"
+                  class="pill-solid h-11 cursor-pointer px-6 font-mono-tech text-[11px] font-semibold uppercase tracking-wider"
                 >
                   <Send class="h-3.5 w-3.5" />
                   <span>{{ sendButtonLabel }}</span>
