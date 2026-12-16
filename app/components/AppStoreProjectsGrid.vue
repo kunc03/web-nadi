@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
+import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
 import { motion, AnimatePresence } from 'motion-v'
 import {
   X,
@@ -21,10 +21,11 @@ import {
 import { usePortfolioState } from '~/composables/usePortfolioState'
 import { useModalScrollLock } from '~/composables/useModalScrollLock'
 
-const { content, locale, theme, workViewMode, expandedProjectId } = usePortfolioState()
+const { content, locale, theme, motionEnabled, workViewMode, expandedProjectId } = usePortfolioState()
 const copy = computed(() => content.value.uiCopy[locale.value])
 const projectsList = computed(() => content.value.projects)
 
+const workSectionRef = ref<HTMLElement | null>(null)
 const activeCategory = ref<ProjectCategory>('all')
 const spotlightIdx = ref(0)
 const hoveredDotIdx = ref<number | null>(null)
@@ -78,11 +79,41 @@ const gridRangeText = computed(() => {
 
 const gridCardSpanClass = (idx: number, total: number) => {
   const mdSpan = total % 2 === 1 && idx === 0 ? 'md:col-span-2' : ''
-  if (total === 1) return 'md:col-span-2 lg:col-span-6'
+  if (total === 1) return 'md:col-span-2 lg:col-span-3'
   if (total === 2 || total === 4) return `${mdSpan} lg:col-span-3`.trim()
   if (total % 3 === 1 && idx < total - 3) return `${mdSpan} lg:col-span-3`.trim()
   if (total % 3 === 2 && idx < 2) return `${mdSpan} lg:col-span-3`.trim()
   return `${mdSpan} lg:col-span-2`.trim()
+}
+
+const formatCardStack = (stack: string[]) => {
+  if (!stack.length) return ''
+  const shown = stack.slice(0, 2).join(' · ')
+  return stack.length > 2 ? `${shown} +${stack.length - 2}` : shown
+}
+
+const scrollWorkSectionIntoView = () => {
+  if (typeof window === 'undefined' || !workSectionRef.value) return
+  // Section already provides py-16/sm:py-20 top padding, so 44px offset leaves crisp breathing room below the 64px sticky navbar
+  const stickyHeaderClearance = 44
+  const targetY = Math.max(
+    0,
+    workSectionRef.value.getBoundingClientRect().top + window.scrollY - stickyHeaderClearance,
+  )
+  if (Math.abs(window.scrollY - targetY) > 12) {
+    window.scrollTo({
+      top: targetY,
+      behavior: motionEnabled.value ? 'smooth' : 'auto',
+    })
+  }
+}
+
+const goToGridPage = async (nextPage: number) => {
+  const clamped = Math.max(1, Math.min(totalGridPages.value, nextPage))
+  if (clamped === gridPage.value) return
+  gridPage.value = clamped
+  await nextTick()
+  scrollWorkSectionIntoView()
 }
 
 // Spotlight State & Scalable Capsule Dots (max 7 dots visible even with 20+ projects)
@@ -180,7 +211,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <section id="work" class="relative hairline-t py-16 sm:py-20">
+  <section id="work" ref="workSectionRef" class="relative hairline-t py-16 sm:py-20">
     <div class="container-gallery">
       <!-- Clean Header Rail -->
       <div class="flex flex-col justify-between gap-4 hairline-b pb-5 lg:flex-row lg:items-end">
@@ -257,7 +288,7 @@ onUnmounted(() => {
         </div>
       </div>
 
-      <!-- MODE A: Paginated Scannable Grid (6 per page, zero orphan gaps) -->
+      <!-- MODE A: Paginated Scannable Grid (6 per page, smooth page switch + aligned scroll) -->
       <div
         :class="
           workViewMode === 'grid'
@@ -265,81 +296,124 @@ onUnmounted(() => {
             : 'mt-7 lg:hidden'
         "
       >
-        <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-6">
+        <Transition
+          mode="out-in"
+          enter-active-class="transition duration-200 ease-out"
+          enter-from-class="opacity-0 translate-y-2"
+          enter-to-class="opacity-100 translate-y-0"
+          leave-active-class="transition duration-150 ease-in"
+          leave-from-class="opacity-100 translate-y-0"
+          leave-to-class="opacity-0 -translate-y-1.5"
+        >
           <div
-            v-for="(project, pIdx) in paginatedGridCases"
-            :key="`card-${project.id}`"
-            role="button"
-            tabindex="0"
-            :class="gridCardSpanClass(pIdx, paginatedGridCases.length)"
-            class="card-surface group flex h-full min-w-0 cursor-pointer flex-col justify-between rounded-2xl p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
-            @click="openCase(project)"
-            @keydown.enter="openCase(project)"
+            :key="`grid-page-${activeCategory}-${gridPage}`"
+            class="grid gap-4 md:grid-cols-2 lg:grid-cols-6"
           >
-            <div>
-              <div class="flex min-w-0 items-center justify-between gap-2">
-                <span
-                  class="inline-flex h-6 min-w-0 items-center truncate rounded-full px-2.5 font-mono-tech text-[10px] font-semibold leading-none"
-                  :style="{
-                    backgroundColor: `${project.accentHex}14`,
-                    color: project.accentHex,
-                    border: `1px solid ${project.accentHex}28`,
-                  }"
-                >
-                  {{ project.number }} · {{ project.contextTag[locale] }}
-                </span>
-                <ArrowUpRight
-                  class="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                  :style="{ color: project.accentHex }"
-                />
-              </div>
+            <div
+              v-for="(project, pIdx) in paginatedGridCases"
+              :key="`card-${project.id}`"
+              role="button"
+              tabindex="0"
+              :class="gridCardSpanClass(pIdx, paginatedGridCases.length)"
+              class="card-surface group flex h-full min-w-0 cursor-pointer flex-col justify-between rounded-2xl p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md sm:p-6"
+              @click="openCase(project)"
+              @keydown.enter="openCase(project)"
+            >
+              <!-- Clear Reading Spine: Eyebrow -> Optional Media -> Headline -> Role -> Summary -->
+              <div class="min-w-0">
+                <div class="flex min-w-0 items-center justify-between gap-3">
+                  <div class="flex min-w-0 items-center gap-2 font-mono-tech text-[10.5px] uppercase tracking-wider">
+                    <span
+                      class="inline-block h-1.5 w-1.5 shrink-0 rounded-full"
+                      :style="{ backgroundColor: project.accentHex }"
+                    />
+                    <span class="shrink-0 font-bold tabular-nums" :style="{ color: project.accentHex }">
+                      {{ project.number }}
+                    </span>
+                    <span aria-hidden="true" style="color: var(--fg-faint)">&middot;</span>
+                    <span class="truncate font-medium" style="color: var(--fg-muted)">
+                      {{ project.contextTag[locale] }}
+                    </span>
+                  </div>
+                  <ArrowUpRight
+                    class="h-4 w-4 shrink-0 opacity-60 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100"
+                    :style="{ color: project.accentHex }"
+                  />
+                </div>
 
-              <div
-                v-if="resolvedProjectImage(project)"
-                class="mt-3 h-40 w-full overflow-hidden rounded-xl"
-                style="background-color: var(--bg-subtle); border: 1px solid var(--border)"
-              >
-                <img
-                  :src="resolvedProjectImage(project)"
-                  :alt="project.title"
-                  loading="lazy"
-                  class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                  @error="markImageBroken(project.id)"
-                />
-              </div>
-
-              <h3 class="mt-3.5 text-lg font-semibold leading-snug tracking-tight" style="color: var(--fg)">
-                {{ project.title }}
-              </h3>
-              <p class="mt-1 truncate font-mono-tech text-[10.5px] font-medium" :style="{ color: project.accentHex }">
-                {{ project.role[locale] }}
-              </p>
-              <p class="mt-2.5 line-clamp-2 text-xs leading-[1.6]" style="color: var(--fg-muted)">
-                {{ project.overview[locale] }}
-              </p>
-            </div>
-
-            <div class="mt-4 flex items-center justify-between gap-2 hairline-t pt-3">
-              <div class="flex min-w-0 items-center gap-3">
                 <div
-                  v-for="m in project.metrics.slice(0, 2)"
-                  :key="m.label.en"
-                  class="min-w-0"
+                  v-if="resolvedProjectImage(project)"
+                  class="mt-3.5 aspect-[16/9] w-full overflow-hidden rounded-xl"
+                  style="background-color: var(--bg-subtle); border: 1px solid var(--border)"
                 >
-                  <span class="font-didone text-sm font-semibold tabular-nums" :style="{ color: project.accentHex }">
-                    {{ m.value }}
+                  <img
+                    :src="resolvedProjectImage(project)"
+                    :alt="project.title"
+                    loading="lazy"
+                    class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                    @error="markImageBroken(project.id)"
+                  />
+                </div>
+
+                <h3 class="mt-3.5 text-lg font-semibold leading-snug tracking-tight sm:text-[1.2rem]" style="color: var(--fg)">
+                  {{ project.title }}
+                </h3>
+                <p class="mt-1 line-clamp-2 text-xs font-medium leading-snug" style="color: var(--fg-muted)">
+                  {{ project.role[locale] }}
+                </p>
+                <p
+                  class="mt-3 text-[13px] leading-[1.65]"
+                  :class="resolvedProjectImage(project) ? 'line-clamp-2' : 'line-clamp-3'"
+                  style="color: var(--fg-muted)"
+                >
+                  {{ project.overview[locale] }}
+                </p>
+              </div>
+
+              <!-- Dedicated Metrics Band + Clear Bottom CTA -->
+              <div class="mt-5 shrink-0">
+                <div
+                  v-if="project.metrics.length"
+                  class="grid grid-cols-2 gap-3 hairline-t py-3.5"
+                >
+                  <div
+                    v-for="(m, mIdx) in project.metrics.slice(0, 2)"
+                    :key="`${project.id}-gm-${mIdx}`"
+                    class="min-w-0"
+                    :class="mIdx === 1 ? 'border-l pl-3' : ''"
+                    :style="mIdx === 1 ? { borderColor: 'var(--border)' } : undefined"
+                  >
+                    <div
+                      class="truncate font-didone text-lg font-semibold leading-tight tabular-nums"
+                      :style="{ color: project.accentHex }"
+                    >
+                      {{ m.value }}
+                    </div>
+                    <div
+                      class="mt-0.5 line-clamp-2 text-[11px] leading-snug"
+                      style="color: var(--fg-muted)"
+                    >
+                      {{ m.label[locale] }}
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-3 hairline-t pt-3">
+                  <span class="min-w-0 truncate font-mono-tech text-[10px]" style="color: var(--fg-faint)">
+                    {{ formatCardStack(project.stack) }}
                   </span>
-                  <span class="ml-1 font-mono-tech text-[9.5px]" style="color: var(--fg-muted)">
-                    {{ m.label[locale] }}
+                  <span
+                    class="inline-flex shrink-0 items-center gap-1 font-mono-tech text-[10.5px] font-semibold transition-transform duration-200 group-hover:translate-x-0.5"
+                    style="color: var(--fg)"
+                  >
+                    <span>{{ copy.projectsHint }}</span>
+                    <span aria-hidden="true">&rarr;</span>
                   </span>
                 </div>
               </div>
-              <span class="shrink-0 font-mono-tech text-[10.5px] font-semibold" style="color: var(--fg)">
-                {{ copy.projectsHint }} &rarr;
-              </span>
             </div>
           </div>
-        </div>
+        </Transition>
 
         <!-- Simple Grid Pagination (only renders when > 6 projects) -->
         <div
@@ -357,7 +431,7 @@ onUnmounted(() => {
               aria-label="Previous projects page"
               class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full transition-opacity hover:opacity-75 disabled:cursor-not-allowed disabled:opacity-30"
               style="border: 1px solid var(--border); color: var(--fg)"
-              @click="gridPage = Math.max(1, gridPage - 1)"
+              @click="goToGridPage(gridPage - 1)"
             >
               <ChevronLeft class="h-3.5 w-3.5" />
             </button>
@@ -379,7 +453,7 @@ onUnmounted(() => {
                   color: gridPage === item ? 'var(--bg)' : 'var(--fg-muted)',
                   border: `1px solid ${gridPage === item ? 'var(--fg)' : 'var(--border)'}`,
                 }"
-                @click="gridPage = item"
+                @click="goToGridPage(item)"
               >
                 {{ String(item).padStart(2, '0') }}
               </button>
@@ -391,7 +465,7 @@ onUnmounted(() => {
               aria-label="Next projects page"
               class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full transition-opacity hover:opacity-75 disabled:cursor-not-allowed disabled:opacity-30"
               style="border: 1px solid var(--border); color: var(--fg)"
-              @click="gridPage = Math.min(totalGridPages, gridPage + 1)"
+              @click="goToGridPage(gridPage + 1)"
             >
               <ChevronRight class="h-3.5 w-3.5" />
             </button>
