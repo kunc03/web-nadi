@@ -40,7 +40,7 @@ export function usePortfolioState() {
   const activeSection = useState<StorySectionId>('nadia-active-section', () => 'overview')
   const isScrolledPastHero = useState<boolean>('nadia-scrolled-past-hero', () => false)
   const storyProgress = useState<number>('nadia-story-progress', () => 0)
-  const workViewMode = useState<WorkViewMode>('nadia-work-view', () => content.value.settings.defaultWorkView)
+  const workViewMode = useState<WorkViewMode>('nadia-work-view', () => 'grid')
   const expandedProjectId = useState<string | null>('nadia-expanded-project-id', () => null)
 
   const cvHref = computed(() => getSafeCvHref(content.value.profile.cvUrl))
@@ -59,7 +59,6 @@ export function usePortfolioState() {
         locale.value = content.value.settings.defaultLocale
       }
       motionEnabled.value = content.value.settings.motionDefault
-      workViewMode.value = content.value.settings.defaultWorkView
     }
     if (payload.meta) {
       cmsMeta.value = {

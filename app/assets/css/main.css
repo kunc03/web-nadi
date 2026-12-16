@@ -246,6 +246,59 @@ body {
     border-bottom: 1.5px dotted var(--border-strong);
     margin: 0 10px 4px;
   }
+
+  .editorial-field {
+    position: relative;
+    border-bottom: 1px solid var(--border);
+    transition:
+      border-color 0.25s var(--ease-expo),
+      background-color 0.25s var(--ease-expo);
+  }
+
+  .editorial-field:focus-within {
+    background-color: var(--bg-subtle);
+  }
+
+  .editorial-field::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 1.5px;
+    background-color: var(--acc);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.28s var(--ease-expo);
+    pointer-events: none;
+  }
+
+  .editorial-field:focus-within::after {
+    transform: scaleX(1);
+  }
+
+  .editorial-field:focus-within .editorial-field-label {
+    color: var(--acc) !important;
+  }
+
+  .editorial-input {
+    width: 100%;
+    background: transparent;
+    color: var(--fg);
+    outline: none;
+  }
+
+  .editorial-input::placeholder {
+    color: var(--fg-faint);
+  }
+
+  .editorial-input:-webkit-autofill,
+  .editorial-input:-webkit-autofill:hover,
+  .editorial-input:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--fg);
+    transition: background-color 9999s ease-out 0s;
+    caret-color: var(--fg);
+  }
 }
 
 @keyframes blink-cursor {
@@ -290,6 +343,10 @@ body {
 ::-webkit-scrollbar-thumb {
   background: var(--border-strong);
   border-radius: 9999px;
+}
+
+.modal-scroll {
+  overscroll-behavior: contain;
 }
 
 .modal-scroll::-webkit-scrollbar {

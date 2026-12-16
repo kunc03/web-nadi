@@ -154,6 +154,7 @@ export interface ProjectCase {
   highlights: { en: string[]; id: string[] }
   metrics: { label: BilingualText; value: string }[]
   stack: string[]
+  imageUrl?: string
   externalUrl?: string
   externalLabel?: string
 }
@@ -200,8 +201,8 @@ export const nadiaProfile: NadiaProfileData = {
     id: ['Project Manager', 'System Analyst', 'UX Researcher', 'Data Enthusiast'],
   },
   introBio: {
-    en: 'I am Nadia Putri Septiani, a Computer Science student at Bina Nusantara University with a strong enthusiasm for technology development and problem-solving through data analysis and system development. My focus spans innovative digital solutions, system analysis, project management, market & business analysis, and user research.',
-    id: 'Saya Nadia Putri Septiani, mahasiswa Computer Science di Universitas Bina Nusantara dengan antusiasme kuat pada pengembangan teknologi serta pemecahan masalah melalui analisis data dan pengembangan sistem — mencakup project management, system & business analysis, riset pengguna, dan desain solusi digital.',
+    en: 'Computer Science student at Bina Nusantara University focused on Project Management, System Analysis, UX Research, and Data Analysis.',
+    id: 'Mahasiswa Computer Science Universitas Bina Nusantara yang berfokus pada Project Management, System Analysis, UX Research, dan Analisis Data.',
   },
   technicalSkills: [
     'Project Manager',
@@ -220,42 +221,42 @@ export const uiCopy: Record<Locale, UiCopyData> = {
     navItems: [
       { id: 'overview', label: 'Overview' },
       { id: 'work', label: 'Work' },
-      { id: 'about', label: 'About' },
-      { id: 'playground', label: 'Skills & Process' },
+      { id: 'about', label: 'Experience' },
+      { id: 'playground', label: 'Skills' },
       { id: 'contact', label: 'Contact' },
     ],
     topCta: 'Hire / Connect',
-    heroExplore: 'Explore Selected Work',
+    heroExplore: 'Explore Work',
     heroContact: 'Contact Nadia',
     heroDownloadCv: 'Download CV',
-    heroHint: 'Move cursor to stir ink · Click to drop a ripple',
+    heroHint: 'Semarang · Indonesia',
     manifestoLead:
-      'I bridge business goals, system ERDs, Agile Jira boards, and Python data analysis so cross-functional teams ship clear, reliable digital products.',
+      'Bridging business goals, system ERDs, Agile boards, and data analysis so teams ship reliable digital products.',
     manifestoStats: [
       { value: '05', label: 'End-to-End Case Studies' },
       { value: '98%', label: 'ML Classification Accuracy' },
       { value: 'ERP · SPL', label: 'Enterprise Workflow Lead' },
       { value: 'PM · SA · UX', label: 'Cross-Functional Focus' },
     ],
-    aboutHeading: 'Where analytical structure meets real-world execution.',
+    aboutHeading: 'Analytical structure meets real-world execution.',
     aboutSecondaryBio:
-      'Hands-on with relational ERDs (Draw.io & MySQL), Agile sprint execution (Jira & Kanban), mobile/IoT prototyping (Kotlin, Arduino ESP8266), and machine learning research (Python, Random Forest, SVM).',
-    skillsEyebrow: '03 · CAPABILITIES, TOOLING & DELIVERY',
-    skillsTitle: 'Product, Systems & Analytics Matrix',
+      'Hands-on with ERDs (Draw.io & MySQL), Agile sprint execution (Jira & Kanban), mobile/IoT prototyping (Kotlin, Arduino), and ML research (Python).',
+    skillsEyebrow: '03 · CAPABILITIES & TOOLS',
+    skillsTitle: 'Core Capabilities & Daily Tools',
     skillsSubtitle:
-      'Blending Project Management, System Analysis, UX Research, and Data Science — drag pillars vertically to match your team priority or inspect tool fluency.',
-    reorderLabel: 'Interactive Priority Stack (Drag to Reorder)',
-    reorderHint: 'Drag grip vertically',
-    toolsTitle: 'Production Stack & Daily Tools',
-    workflowEyebrow: 'LIVE DELIVERY SIMULATION · PUGO SPL CASE',
-    workflowTitle: 'From Manual Bottleneck to Stakeholder Sign-Off',
+      'Project Management, System Analysis, UX Research, and Data Science.',
+    reorderLabel: 'Core Capabilities',
+    reorderHint: '',
+    toolsTitle: 'Daily Tools & Tech Stack',
+    workflowEyebrow: 'PUGO SPL CASE',
+    workflowTitle: 'From Manual Bottleneck to Sign-Off',
     workflowSubtitle:
-      'Slide the stage scrubber or click each Kanban column to inspect how I orchestrated requirements, relational ERDs, Jira Kanban boards, and UAT at PT. Pura Barutama.',
-    scrubberLabel: 'Delivery Stage Scrubber',
+      'Requirements analysis, relational ERDs, Jira Kanban execution, and UAT.',
+    scrubberLabel: 'Delivery Stage',
     projectsEyebrow: '01 · SELECTED WORK',
-    projectsTitle: 'Structured systems, measurable product outcomes.',
+    projectsTitle: 'Structured systems, measurable outcomes.',
     projectsSubtitle:
-      'Browse flagship case studies via interactive Spotlight or scan all projects side-by-side in Grid view — click any project to inspect full deliverables and tech stack.',
+      'Key projects and outcomes across product management, systems, and data.',
     projectsHint: 'View case study',
     filterLabels: {
       all: 'All Projects',
@@ -275,7 +276,7 @@ export const uiCopy: Record<Locale, UiCopyData> = {
       'Clear documentation, structured Jira tracking, and hands-on analytical problem-solving from kickoff to deployment.',
     contactTitle: "LET'S CONNECT!",
     contactSubtitle:
-      'Open to Project Manager, System / Business Analyst, Product Owner, and Data-driven internships or full-time roles across Indonesia and remote teams.',
+      'Open to Project Manager, System/Business Analyst, and Data roles across Indonesia and remote teams.',
     copyEmail: 'Copy',
     copyPhone: 'Copy',
     copied: 'Copied',
@@ -293,43 +294,43 @@ export const uiCopy: Record<Locale, UiCopyData> = {
     navItems: [
       { id: 'overview', label: 'Beranda' },
       { id: 'work', label: 'Proyek' },
-      { id: 'about', label: 'Tentang' },
-      { id: 'playground', label: 'Keahlian & Alur' },
+      { id: 'about', label: 'Pengalaman' },
+      { id: 'playground', label: 'Keahlian' },
       { id: 'contact', label: 'Kontak' },
     ],
     topCta: 'Hubungi',
-    heroExplore: 'Lihat Studi Kasus',
+    heroExplore: 'Lihat Proyek',
     heroContact: 'Kontak Nadia',
     heroDownloadCv: 'Unduh CV',
-    heroHint: 'Gerakkan kursor untuk mengaduk tinta · Klik untuk efek riak',
+    heroHint: 'Semarang · Indonesia',
     manifestoLead:
-      'Saya menjembatani kebutuhan bisnis, rancangan ERD sistem, papan Jira Agile, dan analisis data Python agar tim lintas fungsi merilis produk yang tepat sasaran.',
+      'Menjembatani kebutuhan bisnis, rancangan ERD, papan Jira Agile, dan analisis data agar tim merilis produk yang tepat sasaran.',
     manifestoStats: [
       { value: '05', label: 'Studi Kasus Lengkap' },
       { value: '98%', label: 'Akurasi Klasifikasi ML' },
       { value: 'ERP · SPL', label: 'Sistem Persetujuan Enterprise' },
       { value: 'PM · SA · UX', label: 'Kompetensi Lintas Peran' },
     ],
-    aboutHeading: 'Menyatukan analisis terstruktur dengan eksekusi produk nyata.',
+    aboutHeading: 'Analisis terstruktur bertemu eksekusi nyata.',
     aboutSecondaryBio:
-      'Berpengalaman langsung merancang ERD relasional (Draw.io & MySQL), mengelola sprint Agile (Jira & Kanban), membangun prototipe IoT/Mobile (Kotlin, Arduino ESP8266), serta riset machine learning (Python, Random Forest, SVM).',
-    skillsEyebrow: '03 · KAPABILITAS, ALAT & PROSES KERJA',
-    skillsTitle: 'Matriks Produk, Sistem & Data',
+      'Berpengalaman merancang ERD (Draw.io & MySQL), mengelola sprint Agile (Jira & Kanban), prototipe IoT/Mobile (Kotlin, Arduino), dan riset ML (Python).',
+    skillsEyebrow: '03 · KAPABILITAS & ALAT',
+    skillsTitle: 'Kapabilitas Inti & Alat Kerja',
     skillsSubtitle:
-      'Memadukan Project Management, System Analysis, UX Research, dan Data Science — seret prioritas di kiri sesuai kebutuhan tim atau cek daftar keahlian.',
-    reorderLabel: 'Urutan Prioritas Interaktif (Drag untuk Mengubah)',
-    reorderHint: 'Seret handle vertikal',
-    toolsTitle: 'Ekosistem & Alat Harian',
-    workflowEyebrow: 'SIMULASI PENGIRIMAN · KASUS PUGO SPL',
-    workflowTitle: 'Dari Hambatan Manual Menuju Rilis Sistem',
+      'Project Management, System Analysis, UX Research, dan Data Science.',
+    reorderLabel: 'Kapabilitas Inti',
+    reorderHint: '',
+    toolsTitle: 'Alat & Teknologi Harian',
+    workflowEyebrow: 'KASUS PUGO SPL',
+    workflowTitle: 'Dari Proses Manual ke Rilis Sistem',
     workflowSubtitle:
-      'Geser pengukur tahap atau klik kolom Kanban untuk melihat bagaimana saya mengelola analisis kebutuhan, ERD relasional, papan Jira, dan UAT di PT. Pura Barutama.',
-    scrubberLabel: 'Kontrol Tahap Pengiriman',
-    projectsEyebrow: '01 · STUDI KASUS TERPILIH',
-    projectsTitle: 'Sistem terstruktur, dampak produk yang terukur.',
+      'Analisis kebutuhan, ERD relasional, papan Jira, dan UAT.',
+    scrubberLabel: 'Tahap Pengiriman',
+    projectsEyebrow: '01 · PROYEK PILIHAN',
+    projectsTitle: 'Sistem terstruktur, dampak terukur.',
     projectsSubtitle:
-      'Telusuri proyek unggulan lewat tampilan Spotlight interaktif atau lihat seluruh proyek sekaligus dalam Grid — klik untuk membuka detail lengkap.',
-    projectsHint: 'Buka studi kasus',
+      'Daftar proyek utama di bidang manajemen produk, analisis sistem, dan data.',
+    projectsHint: 'Lihat detail',
     filterLabels: {
       all: 'Semua Proyek',
       'pm-systems': 'PM & Sistem',
@@ -348,7 +349,7 @@ export const uiCopy: Record<Locale, UiCopyData> = {
       'Komunikasi terstruktur, pelacakan Jira yang rapi, dan pendekatan analitis dari analisis kebutuhan hingga rilis.',
     contactTitle: "LET'S CONNECT!",
     contactSubtitle:
-      'Terbuka untuk posisi Project Manager, System/Business Analyst, Product Owner, maupun kolaborasi berbasis data di Indonesia dan remote.',
+      'Terbuka untuk posisi Project Manager, System/Business Analyst, dan Data secara onsite maupun remote.',
     copyEmail: 'Salin',
     copyPhone: 'Salin',
     copied: 'Tersalin',
@@ -836,7 +837,7 @@ export const faqItems: FaqItem[] = [
 export const defaultPortfolioSettings: PortfolioSiteSettings = {
   defaultTheme: 'daylight',
   defaultLocale: 'en',
-  defaultWorkView: 'spotlight',
+  defaultWorkView: 'grid',
   motionDefault: true,
 }
 
@@ -953,7 +954,10 @@ export function normalizePortfolioBundle(input: unknown): PortfolioBundle {
     base.kanbanSteps = raw.kanbanSteps
   }
   if (Array.isArray(raw.projects)) {
-    base.projects = raw.projects
+    base.projects = raw.projects.map((p) => ({
+      ...p,
+      imageUrl: typeof p?.imageUrl === 'string' ? p.imageUrl.trim() : undefined,
+    }))
   }
   if (Array.isArray(raw.faqItems)) {
     base.faqItems = raw.faqItems
@@ -970,6 +974,20 @@ export function getSafeCvHref(rawUrl: string | null | undefined): string {
     trimmed.startsWith('http://') ||
     trimmed.startsWith('/') ||
     /^data:application\/pdf(?:;[a-z0-9=_-]+)*;base64,/i.test(trimmed)
+  ) {
+    return trimmed
+  }
+  return ''
+}
+
+export function getSafeImageSrc(rawUrl: string | null | undefined): string {
+  const trimmed = (rawUrl ?? '').trim()
+  if (!trimmed) return ''
+  if (
+    trimmed.startsWith('https://') ||
+    trimmed.startsWith('http://') ||
+    trimmed.startsWith('/') ||
+    /^data:image\/(?:png|jpeg|jpg|webp|gif);base64,[a-z0-9+/=]+$/i.test(trimmed)
   ) {
     return trimmed
   }

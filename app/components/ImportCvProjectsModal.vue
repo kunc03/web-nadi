@@ -16,6 +16,7 @@ import {
 import type { ProjectCase, ProjectCategory } from '~/data/portfolio'
 import { deepClone, getSafeCvHref, isDirectCvFile } from '~/data/portfolio'
 import type { CvParseScope, CvParserMode, CvProjectCandidate } from '~~/server/utils/cvProjectParser'
+import { useModalScrollLock } from '~/composables/useModalScrollLock'
 
 interface ImportApiResponse {
   sourceName: string
@@ -140,16 +141,14 @@ const resetModalState = () => {
   }
 }
 
+const isOpenRef = computed(() => props.open)
+useModalScrollLock(isOpenRef)
+
 watch(
   () => props.open,
   (isOpen) => {
     if (isOpen) {
       extractError.value = ''
-      if (typeof document !== 'undefined') {
-        document.body.style.overflow = 'hidden'
-      }
-    } else if (typeof document !== 'undefined') {
-      document.body.style.overflow = ''
     }
   },
 )
@@ -166,9 +165,6 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKeydown)
-  if (typeof document !== 'undefined') {
-    document.body.style.overflow = ''
-  }
 })
 
 const applyExtractionResponse = (res: ImportApiResponse) => {
@@ -385,9 +381,11 @@ const sectionBadgeLabel = (sec: CvProjectCandidate['sourceSection']): string => 
   <Teleport to="body">
     <div
       v-if="open"
-      class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6"
+      class="fixed inset-0 z-50 flex items-center justify-center overscroll-contain p-3 sm:p-6"
       style="background-color: rgba(15, 19, 24, 0.58); backdrop-filter: blur(8px)"
       @click.self="emit('close')"
+      @wheel.self.prevent
+      @touchmove.self.prevent
     >
       <div
         role="dialog"
@@ -427,7 +425,7 @@ const sectionBadgeLabel = (sec: CvProjectCandidate['sourceSection']): string => 
         </div>
 
         <!-- Scrollable Body -->
-        <div class="modal-scroll flex-1 space-y-5 overflow-y-auto px-5 py-5 sm:px-6">
+        <div class="modal-scroll flex-1 space-y-5 overflow-y-auto overscroll-contain px-5 py-5 sm:px-6">
           <!-- Input Source Controls (always visible until extracted, or toggleable afterwards) -->
           <div
             v-if="!hasExtracted"

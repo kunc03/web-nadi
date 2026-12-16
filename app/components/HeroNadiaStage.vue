@@ -25,9 +25,7 @@ const hoveredPortrait = ref(false)
 // Character-by-Character Kinetic Typewriter
 const roleIdx = ref(0)
 const typedText = ref(profile.value.rotatingRoles.en[0] ?? 'Project Manager')
-const wibClock = ref('Semarang · WIB')
 let typeTimer: ReturnType<typeof setTimeout> | null = null
-let clockTimer: ReturnType<typeof setInterval> | null = null
 let isDeleting = false
 
 const currentRoleColor = computed(() => {
@@ -68,20 +66,6 @@ const scheduleTypewriter = (delayMs: number) => {
   }, delayMs)
 }
 
-const updateClock = () => {
-  try {
-    const formatted = new Intl.DateTimeFormat('en-US', {
-      timeZone: 'Asia/Jakarta',
-      hour: 'numeric',
-      minute: '2-digit',
-      hour12: true,
-    }).format(new Date())
-    wibClock.value = `${formatted} WIB`
-  } catch {
-    wibClock.value = 'WIB'
-  }
-}
-
 watch(
   () => profile.value.rotatingRoles[locale.value],
   (roles) => {
@@ -92,9 +76,6 @@ watch(
 )
 
 onMounted(() => {
-  updateClock()
-  clockTimer = setInterval(updateClock, 30000)
-
   const prefersReduced =
     typeof window !== 'undefined' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -107,25 +88,22 @@ onMounted(() => {
 
 onUnmounted(() => {
   if (typeTimer) clearTimeout(typeTimer)
-  if (clockTimer) clearInterval(clockTimer)
 })
 </script>
 
 <template>
   <section
     id="overview"
-    class="relative flex min-h-[calc(100svh-4rem)] w-full flex-col justify-between overflow-hidden pt-6 pb-20 sm:pb-16 lg:min-h-[100svh] lg:pt-28 lg:pb-12"
+    class="relative flex w-full flex-col justify-between overflow-hidden pt-6 pb-10 sm:pt-10 sm:pb-12 lg:min-h-[calc(100svh-4rem)] lg:py-10"
   >
-    <!-- Hero Central Architectural Statement (Profile Picture Placed Right of Name in Intro; Zero Projects) -->
     <div class="container-gallery relative z-10 my-auto flex flex-col">
       <div class="grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
-        <!-- Left Column (8 cols): Eyebrow, Name (+ Mobile Portrait Right of Name), Typewriter Role, Bio & CTAs -->
+        <!-- Left Column (8 cols): Eyebrow, Name, Typewriter Role, Concise Bio & CTAs -->
         <div class="min-w-0 lg:col-span-8">
-          <!-- Availability Eyebrow -->
           <motion.div
             :initial="{ opacity: 0, y: 12 }"
             :animate="{ opacity: 1, y: 0 }"
-            :transition="{ duration: 0.45 }"
+            :transition="{ duration: 0.4 }"
             class="inline-flex max-w-full items-center gap-2 rounded-2xl px-3.5 py-1.5 font-mono-tech text-[10px] font-medium uppercase leading-snug tracking-wider sm:rounded-full sm:text-[11px]"
             style="background-color: var(--bg-subtle); border: 1px solid var(--border); color: var(--fg)"
           >
@@ -140,24 +118,22 @@ onUnmounted(() => {
             <span>{{ profile.tagline[locale] }}</span>
           </motion.div>
 
-          <!-- Staggered Giant Editorial Typography + Live Typewriter Role + Mobile Portrait Right of Name -->
           <motion.div
-            :initial="{ opacity: 0, y: 18 }"
+            :initial="{ opacity: 0, y: 16 }"
             :animate="{ opacity: 1, y: 0 }"
-            :transition="{ duration: 0.6, delay: 0.08 }"
-            class="mt-5 sm:mt-7"
+            :transition="{ duration: 0.55, delay: 0.06 }"
+            class="mt-5 sm:mt-6"
           >
-            <h1 class="leading-[0.9] tracking-[-0.03em]">
-              <!-- Top Headline Row: Name + Compact Mobile Portrait Card at Right -->
+            <h1 class="leading-[0.92] tracking-[-0.03em]">
               <span class="flex items-center justify-between gap-3.5 lg:block">
                 <span
-                  class="text-[2.1rem] font-normal uppercase sm:text-[3.75rem] lg:text-[4.85rem]"
+                  class="text-[2.1rem] font-normal uppercase sm:text-[3.6rem] lg:text-[4.65rem]"
                   style="color: var(--fg)"
                 >
                   {{ profile.displayName }}
                 </span>
 
-                <!-- Mobile / Tablet Profile Picture Positioned Right of Name (drag-locked) -->
+                <!-- Mobile / Tablet Portrait -->
                 <span
                   class="card-surface inline-block h-[92px] w-[76px] shrink-0 select-none overflow-hidden rounded-xl p-1 shadow-sm sm:h-[112px] sm:w-[92px] lg:hidden"
                   @dragstart.prevent
@@ -184,7 +160,7 @@ onUnmounted(() => {
               </span>
 
               <span
-                class="mt-2.5 block text-[2rem] font-normal sm:mt-3 sm:ml-[8%] sm:text-[3.4rem] lg:ml-[10%] lg:text-[4.35rem]"
+                class="mt-2.5 block text-[1.95rem] font-normal sm:mt-3 sm:ml-[6%] sm:text-[3.25rem] lg:ml-[8%] lg:text-[4.1rem]"
               >
                 <span class="font-didone text-[0.68em] font-normal italic" style="color: var(--fg-muted)">
                   {{ locale === 'en' ? 'as ' : 'sebagai ' }}
@@ -206,24 +182,24 @@ onUnmounted(() => {
             </h1>
           </motion.div>
 
-          <!-- Clean Executive Bio -->
+          <!-- Focused Executive Summary -->
           <motion.p
             :key="`hero-bio-${locale}`"
-            :initial="{ opacity: 0, y: 14 }"
+            :initial="{ opacity: 0, y: 12 }"
             :animate="{ opacity: 1, y: 0 }"
-            :transition="{ duration: 0.5, delay: 0.16 }"
-            class="mt-6 max-w-2xl text-base leading-[1.65] sm:text-[1.06rem]"
+            :transition="{ duration: 0.45, delay: 0.12 }"
+            class="mt-5 max-w-xl text-base leading-[1.6] sm:text-[1.05rem]"
             style="color: var(--fg-muted)"
           >
             {{ profile.introBio[locale] }}
           </motion.p>
 
-          <!-- Action Pills (Uniform h-11) -->
+          <!-- Primary HR Action Pills -->
           <motion.div
-            :initial="{ opacity: 0, y: 14 }"
+            :initial="{ opacity: 0, y: 12 }"
             :animate="{ opacity: 1, y: 0 }"
-            :transition="{ duration: 0.5, delay: 0.24 }"
-            class="mt-6 flex flex-wrap items-center gap-3 sm:mt-7"
+            :transition="{ duration: 0.45, delay: 0.18 }"
+            class="mt-6 flex flex-wrap items-center gap-3"
           >
             <button
               type="button"
@@ -232,14 +208,6 @@ onUnmounted(() => {
             >
               <span>{{ copy.heroExplore }}</span>
               <ArrowRight class="h-3.5 w-3.5" />
-            </button>
-
-            <button
-              type="button"
-              class="pill-outline h-11 cursor-pointer px-5 font-mono-tech text-[11px] font-semibold uppercase tracking-wider"
-              @click="scrollToSection('contact')"
-            >
-              <span>{{ copy.heroContact }}</span>
             </button>
 
             <a
@@ -253,18 +221,26 @@ onUnmounted(() => {
               <Download class="h-3.5 w-3.5" />
               <span>{{ copy.heroDownloadCv }}</span>
             </a>
+
+            <button
+              type="button"
+              class="pill-outline h-11 cursor-pointer px-5 font-mono-tech text-[11px] font-semibold uppercase tracking-wider"
+              @click="scrollToSection('contact')"
+            >
+              <span>{{ copy.heroContact }}</span>
+            </button>
           </motion.div>
         </div>
 
-        <!-- Right Column (Desktop >= 1024px, 4 cols): Profile Picture Positioned Right of Name -->
+        <!-- Right Column (Desktop Portrait) -->
         <motion.div
-          :initial="{ opacity: 0, y: 18, scale: 0.97 }"
+          :initial="{ opacity: 0, y: 16, scale: 0.97 }"
           :animate="{ opacity: 1, y: 0, scale: 1 }"
-          :transition="{ duration: 0.6, delay: 0.14 }"
+          :transition="{ duration: 0.55, delay: 0.1 }"
           class="hidden lg:col-span-4 lg:flex lg:justify-end"
         >
           <div
-            class="group w-full max-w-[310px] select-none"
+            class="group w-full max-w-[300px] select-none"
             @mouseenter="hoveredPortrait = true"
             @mouseleave="hoveredPortrait = false"
             @dragstart.prevent
@@ -285,7 +261,7 @@ onUnmounted(() => {
                   draggable="false"
                   class="pointer-events-none relative z-10 h-full w-full origin-[56%_34%] scale-[1.82] select-none object-contain transition-all duration-500"
                   :style="{
-                    filter: hoveredPortrait ? 'grayscale(0%) contrast(1.02)' : 'grayscale(28%) contrast(1.04)',
+                    filter: hoveredPortrait ? 'grayscale(0%) contrast(1.02)' : 'grayscale(24%) contrast(1.03)',
                     WebkitUserDrag: 'none',
                     userSelect: 'none',
                     WebkitTouchCallout: 'none',
@@ -308,14 +284,14 @@ onUnmounted(() => {
       </div>
     </div>
 
-    <!-- Bottom 3-Column Hero Anchor (vandanar.design foot composition) -->
-    <div class="container-gallery relative z-10 mt-8 hairline-t pt-5">
+    <!-- Clean Compact Bottom Metadata Strip -->
+    <div class="container-gallery relative z-10 mt-8 hairline-t pt-4">
       <div class="flex flex-wrap items-center justify-between gap-4 font-mono-tech text-[10.5px] uppercase tracking-[0.09em]">
-        <div class="flex flex-wrap items-center gap-x-4 gap-y-1" style="color: var(--fg-muted)">
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-1.5" style="color: var(--fg-muted)">
           <span class="font-semibold" style="color: var(--fg)">{{ profile.university }}</span>
           <span class="inline-flex items-center gap-1">
             <MapPin class="h-3 w-3" style="color: #E85A4F" />
-            <span>{{ profile.location.split(',')[0] }} · {{ wibClock }}</span>
+            <span>{{ profile.location }}</span>
           </span>
           <span class="inline-flex items-center gap-1" style="color: var(--emerald)">
             <CheckSquare class="h-3 w-3" />
@@ -323,18 +299,14 @@ onUnmounted(() => {
           </span>
         </div>
 
-        <span class="hidden lg:inline-block" style="color: var(--fg-faint)">
-          {{ copy.heroHint }}
-        </span>
-
         <button
           type="button"
           class="inline-flex cursor-pointer items-center gap-1.5 font-semibold transition-opacity hover:opacity-70"
           style="color: var(--fg)"
-          @click="scrollToSection('intro')"
+          @click="scrollToSection('work')"
         >
-          <span>Scroll</span>
-          <ArrowDown class="h-3.5 w-3.5 animate-bounce" />
+          <span>{{ locale === 'en' ? 'Selected Work' : 'Lihat Proyek' }}</span>
+          <ArrowDown class="h-3.5 w-3.5" />
         </button>
       </div>
     </div>

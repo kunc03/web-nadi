@@ -1,24 +1,21 @@
 <template>
   <div class="w-full">
-    <!-- 1. Full-Screen Interactive Ink Wash Hero (No projects in Intro) -->
+    <!-- 1. Focused Hero (Identity, Role, Concise Summary, CV & Contact) -->
     <HeroNadiaStage />
 
-    <!-- 2. Sticky Scroll-Scrubbed Executive Manifesto + HRD Impact Strip -->
+    <!-- 2. Compact HR Impact Proof Strip -->
     <IntroStatementSection />
 
-    <!-- 3. Selected Work Showcase (Spotlight 01/05 + All Cards Grid + Detail Modal) -->
+    <!-- 3. 01 · Selected Work (Scannable Grid + Case Study Modal) -->
     <AppStoreProjectsGrid />
 
-    <!-- 4. Capabilities Marquee + Darkroom Portrait About + Track Record Ledger -->
+    <!-- 4. 02 · Experience & Education -->
     <EditorialAboutChapter />
 
-    <!-- 5. Interactive Priority Stack, Tooling Matrix & PUGO Delivery Kanban -->
+    <!-- 5. 03 · Capabilities & Daily Tools -->
     <SkillsReorderSection />
 
-    <!-- 6. Recruiter & Collaboration FAQ -->
-    <ContactAccordionHub />
-
-    <!-- 7. Ink-Wash Connect Footer & Direct Hiring Brief -->
+    <!-- 6. 04 · Direct Contact & Hiring Brief -->
     <EditorialFooterBand />
   </div>
 </template>
